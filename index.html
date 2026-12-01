@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAPDA MAFIA — Haute Streetwear & Bespoke Menswear • Tokyo • New Delhi • Paris</title>
+  <meta name="description" content="Kapda Mafia is a luxury avant-garde menswear house. Heavyweight raw Japanese textiles, 3D WebGL atelier, and limited bespoke drops. Dress like you own the streets." />
+  <meta name="keywords" content="Kapda Mafia, luxury menswear, streetwear syndicate, Gen Z haute couture, bespoke clothing, Delhi streetwear, Tokyo fashion" />
+
+  <!-- Preconnect & Typography (Stitch Design Tokens: Instrument Sans & JetBrains Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="css/luxury-flagship.css" />
+
+  <!-- Three.js (r128) for 3D Garment Atelier -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Modular High-Fashion AI Model Campaign Assets (Zero Broken Images) -->
+  <script src="js/asset_hero.js"></script>
+  <script src="js/asset_trench.js"></script>
+  <script src="js/asset_kimono.js"></script>
+  <script src="js/asset_hoodie.js"></script>
+  <script src="js/asset_cargo.js"></script>
+  <script src="js/asset_jewelry.js"></script>
+  <script src="js/asset_bomber.js"></script>
+</head>
+<body>
+
+  <!-- ── Custom Cursor & Film Grain ── -->
+  <div class="custom-cursor-dot" aria-hidden="true"></div>
+  <div class="custom-cursor-ring" aria-hidden="true"></div>
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- ── Syndicate Top Announcement Bar ── -->
+  <aside class="syndicate-banner">
+    <div>
+      <span class="live-pulse"></span>
+      <span>SYNDICATE 01 DROP IS LIVE • NEW DELHI • TOKYO • PARIS • WORLDWIDE DISPATCH</span>
+    </div>
+    <div class="banner-controls">
+      <button class="audio-toggle-btn" id="audio-toggle-btn" aria-label="Toggle runway soundscape">
+        <span class="audio-bars">
+          <span class="audio-bar"></span>
+          <span class="audio-bar"></span>
+          <span class="audio-bar"></span>
+        </span>
+        <span id="audio-label">RUNWAY AMBIENCE: OFF</span>
+      </button>
+
+      <label for="currency-select" class="sr-only" style="display:none;">Currency</label>
+      <select id="currency-select" class="currency-select" aria-label="Select Currency">
+        <option value="INR" selected>INR (₹)</option>
+        <option value="USD">USD ($)</option>
+        <option value="EUR">EUR (€)</option>
+        <option value="GBP">GBP (£)</option>
+        <option value="JPY">JPY (¥)</option>
+      </select>
+    </div>
+  </aside>
+
+  <!-- ── Sticky Luxury Header Navigation ── -->
+  <header class="km-nav">
+    <div class="km-container">
+      <div class="nav-inner">
+        <a href="#hero" class="brand-mark">
+          <span class="brand-logo-text">KAPDA MAFIA<span class="accent">.</span></span>
+          <span class="brand-city-badge">TOKYO • DELHI • MILAN</span>
+        </a>
+
+        <ul class="nav-menu-links">
+          <li><a href="#hero" class="nav-link active">Atelier</a></li>
+          <li><a href="#atelier" class="nav-link">3D Showcase</a></li>
+          <li><a href="#collection" class="nav-link">Collection 01</a></li>
+          <li><a href="#lookbook" class="nav-link">Lookbook</a></li>
+          <li><a href="#manifest" class="nav-link">Manifesto</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <button class="nav-cta-btn" id="nav-cart-btn">
+            <span>Trunk</span>
+            <span class="trunk-badge" id="trunk-nav-badge">1</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ════════════════════════════════════════════════════════
+         ── HERO SECTION: BESPOKE CAMPAIGN ──
+         ════════════════════════════════════════════════════════ -->
+    <section id="hero" class="hero-section">
+      <div class="hero-bg-accent" aria-hidden="true"></div>
+      <div class="km-container">
+        <div class="hero-grid">
+          <!-- Left Column: Editorial Manifesto & CTAs -->
+          <div class="hero-content-col">
+            <div class="hero-kicker">AUTUMN / WINTER 2026 // SYNDICATE DROP 01</div>
+            <h1 class="hero-h1">
+              DRESS LIKE YOU<br />
+              <span class="outline-text">OWN THE</span><br />
+              <span class="crimson-text">STREETS.</span>
+            </h1>
+            <p class="hero-subhead">
+              Kapda Mafia is New Delhi's avant-garde menswear maison. Architectural silhouettes, raw Japanese selvedge, and tactile heavyweight cashmere engineered for the global Gen Z elite.
+            </p>
+
+            <div class="hero-metrics-row">
+              <div class="hero-metric-item">
+                <span class="metric-value">500-620</span>
+                <span class="metric-label">GSM Heavyweight</span>
+              </div>
+              <div class="hero-metric-item">
+                <span class="metric-value">50 PCS</span>
+                <span class="metric-label">Strict Limit / Piece</span>
+              </div>
+              <div class="hero-metric-item">
+                <span class="metric-value">100%</span>
+                <span class="metric-label">Bespoke Couture</span>
+              </div>
+            </div>
+
+            <div class="hero-ctas-group">
+              <a href="#collection" class="btn-primary-km">
+                Acquire Collection 01 →
+              </a>
+              <a href="#atelier" class="btn-secondary-km">
+                Open 3D Atelier ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Column: Bespoke Editorial Model Portrait -->
+          <div class="hero-visual-stage">
+            <div class="hero-card-frame">
+              <span class="hero-overlay-tag">CAMPAIGN SPECIMEN • KM-01</span>
+              <img
+                id="hero-portrait"
+                class="hero-portrait-img"
+                src="assets/images/hero.jpg"
+                alt="Kapda Mafia Haute Menswear Model"
+              />
+              <div class="hero-overlay-spec">
+                <div>
+                  <div class="spec-title">Architectural Tactical Trench</div>
+                  <div class="spec-desc">Heavyweight Raw Japanese Wool Blend</div>
+                </div>
+                <div class="spec-price" data-price-inr="24500">₹24,500</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Running Ticker Strip ── -->
+    <div class="ticker-strip" aria-hidden="true">
+      <div class="ticker-track">
+        <span class="ticker-item">KAPDA MAFIA <span class="red">•</span> DRESS LIKE YOU OWN THE STREETS</span>
+        <span class="ticker-item">HAUTE STREETWEAR <span class="red">•</span> TOKYO • NEW DELHI • PARIS</span>
+        <span class="ticker-item">DROP 01 NOW LIVE <span class="red">•</span> 50 PIECES WORLDWIDE</span>
+        <span class="ticker-item">COMPLIMENTARY WHITE-GLOVE AIR COURIER <span class="red">•</span> CIPHER SEALED</span>
+        <span class="ticker-item">KAPDA MAFIA <span class="red">•</span> DRESS LIKE YOU OWN THE STREETS</span>
+        <span class="ticker-item">HAUTE STREETWEAR <span class="red">•</span> TOKYO • NEW DELHI • PARIS</span>
+        <span class="ticker-item">DROP 01 NOW LIVE <span class="red">•</span> 50 PIECES WORLDWIDE</span>
+        <span class="ticker-item">COMPLIMENTARY WHITE-GLOVE AIR COURIER <span class="red">•</span> CIPHER SEALED</span>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════
+         ── 3D ATELIER: INTERACTIVE WEBGL GARMENT SHOWCASE ──
+         ════════════════════════════════════════════════════════ -->
+    <section id="atelier" class="atelier-section">
+      <div class="km-container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-label">INTERACTIVE WEBGL ATELIER</span>
+            <h2 class="section-h2">DIGITAL <span class="accent">GARMENT</span> LAB</h2>
+          </div>
+          <p style="color: var(--km-secondary); font-size: 14px; max-width: 440px; line-height: 1.6;">
+            Inspect our architectural tailoring in 360° real-time 3D. Rotate the model, toggle wireframe telemetry, and inspect the physical weave density.
+          </p>
+        </div>
+
+        <div class="atelier-grid">
+          <!-- 3D Canvas Viewport -->
+          <div class="atelier-viewport-wrap">
+            <canvas id="atelier-canvas"></canvas>
+            <div class="viewport-overlay-controls">
+              <span class="atelier-badge">THREE.JS PBR ENGINE</span>
+              <span class="atelier-badge" id="atelier-status-badge">ORBIT ACTIVE</span>
+            </div>
+            <div class="viewport-hint">DRAG TO ROTATE 360° • HOVER TO INSPECT</div>
+          </div>
+
+          <!-- Atelier Configuration Sidebar -->
+          <div class="atelier-sidebar-controls">
+            <div>
+              <div class="control-group">
+                <span class="control-label">Atelier Colorway</span>
+                <div class="color-swatches-row">
+                  <button class="swatch-btn active" data-color="obsidian" title="Pitch Obsidian" aria-label="Pitch Obsidian Color"></button>
+                  <button class="swatch-btn" data-color="crimson" title="Crimson Syndicate" aria-label="Crimson Syndicate Color"></button>
+                  <button class="swatch-btn" data-color="tactical" title="Concrete Tactical" aria-label="Concrete Tactical Color"></button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <span class="control-label">Inspection Telemetry</span>
+                <div class="mode-pills-row">
+                  <button class="mode-pill-btn active" data-mode="solid">Solid PBR</button>
+                  <button class="mode-pill-btn" data-mode="wireframe">Wireframe</button>
+                </div>
+              </div>
+
+              <div class="atelier-specs-card">
+                <div class="spec-row">
+                  <span class="spec-key">SILHOUETTE</span>
+                  <span class="spec-val">KIMONO-TRENCH HYBRID</span>
+                </div>
+                <div class="spec-row">
+                  <span class="spec-key">FABRIC COMPOSITION</span>
+                  <span class="spec-val">620 GSM JAPANESE WOOL</span>
+                </div>
+                <div class="spec-row">
+                  <span class="spec-key">CURRENT SHADE</span>
+                  <span class="spec-val" id="atelier-item-color">OBSIDIAN BLACK</span>
+                </div>
+                <div class="spec-row">
+                  <span class="spec-key">HARDWARE</span>
+                  <span class="spec-val">FIDLOCK MAGNETIC SILVER</span>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn-primary-km" id="atelier-acquire-btn" style="width: 100%; justify-content: center;" onclick="document.querySelector('[data-add-id=\'km-01\']').click()">
+              Acquire 3D Piece →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════
+         ── COLLECTION 01: MENSWEAR LUXURY STOREFRONT ──
+         ════════════════════════════════════════════════════════ -->
+    <section id="collection" class="catalog-section">
+      <div class="km-container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-label">THE LIMITED ARCHIVE</span>
+            <h2 class="section-h2">COLLECTION 01: <span class="accent">SYNDICATE</span></h2>
+          </div>
+          <div class="filter-bar" id="catalog-filter-bar">
+            <button class="filter-btn active" data-filter="all">All Pieces [6]</button>
+            <button class="filter-btn" data-filter="outerwear">Outerwear</button>
+            <button class="filter-btn" data-filter="tailoring">Tailoring</button>
+            <button class="filter-btn" data-filter="denim">Denim & Cargos</button>
+            <button class="filter-btn" data-filter="metals">Hard Metals</button>
+          </div>
+        </div>
+
+        <!-- Rendered via js/commerce-engine.js -->
+        <div class="products-grid" id="products-grid"></div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════
+         ── LOOKBOOK: TOKYO & PARIS EDITORIAL MOSAIC ──
+         ════════════════════════════════════════════════════════ -->
+    <section id="lookbook" style="padding: 96px 0; background: var(--km-surface-lowest); border-bottom: 1px solid var(--km-border);">
+      <div class="km-container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-label">VISUAL DOCUMENTARY</span>
+            <h2 class="section-h2">NIGHT <span class="accent">LOOKBOOK</span></h2>
+          </div>
+          <p style="color: var(--km-secondary); font-size: 14px; max-width: 440px;">
+            Captured on 35mm film on the wet brutalist streets of Tokyo and Paris. No commercial models, no artificial sheen. Pure human rebellion.
+          </p>
+        </div>
+
+        <div class="lookbook-mosaic-grid">
+          <div style="position: relative; aspect-ratio: 16/10; background: #000; overflow: hidden; border: 1px solid var(--km-border);">
+            <img data-asset-key="bomber" src="assets/images/bomber.jpg" alt="Tokyo Runway Campaign" style="width: 100%; height: 100%; object-fit: cover; filter: contrast(1.05);" />
+            <div style="position: absolute; bottom: 20px; left: 20px; background: rgba(0,0,0,0.8); padding: 8px 16px; border: 1px solid var(--km-border); font-family: var(--km-font-mono); font-size: 11px;">
+              PARIS FASHION WEEK // RUNWAY CAMPAIGN
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-rows: 1fr 1fr; gap: 24px;">
+            <div style="position: relative; overflow: hidden; border: 1px solid var(--km-border); background: #000;">
+              <img data-asset-key="hoodie" src="assets/images/hoodie.jpg" alt="Hoodie Campaign" style="width: 100%; height: 100%; object-fit: cover;" />
+              <div style="position: absolute; bottom: 12px; left: 12px; background: rgba(0,0,0,0.8); padding: 6px 12px; border: 1px solid var(--km-border); font-family: var(--km-font-mono); font-size: 10px;">
+                500-GSM HEAVYWEIGHT RAW HOODIE
+              </div>
+            </div>
+
+            <div style="position: relative; overflow: hidden; border: 1px solid var(--km-border); background: #000;">
+              <img data-asset-key="jewelry" src="assets/images/jewelry.jpg" alt="Jewelry Campaign" style="width: 100%; height: 100%; object-fit: cover;" />
+              <div style="position: absolute; bottom: 12px; left: 12px; background: rgba(0,0,0,0.8); padding: 6px 12px; border: 1px solid var(--km-border); font-family: var(--km-font-mono); font-size: 10px;">
+                SOLID TITANIUM HARDWARE DETAIL
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════
+         ── MANIFESTO: $10,000-GRADE AGENCY STANDARD ──
+         ════════════════════════════════════════════════════════ -->
+    <section id="manifest" style="padding: 110px 0; border-bottom: 1px solid var(--km-border);">
+      <div class="km-container">
+        <div style="max-width: 860px; margin: 0 auto; text-align: center;">
+          <span class="section-label" style="justify-content: center; display: flex;">THE KAPDA MAFIA DOCTRINE</span>
+          <h2 class="section-h2" style="font-size: clamp(2.4rem, 5vw, 4rem); margin: 16px 0 28px; line-height: 1.05;">
+            "LUXURY IS NOT LOGOS.<br />
+            IT IS HEAVYWEIGHT <span class="accent">CONVICTION.</span>"
+          </h2>
+          <p style="font-size: 17px; line-height: 1.8; color: var(--km-secondary); margin-bottom: 40px;">
+            We do not manufacture for fast fashion or mass consumption. Every Kapda Mafia drop is strictly restricted to 50 handcrafted specimens worldwide. Using deadstock Japanese selvedge, raw Italian wools, and military-grade Fidlock magnetic hardware, we build armor for men who walk with unconditional authority.
+          </p>
+          <div style="display: inline-flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+            <a href="#collection" class="btn-primary-km">Shop The 50 Pieces</a>
+            <button class="btn-secondary-km" onclick="alert('Kapda Mafia Atelier Concierge: Available 24/7 for bespoke client tailoring inquiries at concierge@kapdamafia.com')">
+              Private Concierge ↗
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ════════════════════════════════════════════════════════
+       ── TRUNK DRAWER: LUXURY SLIDE-OUT CART ──
+       ════════════════════════════════════════════════════════ -->
+  <div class="trunk-drawer-backdrop" id="trunk-drawer-backdrop">
+    <div class="trunk-drawer">
+      <div class="trunk-header">
+        <div class="trunk-title-group">
+          <span class="trunk-title">Syndicate Trunk</span>
+          <span class="trunk-count" id="trunk-count-label">[1 ACQUISITIONS]</span>
+        </div>
+        <button class="trunk-close-btn" id="trunk-close-btn" aria-label="Close Trunk">&times;</button>
+      </div>
+
+      <div class="shipping-progress-bar">
+        <span id="shipping-progress-text">ADD ₹4,500 MORE FOR COMPLIMENTARY COURIER</span>
+        <div class="progress-track">
+          <div class="progress-fill" id="shipping-progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="trunk-body" id="trunk-items-body"></div>
+
+      <div class="trunk-footer">
+        <div class="promo-row">
+          <input type="text" id="trunk-promo-input" class="promo-input" placeholder="SYNDICATE CODE (E.G. MAFIA10)" value="MAFIA10" />
+          <button id="btn-apply-promo" class="promo-btn">Apply</button>
+        </div>
+
+        <div class="totals-breakdown">
+          <div class="total-row">
+            <span>Subtotal</span>
+            <span id="trunk-subtotal">₹24,500</span>
+          </div>
+          <div class="total-row" id="trunk-discount-row" style="display: none; color: var(--km-accent-red);">
+            <span>Privilege Discount</span>
+            <span id="trunk-discount-val">-₹2,450</span>
+          </div>
+          <div class="total-row">
+            <span>Air Courier Dispatch</span>
+            <span style="color: #ffffff;">COMPLIMENTARY</span>
+          </div>
+          <div class="total-row final">
+            <span>Total Value</span>
+            <span id="trunk-total">₹24,500</span>
+          </div>
+        </div>
+
+        <button class="btn-trunk-checkout" id="btn-trunk-checkout">
+          Proceed To Private Checkout →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Checkout Modal ── -->
+  <div class="km-modal-backdrop" id="km-checkout-modal">
+    <div class="km-modal-card">
+      <button class="modal-close-btn" aria-label="Close">&times;</button>
+      <div id="checkout-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ── Inspect Modal ── -->
+  <div class="km-modal-backdrop" id="km-inspect-modal">
+    <div class="km-modal-card">
+      <button class="modal-close-btn" aria-label="Close">&times;</button>
+      <div id="inspect-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+       ── FOOTER ──
+       ════════════════════════════════════════════════════════ -->
+  <footer class="km-footer">
+    <div class="km-container">
+      <div class="footer-top-grid">
+        <div>
+          <div class="brand-logo-text" style="margin-bottom: 16px;">KAPDA MAFIA<span class="accent">.</span></div>
+          <p style="font-size: 13px; color: #888888; max-width: 320px; line-height: 1.7; margin-bottom: 20px;">
+            The definitive avant-garde menswear house. Tokyo cutting rooms, New Delhi atelier, Paris presentation.
+          </p>
+          <div style="font-family: var(--km-font-mono); font-size: 11px; color: var(--km-secondary);">
+            CIPHER: KM-HQ-DEL-TYO-01
+          </div>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Atelier Drops</div>
+          <ul class="footer-links-list">
+            <li><a href="#collection">Drop 01: Syndicate</a></li>
+            <li><a href="#atelier">3D Garment Lab</a></li>
+            <li><a href="#lookbook">Paris Night Lookbook</a></li>
+            <li><a href="#hero">Limited Archives</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Client Services</div>
+          <ul class="footer-links-list">
+            <li><a href="#trunk" onclick="document.getElementById('nav-cart-btn').click(); return false;">Syndicate Trunk</a></li>
+            <li><a href="#" onclick="alert('Authenticity verification: Scan the NFC micro-chip embedded inside the inner left seam of your Kapda Mafia garment.'); return false;">NFC Authenticity Check</a></li>
+            <li><a href="#" onclick="alert('Express worldwide delivery via DHL Express / FedEx Priority with sealed vault packaging.'); return false;">White-Glove Courier</a></li>
+            <li><a href="#" onclick="alert('Complimentary bespoke alterations available at our New Delhi and Tokyo flagships.'); return false;">Atelier Alterations</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Syndicate Dispatch</div>
+          <p style="font-size: 12px; color: #888888; margin-bottom: 12px;">
+            Join the private client registry for drop notifications 30 minutes prior to public release.
+          </p>
+          <div style="display: flex;">
+            <input type="email" placeholder="client@domain.com" style="background: var(--km-surface-low); border: 1px solid var(--km-border); color: #fff; padding: 10px; font-size: 11px; width: 100%; border-radius: 2px 0 0 2px;" />
+            <button style="background: var(--km-accent-red); color: #fff; border: none; padding: 0 16px; font-size: 11px; font-weight: 700; cursor: pointer; border-radius: 0 2px 2px 0;">Join</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom-bar">
+        <div>&copy; 2026 KAPDA MAFIA SYNDICATE LTD. ALL RIGHTS RESERVED.</div>
+        <div style="display: flex; gap: 24px;">
+          <span>PRIVACY DOCTRINE</span>
+          <span>TERMS OF ENGAGEMENT</span>
+          <span>SECURITY PROTOCOL</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/luxury-audio.js"></script>
+  <script src="js/three-atelier.js"></script>
+  <script src="js/commerce-engine.js"></script>
+</body>
+</html>
