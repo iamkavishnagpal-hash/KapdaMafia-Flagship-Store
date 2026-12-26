@@ -80,7 +80,14 @@ async function main() {
     await page.getByRole('heading',{name:'Shop by category'}).waitFor();
     await page.getByRole('link',{name:'T-shirts'}).click();
     await page.waitForURL('**/collection?world=clothing&category=tees');
-    await page.goto(base+'/collection?q=black+tees');
+    await page.goto(base+'/collection?world=clothing&q=black+tees');
+    await page.getByText('Refine products').click();
+    await page.getByLabel('Size',{exact:true}).selectOption('M');
+    await page.getByLabel('Colour',{exact:true}).selectOption('Black');
+    await page.getByLabel('In stock only').check();
+    await page.getByRole('button',{name:'Apply filters'}).click();
+    await page.waitForURL('**/collection?**available=1');
+    assert.ok(page.url().includes('world=clothing'));
     await page.getByRole('link',{name:/QA garment/}).click();
     await page.getByRole('heading',{name:'QA garment'}).waitFor();
     await page.getByRole('button',{name:'M',exact:true}).click();
