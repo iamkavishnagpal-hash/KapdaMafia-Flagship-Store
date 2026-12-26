@@ -34,6 +34,10 @@ async function main() {
     browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
     const page=await browser.newPage({viewport:{width:390,height:844}});
     await page.route('https://example.com/**',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#333"/></svg>'}));
+    await page.goto(base);
+    await page.getByRole('heading',{name:'Shop by category'}).waitFor();
+    await page.getByRole('link',{name:'T-shirts'}).click();
+    await page.waitForURL('**/collection?category=tees');
     await page.goto(base+'/collection?q=black+tees');
     await page.getByRole('link',{name:/QA garment/}).click();
     await page.getByRole('heading',{name:'QA garment'}).waitFor();

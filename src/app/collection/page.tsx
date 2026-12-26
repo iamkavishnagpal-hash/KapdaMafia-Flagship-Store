@@ -3,17 +3,13 @@ import { readPublishedCatalog } from '@/lib/commerce/published-catalog';
 import styles from '@/components/Collection.module.css';
 import RecentlyViewed from '@/components/RecentlyViewed';
 import { matchesCatalogQuery, normalizeCatalogQuery } from '@/lib/commerce/catalog-search';
+import { catalogCategories } from '@/lib/commerce/catalog-categories';
 export const dynamic = 'force-dynamic';
-const categories = [
-  ['all','All'], ['tees','T-shirts'], ['hoodies','Hoodies'], ['cargos','Cargos'], ['denim','Denim'],
-  ['jackets','Jackets'], ['sneakers','Sneakers'], ['caps','Caps'], ['accessories','Accessories'],
-  ['sport-shoes','Sport shoes'], ['sneaker-shoes','Sneaker shoes'], ['formal-shoes','Formal shoes']
-] as const;
 export default async function CollectionPage({ searchParams }: { searchParams: Promise<{ category?: string; sort?: string; world?: string; q?: string }> }) {
   const { category, sort, world, q } = await searchParams;
   const query = normalizeCatalogQuery(q);
   const catalog = await readPublishedCatalog();
-  const availableCategories = categories.filter(([id]) => id === 'all' || catalog.products.some(p => p.category === id));
+  const availableCategories = catalogCategories.filter(([id]) => id === 'all' || catalog.products.some(p => p.category === id));
   const selected = availableCategories.find(([id]) => id === (typeof category === 'string' ? category.toLowerCase() : ''))?.[0] || 'all';
   const products = catalog.products.filter(p => (world !== 'shoes' || p.storeWorld === 'shoes') && (selected === 'all' || p.category === selected) && matchesCatalogQuery(p, query));
   if (sort === 'price-low') products.sort((a,b) => a.price - b.price);
