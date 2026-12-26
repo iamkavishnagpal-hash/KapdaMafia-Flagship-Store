@@ -3,26 +3,43 @@
 .brand{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none;white-space:nowrap}
 .brand img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#f2efe9}
 .wordmark{font:800 clamp(18px,1.65vw,26px)/1 Arial,Helvetica,sans-serif;letter-spacing:-.045em}
-.wordmark b{font-weight:inherit}
-.nav{display:flex;align-items:center;gap:clamp(14px,2.5vw,40px);font:600 14px Arial,Helvetica,sans-serif}
-.nav a{color:inherit;text-decoration:none;padding:10px 0;white-space:nowrap}
-.nav a:hover,.nav a[aria-current=page]{text-decoration:underline;text-underline-offset:5px}
-.nav button{color:inherit;font-size:19px;cursor:pointer;min-width:36px;min-height:40px}
-.nav .bag{border:1px solid #77736e;padding:10px 14px}
-.header a:focus-visible,.header button:focus-visible{outline:2px solid #e1b5ba;outline-offset:4px}
-@media(max-width:560px){
-.inner{flex-wrap:wrap;gap:4px;padding:10px 16px}
-.brand img{width:34px;height:34px}
-.wordmark{font-size:20px}
-.nav{width:100%;justify-content:space-between;gap:8px;font-size:13px}
-.nav .bag{padding:7px 10px}
+.shoeMark{display:grid;place-items:center;width:40px;height:40px;border:1px solid #a78352;color:#e2bd7c;font:800 16px/1 Arial,sans-serif}
+.nav,.actions{display:flex;align-items:center;gap:clamp(14px,2vw,32px);font:600 14px Arial,Helvetica,sans-serif}
+.nav a,.actions a{color:inherit;text-decoration:none;white-space:nowrap}
+.nav a:hover,.nav a[aria-current=page],.actions a:hover{text-decoration:underline;text-underline-offset:5px}
+.nav a,.nav summary,.actions a,.actions button,.theme{min-height:42px;display:inline-flex;align-items:center}
+.stores{position:relative}
+.stores summary{cursor:pointer;gap:6px;list-style:none}
+.stores summary::-webkit-details-marker{display:none}
+.storeList{position:absolute;top:100%;left:-16px;min-width:210px;background:#20201e;border:1px solid #514b42;padding:8px;box-shadow:0 12px 28px #0005}
+.storeList a{display:flex;justify-content:space-between;gap:12px;padding:8px;white-space:nowrap}
+.storeList small{color:#c5b9a7;font-weight:400}
+.storeList a[aria-current=true]{color:#e2bd7c}
+.theme,.menuButton{color:inherit;background:none;border:0;cursor:pointer}
+.theme{font-size:19px;min-width:36px;justify-content:center}
+.desktopSearch,.mobileSearch{justify-content:center;min-width:32px}
+.actions{gap:12px}
+.actions .bag{border:1px solid #77736e;padding:8px 14px}
+.actions .mobileSearch,.menuButton{display:none}
+.header a:focus-visible,.header button:focus-visible,.header summary:focus-visible{outline:2px solid #e1b5ba;outline-offset:3px}
+@media(max-width:900px){
+  .inner{min-height:62px;padding:8px 16px;flex-wrap:wrap;gap:0}
+  .brand img,.shoeMark{width:34px;height:34px}
+  .wordmark{font-size:20px}
+  .actions{margin-left:auto;gap:8px}
+  .actions .mobileSearch,.menuButton{display:inline-flex;align-items:center;justify-content:center;min-height:42px}
+  .menuButton{font:600 14px Arial,sans-serif;padding:0 6px}
+  .nav{display:none;order:3;width:100%;align-items:stretch;gap:0;padding:8px 0;border-top:1px solid #343230}
+  .nav[data-open=true]{display:flex;flex-direction:column}
+  .nav a,.nav summary{padding:8px 4px;min-height:44px}
+  .nav .desktopSearch{display:none}
+  .storeList{position:static;box-shadow:none;margin-bottom:8px}
+  .theme{justify-content:flex-start}
+  .actions .bag{padding:6px 9px;min-height:40px}
 }
-
-.nav .search{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:40px;padding:0}
-@media(max-width:560px){.nav{gap:4px}.nav .search{min-width:28px}}
-
-.shoeMark{display:grid;place-items:center;width:40px;height:40px;border:1px solid #a78352;color:#e2bd7c;font:800 16px/1 Arial,sans-serif;letter-spacing:-.06em}
-@media(max-width:560px){.shoeMark{width:34px;height:34px}}
-
-.nav .iconLink{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:40px;padding:0}
-@media(max-width:560px){.nav{flex-wrap:wrap;justify-content:space-between}.nav .iconLink{min-width:28px}}
+@media(max-width:360px){
+  .inner{padding:8px 10px}
+  .brand{gap:5px}
+  .wordmark{font-size:16px}
+  .actions{gap:4px}
+}

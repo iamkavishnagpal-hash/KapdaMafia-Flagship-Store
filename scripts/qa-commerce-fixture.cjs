@@ -106,7 +106,9 @@ async function main() {
     await gateway.getByRole('link',{name:/Enter footwear/}).click();
     await gateway.waitForURL('**/store/shoes');
     await gateway.getByRole('heading',{name:/Footwear collection/}).waitFor();
-    await gateway.getByRole('link',{name:'Stores',exact:true}).click();
+    await gateway.getByRole('button',{name:'Menu'}).click();
+    await gateway.locator('summary').filter({hasText:'Stores'}).click();
+    await gateway.getByRole('link',{name:/Flagship entrance/}).click();
     await gateway.getByRole('link',{name:/Enter clothing/}).click();
     await gateway.waitForURL('**/store/clothing');
     await gateway.goto(base);
@@ -132,9 +134,11 @@ async function main() {
     assert.equal(structured.offers[0].availability,'https://schema.org/InStock');
     await gateway.getByRole('button',{name:'9',exact:true}).click();
     await gateway.getByRole('button',{name:'Add to bag'}).click();
-    await gateway.getByRole('link',{name:'Stores',exact:true}).click();
-    await gateway.getByRole('link',{name:/Enter clothing/}).click();
+    await gateway.getByRole('button',{name:'Menu'}).click();
+    await gateway.locator('summary').filter({hasText:'Stores'}).click();
+    await gateway.getByRole('link',{name:/Kapda Mafia Clothing/}).click();
     await gateway.waitForURL('**/store/clothing');
+    assert.equal(await gateway.getByRole('dialog').count(),0);
     await gateway.getByRole('link',{name:'Bag (1)'}).waitFor();
     await gateway.close();
     const prepaid=await browser.newPage();
