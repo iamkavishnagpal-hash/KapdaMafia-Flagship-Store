@@ -25,3 +25,11 @@
 .form .button{align-self:flex-start;border:0;cursor:pointer}
 .secondary{color:var(--ink);text-decoration:underline;font:14px Arial,sans-serif;cursor:pointer}
 .secret{overflow-wrap:anywhere;font-family:monospace}
+
+@media(min-width:600px){
+  .form fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .form fieldset label:nth-child(3){grid-column:1/-1}
+}
+.form input{width:100%;min-width:0}
+@media(min-width:761px){.columns>.panel{position:sticky;top:110px}}
+.button:disabled{opacity:.5;cursor:not-allowed}

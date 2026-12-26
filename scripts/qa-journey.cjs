@@ -25,14 +25,32 @@ let log=''; child.stdout.on('data',x=>log+=x);child.stderr.on('data',x=>log+=x);
   }
   await page.goto(base+'/design-preview',{waitUntil:'domcontentloaded',timeout:90000});
   await page.waitForLoadState('networkidle',{timeout:90000});
+  await page.screenshot({path:path.join(dir,'walkthrough-home.png'),fullPage:true});
+  await page.getByRole('link',{name:'Explore collection'}).click();
+  await page.getByRole('heading',{name:'Shop the edit'}).waitFor();
+  await page.screenshot({path:path.join(dir,'walkthrough-collection.png'),fullPage:true});
+  await page.getByRole('button',{name:/Garment design study/}).click();
   await page.getByRole('heading',{name:'Garment design study'}).waitFor();
+  await page.getByRole('button',{name:'Enlarge'}).click();
+  const dialog=page.getByRole('dialog',{name:'Enlarged product photograph'});
+  await dialog.waitFor();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'hidden'});
+  if(!await page.getByRole('button',{name:'Enlarge'}).evaluate(el=>el===document.activeElement))throw Error('Gallery focus was not restored');
   await page.getByRole('button',{name:'Show back photograph'}).click();
   await page.getByRole('button',{name:'M',exact:true}).click();
   await page.getByRole('button',{name:'Add to bag'}).waitFor();
   if(await page.getByRole('button',{name:'M',exact:true}).getAttribute('aria-pressed') !== 'true') throw Error('Size selection did not update');
   await page.screenshot({path:path.join(dir,'product-design-qa.png'),fullPage:true});
   await page.getByRole('button',{name:'Add to bag'}).click();
-  await page.getByRole('status').getByText('Design interaction verified.').waitFor();
+  await page.getByRole('heading',{name:'Your bag'}).waitFor();
+  await page.screenshot({path:path.join(dir,'walkthrough-bag.png'),fullPage:true});
+  await page.getByRole('button',{name:'Continue to checkout'}).click();
+  await page.screenshot({path:path.join(dir,'walkthrough-checkout.png'),fullPage:true});
+  await page.getByRole('button',{name:'Preview tracking'}).click();
+  await page.getByRole('heading',{name:'Track your order'}).waitFor();
+  await page.screenshot({path:path.join(dir,'walkthrough-tracking.png'),fullPage:true});
   console.log('PASS local product design interactions');
   await page.goto(base);await page.getByRole('button',{name:'Switch to dark theme'}).click();
   await page.locator('[data-theme=dark]').waitFor();await page.reload();await page.locator('[data-theme=dark]').waitFor();
@@ -42,6 +60,21 @@ let log=''; child.stdout.on('data',x=>log+=x);child.stderr.on('data',x=>log+=x);
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
   if(overflow)throw Error('Mobile horizontal overflow');
   console.log('PASS mobile width; browser errors:',errors.length);
+  const widths=[320,360,390,414,768,1024,1280,1440,1920];
+  const overflows=[];
+  for(const width of widths){
+   await page.setViewportSize({width,height:900});
+   await page.goto(base+'/design-preview',{waitUntil:'domcontentloaded',timeout:90000});
+   await page.waitForLoadState('networkidle',{timeout:90000});
+   for(const step of ['Home','Collection','Product','Bag','Checkout','Tracking']){
+    await page.getByRole('navigation',{name:'Preview steps'}).getByRole('button',{name:step,exact:true}).click();
+    if ((width===320 || width===768) && step==='Home') await page.screenshot({path:path.join(dir,'walkthrough-home-'+width+'.png'),fullPage:true});
+    const dimensions=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:innerWidth}));
+    if(dimensions.scroll>dimensions.viewport)overflows.push({width,step,...dimensions});
+   }
+  }
+  if(overflows.length)throw Error('Viewport overflow '+JSON.stringify(overflows));
+  console.log('PASS 54 walkthrough viewport checks');
   if(errors.length)throw Error(errors.join('; '));
  }finally{if(browser)await Promise.race([browser.close(),new Promise(r=>setTimeout(r,3000))]);if(process.platform==='win32'){try{execFileSync('taskkill',['/PID',String(child.pid),'/T','/F'],{stdio:'ignore',timeout:5000});}catch{}}else child.kill();}
 })().catch(e=>{console.error(e.message);process.exitCode=1;}).finally(()=>process.exit(process.exitCode || 0));
