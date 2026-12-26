@@ -65,3 +65,13 @@
  .scene[data-phase=foyer] .foyer{inset:0;padding:8px}
  .sign{font-size:clamp(30px,10vw,58px)}
 }
+
+/* The approved shutter photograph remains fixed outside the moving aperture.
+   Glass opens after the shutter has cleared the entrance. */
+.scene[data-phase=doors] .glass i:first-child,
+.scene[data-phase=foyer] .glass i:first-child{transform:translateX(-102%)}
+.scene[data-phase=doors] .glass i:last-child,
+.scene[data-phase=foyer] .glass i:last-child{transform:translateX(102%)}
+.scene[data-phase=doors] .glass i{transition:transform .65s cubic-bezier(.65,0,.25,1) 1.05s}
+.scene[data-instant=true] .glass i{transition:none}
+@media(prefers-reduced-motion:reduce){.scene[data-phase=doors] .glass i{transition:none}}

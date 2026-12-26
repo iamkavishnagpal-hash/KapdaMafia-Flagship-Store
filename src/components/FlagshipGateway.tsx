@@ -53,7 +53,7 @@ export default function FlagshipGateway({ manual = false }: { manual?: boolean }
       const first = requestAnimationFrame(() => { frame = requestAnimationFrame(() => setPhase('doors')); });
       return () => { cancelAnimationFrame(first); cancelAnimationFrame(frame); };
     }
-    const timer = window.setTimeout(() => setPhase('foyer'), 1050);
+    const timer = window.setTimeout(() => setPhase('foyer'), 1700);
     return () => window.clearTimeout(timer);
   }, [open, phase]);
 
