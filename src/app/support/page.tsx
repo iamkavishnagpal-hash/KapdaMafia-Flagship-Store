@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { readPublishedCatalog } from '@/lib/commerce/published-catalog';
+import { readPublishedProduct } from '@/lib/commerce/published-catalog';
 import { parseStoreProfile } from '@/lib/commerce/store-profile';
 import styles from '@/components/Journey.module.css';
 export const dynamic = 'force-dynamic';
@@ -12,8 +12,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
   let context = topic === 'returns' ? 'I need help with a return or exchange.' :
     topic === 'order' ? 'I need help with an order.' : topic === 'size' ? 'I need help with sizing.' : 'I have a store enquiry.';
   if (topic === 'product' && product && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(product)) {
-    const catalog = await readPublishedCatalog();
-    const match = catalog.products.find(p => p.slug === product);
+    const { product: match } = await readPublishedProduct(product);
     if (match) context = 'I have a question about ' + match.name + '.';
   }
   const whatsapp = /^[1-9][0-9]{7,14}$/.test(number) ? 'https://wa.me/' + number + '?text=' + encodeURIComponent(context) : '';

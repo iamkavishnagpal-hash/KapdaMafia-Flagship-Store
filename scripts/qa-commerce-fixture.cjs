@@ -240,6 +240,12 @@ async function main() {
     await page.getByRole('heading',{name:'QA garment'}).waitFor();
     await page.getByRole('button',{name:'M',exact:true}).click();
     await page.getByRole('button',{name:'Save to wishlist'}).click();
+    await page.goto(base+'/wishlist');
+    await page.getByRole('heading',{name:'QA garment'}).waitFor();
+    await page.goto(base+'/support?topic=product&product=qa-piece');
+    await page.getByText('I have a question about QA garment.').waitFor();
+    await page.goto(base+'/product/qa-piece');
+    await page.getByRole('button',{name:'M',exact:true}).click();
     await page.getByRole('button',{name:'Add to bag'}).click();
     await page.getByRole('link',{name:/View bag/}).click();
     await page.getByRole('heading',{name:'Your bag'}).waitFor();
