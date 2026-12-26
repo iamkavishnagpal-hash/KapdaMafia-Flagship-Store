@@ -215,3 +215,11 @@ test('store profile requires owner approval and validates public links', () => {
     COMMERCE_STORE_IMAGE_URL:'http://example.com/store.jpg'});
   assert.equal(unsafe.mapUrl,'');assert.equal(unsafe.imageUrl,'');
 });
+test('OS preview boundary permits local development only', () => {
+  const { allowLocalOsPreview } = load('src/lib/commerce/os-route-boundary.ts');
+  assert.equal(allowLocalOsPreview('development','localhost'),true);
+  assert.equal(allowLocalOsPreview('development','127.0.0.1'),true);
+  assert.equal(allowLocalOsPreview('development','example.com'),false);
+  assert.equal(allowLocalOsPreview('production','localhost'),false);
+  assert.equal(allowLocalOsPreview('production','kapdamafia.vercel.app'),false);
+});
