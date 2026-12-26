@@ -17,6 +17,8 @@ export default function FlagshipGateway({ manual = false }: { manual?: boolean }
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>('shutter');
   const [instant, setInstant] = useState(false);
+  const [shutterReady, setShutterReady] = useState(false);
+  const firstStore = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -49,12 +51,22 @@ export default function FlagshipGateway({ manual = false }: { manual?: boolean }
   useEffect(() => {
     if (!open || phase === 'foyer') return;
     if (phase === 'shutter') {
+      if (!shutterReady) {
+        const fallback = window.setTimeout(() => { setInstant(true); setPhase('foyer'); }, 800);
+        return () => window.clearTimeout(fallback);
+      }
       let frame = 0;
       const first = requestAnimationFrame(() => { frame = requestAnimationFrame(() => setPhase('doors')); });
       return () => { cancelAnimationFrame(first); cancelAnimationFrame(frame); };
     }
     const timer = window.setTimeout(() => setPhase('foyer'), 1700);
     return () => window.clearTimeout(timer);
+  }, [open, phase, shutterReady]);
+
+  useEffect(() => {
+    if (open && phase === 'foyer' && dialog.current?.contains(document.activeElement)) {
+      firstStore.current?.focus({ preventScroll: true });
+    }
   }, [open, phase]);
 
   const enter = (world: 'clothing' | 'shoes') => {
@@ -82,7 +94,7 @@ export default function FlagshipGateway({ manual = false }: { manual?: boolean }
       <div className={styles.architecture}>
         <div className={styles.foyer} aria-hidden={phase !== 'foyer'}>
           <div className={styles.bays}>
-            <Link tabIndex={phase === 'foyer' ? 0 : -1} className={styles.bay} data-world="clothing" href="/store/clothing" onClick={() => enter('clothing')}>
+            <Link ref={firstStore} tabIndex={phase === 'foyer' ? 0 : -1} className={styles.bay} data-world="clothing" href="/store/clothing" onClick={() => enter('clothing')}>
               <span className={styles.bayNumber}>01 / APPAREL</span>
               <span className={styles.sign}>KAPDA MAFIA</span>
               <span className={styles.entry}>Enter clothing <span aria-hidden="true">↗</span></span>
@@ -97,7 +109,9 @@ export default function FlagshipGateway({ manual = false }: { manual?: boolean }
         <div className={styles.glass} aria-hidden="true"><i /><i /></div>
         <div className={styles.shutter} aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/media/flagship-shutter.jpg" alt="" fetchPriority="high" />
+          <img src="/media/flagship-shutter.jpg" alt="" fetchPriority="high"
+            onLoad={() => setShutterReady(true)}
+            onError={() => { setInstant(true); setPhase('foyer'); }} />
         </div>
         <div className={styles.surround} aria-hidden="true" />
       </div>
