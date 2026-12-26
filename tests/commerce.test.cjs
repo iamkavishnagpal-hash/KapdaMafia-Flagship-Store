@@ -86,3 +86,19 @@ test('Razorpay test order validates credentials, amount and provider response', 
   await assert.rejects(createRazorpayTestOrder({amountPaise:15000,receipt:'qa-1'},{...credentials,keyId:'rzp_live_ABC'},request));
   await assert.rejects(createRazorpayTestOrder({amountPaise:100,receipt:'qa-1'},credentials,request));
 });
+
+test('tracking responses require valid totals, dates and line quantities', () => {
+  const { isTracking } = load('src/lib/commerce/tracking-result.ts');
+  const valid = { orderId:'test', status:'pending', createdAt:'2026-12-26T00:00:00Z', total:100, items:[{title:'Fixture',quantity:1}] };
+  assert.equal(isTracking(valid),true);
+  assert.equal(isTracking({...valid,total:-1}),false);
+  assert.equal(isTracking({...valid,createdAt:'invalid'}),false);
+  assert.equal(isTracking({...valid,items:[{title:'Fixture',quantity:0}]}),false);
+});
+
+test('request bodies are bounded by bytes even without a content length', async () => {
+  const { readBody } = load('src/lib/commerce/checkout-server.ts');
+  assert.deepEqual(await readBody(new Request('https://store.example',{method:'POST',body:'{"ok":true}'})),{ok:true});
+  await assert.rejects(readBody(new Request('https://store.example',{method:'POST',body:JSON.stringify('₹'.repeat(6000))})));
+  await assert.rejects(readBody(new Request('https://store.example',{method:'POST',body:'{}',headers:{'content-length':'16001'}})));
+});

@@ -4,18 +4,23 @@ import styles from '@/components/Collection.module.css';
 import RecentlyViewed from '@/components/RecentlyViewed';
 import { matchesCatalogQuery, normalizeCatalogQuery } from '@/lib/commerce/catalog-search';
 export const dynamic = 'force-dynamic';
-const categories = ['All', 'Tees', 'Hoodies', 'Cargos', 'Denim', 'Jackets', 'Sneakers', 'Caps', 'Accessories', 'Sport-shoes', 'Sneaker-shoes', 'Formal-shoes'];
+const categories = [
+  ['all','All'], ['tees','T-shirts'], ['hoodies','Hoodies'], ['cargos','Cargos'], ['denim','Denim'],
+  ['jackets','Jackets'], ['sneakers','Sneakers'], ['caps','Caps'], ['accessories','Accessories'],
+  ['sport-shoes','Sport shoes'], ['sneaker-shoes','Sneaker shoes'], ['formal-shoes','Formal shoes']
+] as const;
 export default async function CollectionPage({ searchParams }: { searchParams: Promise<{ category?: string; sort?: string; world?: string; q?: string }> }) {
   const { category, sort, world, q } = await searchParams;
   const query = normalizeCatalogQuery(q);
-  const selected = categories.find(c => c.toLowerCase() === category?.toLowerCase()) || 'All';
   const catalog = await readPublishedCatalog();
-  const products = catalog.products.filter(p => (world !== 'shoes' || p.storeWorld === 'shoes') && (selected === 'All' || p.category === selected.toLowerCase()) && matchesCatalogQuery(p, query));
+  const availableCategories = categories.filter(([id]) => id === 'all' || catalog.products.some(p => p.category === id));
+  const selected = availableCategories.find(([id]) => id === (typeof category === 'string' ? category.toLowerCase() : ''))?.[0] || 'all';
+  const products = catalog.products.filter(p => (world !== 'shoes' || p.storeWorld === 'shoes') && (selected === 'all' || p.category === selected) && matchesCatalogQuery(p, query));
   if (sort === 'price-low') products.sort((a,b) => a.price - b.price);
   if (sort === 'price-high') products.sort((a,b) => b.price - a.price);
   const href = (cat: string, order?: string) => {
     const params = new URLSearchParams();
-    if (cat !== 'All') params.set('category', cat.toLowerCase());
+    if (cat !== 'all') params.set('category', cat);
     if (order) params.set('sort', order);
     if (query) params.set('q', query);
     if (world === 'shoes') params.set('world', 'shoes');
@@ -27,11 +32,11 @@ export default async function CollectionPage({ searchParams }: { searchParams: P
       <label htmlFor="catalog-search">Search collection</label>
       <div><input id="catalog-search" type="search" name="q" defaultValue={query} maxLength={100} placeholder="Try tees, denim or a colour" />
         <button type="submit">Search</button></div>
-      {selected !== 'All' && <input type="hidden" name="category" value={selected.toLowerCase()} />}
+      {selected !== 'all' && <input type="hidden" name="category" value={selected} />}
       {sort && <input type="hidden" name="sort" value={sort} />}
       {world === 'shoes' && <input type="hidden" name="world" value={world} />}
     </form>
-    <div className={styles.filters}><nav aria-label="Filter by category">{categories.map(c => <Link key={c} href={href(c,sort)} aria-current={selected === c ? 'page' : undefined}>{c}</Link>)}</nav>
+    <div className={styles.filters}><nav aria-label="Filter by category">{availableCategories.map(([id,label]) => <Link key={id} href={href(id,sort)} aria-current={selected === id ? 'page' : undefined}>{label}</Link>)}</nav>
     <nav aria-label="Sort products"><Link href={href(selected)} aria-current={!sort ? 'page' : undefined}>Featured</Link><Link href={href(selected,'price-low')} aria-current={sort === 'price-low' ? 'page' : undefined}>Price low</Link><Link href={href(selected,'price-high')} aria-current={sort === 'price-high' ? 'page' : undefined}>Price high</Link></nav></div>
     {products.length ? <div className={styles.grid}>{products.map(p => {
       const images = p.variants.flatMap(v => v.images);

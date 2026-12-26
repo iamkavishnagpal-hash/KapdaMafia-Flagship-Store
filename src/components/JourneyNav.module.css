@@ -17,3 +17,6 @@
 .nav{width:100%;justify-content:space-between;gap:8px;font-size:13px}
 .nav .bag{padding:7px 10px}
 }
+
+.nav .search{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:40px;padding:0}
+@media(max-width:560px){.nav{gap:4px}.nav .search{min-width:28px}}

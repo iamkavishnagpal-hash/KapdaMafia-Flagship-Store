@@ -61,3 +61,16 @@
 .columns{gap:24px}
 }
 @media(prefers-reduced-motion:reduce){.button{transition:none}}
+
+@media(min-width:761px){.columns>aside{position:sticky;top:94px;align-self:start}}
+.form h2{margin:0}
+.form fieldset{margin:0}
+.form .button{background:#781a2a;color:#fff}
+
+.trackingPanel{background:var(--surface);border:1px solid var(--border);padding:clamp(20px,2.5vw,38px);min-width:0}
+.trackingPanel h2{font-size:clamp(23px,2.5vw,34px)}
+.trackingPanel p{margin:4px 0}
+.orderReference{overflow-wrap:anywhere;font-size:13px}
+.trackingItems{border-top:1px solid var(--border);margin-top:20px;padding-top:16px}
+.trackingItems h3{font:700 17px/1.4 Arial,sans-serif;margin:0 0 8px}
+.trackingItems strong{display:block;margin-top:12px;font-variant-numeric:tabular-nums}
