@@ -1,10 +1,11 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import styles from '@/components/Journey.module.css';
 import JourneyHeader from '@/components/JourneyHeader';
 import OrderSummary from '@/components/OrderSummary';
+import { readCheckoutRecovery, saveCheckoutRecovery, clearCheckoutRecovery, sameCheckoutItems, type CheckoutRecovery } from '@/lib/commerce/checkout-recovery';
 type Config = { enabled: boolean; shippingPaise?: number };
 type Pending = { key: string; trackingToken: string; items: { variantId: string; quantity: number }[]; address: Record<string,string>; expectedPaise: number };
 function newToken() {
@@ -19,6 +20,36 @@ export default function CheckoutPage() {
   const [orderId, setOrderId] = useState('');
   const [privateReference, setPrivateReference] = useState('');
   const pending = useRef<Pending | null>(null);
+  const [saved, setSaved] = useState<CheckoutRecovery | null>(null);
+  const [checking, setChecking] = useState(true);
+  const [recoveryError, setRecoveryError] = useState(false);
+  const [recovered, setRecovered] = useState(false);
+  const checkRecovery = useCallback(async (entry: CheckoutRecovery) => {
+    setChecking(true); setSaved(entry); setRecoveryError(false);
+    try {
+      const response = await fetch('/api/commerce/checkout/recover', { method: 'POST',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: entry.key, trackingToken: entry.trackingToken }) });
+      if (!response.ok) throw new Error('Recovery unavailable');
+      const result = await response.json();
+      if (result.data) {
+        if (typeof result.data.orderId !== 'string') throw new Error('Invalid recovery');
+        setPrivateReference(entry.trackingToken); setOrderId(result.data.orderId); setRecovered(true);
+        try { sessionStorage.setItem('km_last_order', JSON.stringify({ orderId: result.data.orderId, trackingToken: entry.trackingToken })); } catch {}
+      } else {
+        pending.current = null; setLocked(false);
+      }
+    } catch { setRecoveryError(true); } finally { setChecking(false); }
+  }, []);
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const entry = readCheckoutRecovery();
+      if (entry) void checkRecovery(entry);
+      else setChecking(false);
+    });
+    return () => { cancelled = true; };
+  }, [checkRecovery]);
   const items = [...clothingItems, ...shoeItems];
   const subtotal = Math.round((clothingTotal + shoeTotal) * 100);
   useEffect(() => {
@@ -28,15 +59,22 @@ export default function CheckoutPage() {
   }, []);
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!config?.enabled || busy || !items.length) return;
+    if (!config?.enabled || busy || checking || recoveryError || !items.length) return;
+    if (saved && !sameCheckoutItems(saved.items, items)) {
+      setError('Your bag differs from the interrupted checkout. Restore the original items or check the previous order again.'); return;
+    }
     if (!pending.current) {
       if (items.some(i => !i.variantId)) { setError('Remove older bag items and select them again from the collection.'); return; }
       const form = new FormData(event.currentTarget);
       const address: Record<string,string> = {};
       for (const key of ['name','phone','line1','city','state','pincode']) address[key] = String(form.get(key) || '').trim();
-      pending.current = { key: crypto.randomUUID(), trackingToken: newToken(),
+      pending.current = { key: saved?.key || crypto.randomUUID(), trackingToken: saved?.trackingToken || newToken(),
         items: items.map(i => ({ variantId: i.variantId!, quantity: i.quantity })), address,
-        expectedPaise: subtotal + (config.shippingPaise || 0) };
+        expectedPaise: saved?.expectedPaise ?? subtotal + (config.shippingPaise || 0) };
+      if (!saveCheckoutRecovery(pending.current)) {
+        pending.current = null; setError('Browser session storage is required to safely submit an order.'); return;
+      }
+      setSaved(pending.current);
       setLocked(true);
     }
     setBusy(true); setError('');
@@ -44,7 +82,15 @@ export default function CheckoutPage() {
       const response = await fetch('/api/commerce/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pending.current) });
       const result = await response.json();
       if (!response.ok) {
-        if (response.status === 409 || response.status === 400) { pending.current = null; setLocked(false); }
+        if (result.error === 'IDEMPOTENCY_CONFLICT') {
+          setRecoveryError(true);
+          setError('Check the previous order before continuing.'); return;
+        }
+        if (result.error === 'STOCK_UNAVAILABLE' || result.error === 'PRICE_CHANGED') {
+          pending.current = null; setLocked(false); setSaved(null); clearCheckoutRecovery();
+        } else if (response.status === 400) {
+          pending.current = null; setLocked(false);
+        }
         setError(result.error === 'STOCK_UNAVAILABLE' ? 'A piece is no longer available. Please update your bag.' :
           result.error === 'PRICE_CHANGED' ? 'Pricing changed. Return to your bag, remove the affected piece and add it again from the collection.' :
           'Checkout could not be completed. Please try again.');
@@ -53,28 +99,38 @@ export default function CheckoutPage() {
       const id = result.data.orderId as string;
       if (!id) throw new Error('Invalid response');
       try { sessionStorage.setItem('km_last_order', JSON.stringify({ orderId: id, trackingToken: pending.current.trackingToken })); } catch {}
+      clearCheckoutRecovery(); setSaved(null);
       setPrivateReference(pending.current.trackingToken);
       clearCart('clothing'); clearCart('shoes'); setOrderId(id);
     } catch { setError('Connection interrupted. Retry to check the same request without creating a duplicate.'); }
     finally { setBusy(false); }
   }
   if (orderId) return <div className={styles.wrap}><p className={styles.kicker}>KAPDA MAFIA / ORDER</p><h1>Order received</h1>
-    <div className={styles.panel}><h2>Reference</h2><p>{orderId}</p><p>Save this private tracking reference securely.</p><p className={styles.secret}>{privateReference}</p><Link className={styles.button} href="/track-order">Track order ↗</Link></div></div>;
+    <div className={styles.panel}><h2>Reference</h2><p>{orderId}</p><p>Save this private tracking reference securely.</p><p className={styles.secret}>{privateReference}</p>
+      {recovered && saved && <p>Your previous checkout was recovered. Review your bag before placing another order.</p>}
+      {recovered && saved && sameCheckoutItems(saved.items, items) && <button className={styles.secondary} onClick={() => { clearCart('clothing'); clearCart('shoes'); clearCheckoutRecovery(); setSaved(null); }}>Clear purchased bag</button>}
+      {recovered && saved && <button className={styles.secondary} onClick={() => { clearCheckoutRecovery(); setSaved(null); }}>Keep current bag</button>}
+      <Link className={styles.button} href="/track-order">Track order ↗</Link></div></div>;
   return <div className={styles.wrap}><JourneyHeader stage="checkout" title="Checkout" />
-    {!config ? <p role="status">Checking checkout availability…</p> : !config.enabled ? <div className={styles.columns}>
+    {checking ? <p role="status">Checking previous checkout…</p> : recoveryError && saved ?
+      <div role="alert"><p>Unable to verify the previous checkout. Check it before submitting again.</p>
+        <button className={styles.button} onClick={() => void checkRecovery(saved)}>Check previous order</button></div> :
+    !config ? <p role="status">Checking checkout availability…</p> : !config.enabled ? <div className={styles.columns}>
       <section className={styles.form}><h2>Delivery details</h2><p role="status">Checkout is currently unavailable. Orders cannot be accepted until store services are connected.</p>
       <Link className={styles.secondary} href="/cart">Return to bag</Link></section>
       <OrderSummary items={items} />
     </div> :
     !items.length ? <section className={styles.panel}><h2>Your bag is empty</h2><Link className={styles.button} href="/collection">Explore collection ↗</Link></section> :
     <div className={styles.columns + " " + styles.checkoutColumns}><form onSubmit={submit} className={styles.form}>
+      {saved && <p role="status">Resume the interrupted checkout using the same delivery details.</p>}
       <h2>Delivery details</h2><fieldset disabled={locked}>
         {([['name','Full name','name'],['phone','Phone number','tel'],['line1','Street address','street-address'],['city','City','address-level2'],['state','State','address-level1'],['pincode','PIN code','postal-code']] as const).map(([key,label,auto]) =>
           <label key={key}>{label}<input name={key} autoComplete={auto} required maxLength={200} inputMode={key === 'pincode' ? 'numeric' : key === 'phone' ? 'tel' : 'text'} pattern={key === 'pincode' ? '[1-9][0-9]{5}' : undefined} /></label>)}
       </fieldset>
       <h2>Payment</h2><div className={styles.paymentMethod}><strong>Cash on delivery</strong><span>Pay when your order is delivered.</span></div>
       {error && <div role="alert"><p>{error}</p><Link className={styles.secondary} href="/cart">Review bag</Link></div>}
-      <button className={styles.button} disabled={busy} type="submit">{busy ? 'Submitting…' : locked ? 'Retry same order' : 'Place order'}</button>
+      {saved && <button type="button" className={styles.secondary} disabled={busy} onClick={() => void checkRecovery(saved)}>Check previous order</button>}
+      <button className={styles.button} disabled={busy || !!saved && !sameCheckoutItems(saved.items, items)} type="submit">{busy ? 'Submitting…' : locked ? 'Retry same order' : 'Place order'}</button>
     </form><OrderSummary items={items} shippingPaise={config.shippingPaise} /></div>}
   </div>;
 }

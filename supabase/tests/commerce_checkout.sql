@@ -36,6 +36,8 @@ begin
   result:=public.commerce_checkout_cod_v1(k,'request','tracking',l,items,'{}',10000,10,310000);
   repeated:=public.commerce_checkout_cod_v1(k,'request','tracking',l,items,'{}',10000,10,310000);
   if result <> repeated then raise exception 'Idempotency failed'; end if;
+  if public.commerce_checkout_recover_v1(k,'wrong') is not null then raise exception 'Recovery disclosure'; end if;
+  if public.commerce_checkout_recover_v1(k,'tracking')->>'orderId' <> result->>'orderId' then raise exception 'Recovery failed'; end if;
   if (select reserved from commerce.inventory_balances where variant_id=v and location_id=l) <> 2 then raise exception 'Reservation failed'; end if;
   if public.commerce_track_v1((result->>'orderId')::uuid,'wrong') is not null then raise exception 'Tracking disclosure'; end if;
   if public.commerce_track_v1((result->>'orderId')::uuid,'tracking') is null then raise exception 'Tracking failed'; end if;

@@ -28,3 +28,10 @@ idempotency key, checkout retry, tracking and 48 viewport checks. All seven
 migrations and checkout/customer-request SQL assertions passed in isolated
 PGlite. Concurrent PostgreSQL tests require the disposable server runner.
 No staging or production database was changed.
+
+## Checkout recovery
+
+Eight migrations and SQL assertions passed in isolated PGlite. Scoped
+TypeScript and ESLint passed. Browser tests covered refresh after a failed
+response, reuse of the same request, and recovery of an existing order.
+Recovery uses tab-scoped storage without address data. No live orders were placed.
