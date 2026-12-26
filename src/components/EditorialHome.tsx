@@ -23,6 +23,7 @@ export default function EditorialHome({ products, unavailable, campaign, social 
           <p className={styles.intro}>{campaign ? campaign.description : world === 'shoes' ? 'Explore the Shoes Mafia footwear collection.' : 'Explore the Kapda Mafia collection. Find your next fit, one piece at a time.'}</p>
           <Link className={styles.cta} href={campaign ? productUrl(campaign.productSlug) : collectionUrl}>
             {campaign ? 'Explore the piece' : 'Explore collection'} <span aria-hidden="true">↗</span></Link>
+          {campaign && <Link className={styles.textLink} href={'/lookbook?world=' + world}>View lookbook ↗</Link>}
         </div>
         <div className={styles.art}>
           {campaign ? (
