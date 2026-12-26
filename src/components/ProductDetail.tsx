@@ -7,6 +7,7 @@ import { useWishlist } from '@/lib/commerce/wishlist';
 import styles from './ProductDetail.module.css';
 import ProductGallery from './ProductGallery';
 import SizeGuide from './SizeGuide';
+import { RecordProductView } from './RecentlyViewed';
 import type { Measurement } from '@/lib/commerce/size-guide';
 export default function ProductDetail({ product, preview = false, onPreviewAdd, previewGuide }: { product: Product; preview?: boolean; onPreviewAdd?: (size: string, price: number) => void; previewGuide?: Measurement[] }) {
   const { addToCart } = useCart();
@@ -28,6 +29,7 @@ export default function ProductDetail({ product, preview = false, onPreviewAdd, 
     setAdded(true);
   };
   return <div className={styles.wrap}>
+    {!preview && <RecordProductView id={product.id} />}
     <nav aria-label="Breadcrumb" className={styles.crumb}><Link href="/">Home</Link> / <Link href="/collection">Collection</Link> / {product.name}</nav>
     <div className={styles.layout}>
       <ProductGallery images={variant.images} index={imageIndex} onIndex={setImageIndex} />

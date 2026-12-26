@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { readPublishedCatalog } from '@/lib/commerce/published-catalog';
 import styles from '@/components/Collection.module.css';
+import RecentlyViewed from '@/components/RecentlyViewed';
 import { matchesCatalogQuery, normalizeCatalogQuery } from '@/lib/commerce/catalog-search';
 export const dynamic = 'force-dynamic';
 const categories = ['All', 'Tees', 'Hoodies', 'Cargos', 'Denim', 'Jackets', 'Sneakers', 'Caps', 'Accessories', 'Sport-shoes', 'Sneaker-shoes', 'Formal-shoes'];
@@ -41,5 +42,7 @@ export default async function CollectionPage({ searchParams }: { searchParams: P
         <div className={styles.info}><h2>{p.name}</h2><span>₹{p.price.toLocaleString('en-IN')}</span></div></Link>;
     })}</div> : <div className={styles.empty}><h2>{catalog.status === 'unavailable' ? 'Collection temporarily unavailable' : query ? 'No matching pieces' : 'No pieces to show yet'}</h2><p>{query ? 'Try a different search or clear your filters.' : 'Please check back for the latest published collection.'}</p>
       {query && <Link href="/collection">Clear search and filters</Link>}</div>}
+    <RecentlyViewed products={catalog.products.map(p => ({ id: p.id, slug: p.slug, name: p.name, price: p.price,
+      image: p.variants[0]?.images.find(i => i.view === 'front') || p.variants[0]?.images[0] }))} />
   </section>;
 }
