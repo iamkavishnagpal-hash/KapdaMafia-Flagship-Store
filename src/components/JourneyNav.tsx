@@ -23,6 +23,8 @@ export default function JourneyNav({ theme, onToggleTheme }: { theme: 'light' | 
       </Link>
       <Link href={collection} aria-current={path === '/collection' ? 'page' : undefined}>Collection</Link>
       <Link href="/gateway">Stores</Link>
+      <Link className={styles.iconLink} href="/wishlist" aria-label="Wishlist"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M20.8 8.6c0 4.5-8.8 10-8.8 10s-8.8-5.5-8.8-10a4.6 4.6 0 0 1 8.8-1.8 4.6 4.6 0 0 1 8.8 1.8Z"/></svg></Link>
+      <Link className={styles.iconLink} href="/account" aria-label="Account"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.5-4 3.5-6 7.5-6s7 2 7.5 6"/></svg></Link>
       <Link href="/track-order" aria-current={path === '/track-order' ? 'page' : undefined}>Track order</Link>
       <button onClick={onToggleTheme} aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}>{theme === 'light' ? '◐' : '◑'}</button>
       <Link className={styles.bag} href="/cart" aria-current={path === '/cart' ? 'page' : undefined}>Bag ({clothingCount + shoeCount})</Link>

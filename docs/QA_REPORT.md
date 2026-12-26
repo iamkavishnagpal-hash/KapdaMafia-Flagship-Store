@@ -44,3 +44,11 @@ capture, inventory ledger, amount mismatch and late-payment review. Browser
 fixtures exercised the test-payment UI with an intercepted SDK and callback.
 Provider sandbox connectivity, webhook delivery and real staging transactions
 remain unverified. No provider calls were made.
+
+
+## Customer accounts
+
+Ten migrations and isolated SQL assertions passed, including account isolation,
+private order claiming and keyset pagination. Browser fixtures covered sign-in,
+profile editing, wishlist synchronization and sign-out at 320px. Live Auth
+and email delivery remain unverified.
