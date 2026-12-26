@@ -146,3 +146,16 @@ test('catalog refinements match one colour and size combination with available s
   assert.equal(matchesCatalogFilters(product,{color:'Red',size:'L',available:'1'}),false);
   assert.equal(matchesCatalogFilters(product,{fit:'BAGGY'}),false);
 });
+
+
+test('captured payment lookup verifies provider association and rejects live keys', async () => {
+  const { fetchRazorpayTestPayment } = load('src/lib/commerce/razorpay-test.ts');
+  const creds={keyId:'rzp_test_QA',secret:'test-only'};
+  const payment={id:'pay_QA',order_id:'order_QA',amount:10000,currency:'INR',status:'captured',captured:true};
+  const request=async url=>{assert.equal(url,'https://api.razorpay.com/v1/payments/pay_QA');return Response.json(payment);};
+  assert.deepEqual(await fetchRazorpayTestPayment('pay_QA',creds,request),{id:'pay_QA',orderId:'order_QA',amount:10000,currency:'INR'});
+  await assert.rejects(fetchRazorpayTestPayment('pay_QA',{...creds,keyId:'rzp_live_QA'},request),/TEST_PAYMENT_REQUIRED/);
+  for (const change of [{captured:false},{status:'authorized'},{currency:'USD'},{order_id:null},{amount:0}]) {
+    await assert.rejects(fetchRazorpayTestPayment('pay_QA',creds,async()=>Response.json({...payment,...change})),/PAYMENT_NOT_CAPTURED/);
+  }
+});

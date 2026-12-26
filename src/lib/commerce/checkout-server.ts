@@ -27,7 +27,8 @@ export async function rpc(name: string, args: Record<string, unknown>) {
       method: 'POST', headers: { apikey: config.key, Authorization: 'Bearer ' + config.key, 'Content-Type': 'application/json' },
       body: JSON.stringify(args), cache: 'no-store', signal: AbortSignal.timeout(10000)
     });
-    const body: unknown = await res.json();
+    const raw = await res.text();
+    const body: unknown = raw ? JSON.parse(raw) : null;
     if (!res.ok) return { ok: false as const, error: record(body) && typeof body.message === 'string' ? body.message : 'UNAVAILABLE' };
     return { ok: true as const, data: body };
   } catch { return { ok: false as const, error: 'UNAVAILABLE' }; }
@@ -38,8 +39,7 @@ export function sameOrigin(request: Request) {
     return !!origin && origin === new URL(process.env.COMMERCE_PUBLIC_ORIGIN || request.url).origin;
   } catch { return false; }
 }
-export async function readBody(request: Request): Promise<unknown> {
-  const limit = 16000;
+export async function readRawBody(request: Request, limit = 16000): Promise<Buffer> {
   const length = Number(request.headers.get('content-length') || 0);
   if (!Number.isSafeInteger(length) || length < 0 || length > limit || !request.body) throw new Error('Invalid body');
   const reader = request.body.getReader();
@@ -54,6 +54,9 @@ export async function readBody(request: Request): Promise<unknown> {
       chunks.push(value);
     }
   } finally { reader.releaseLock(); }
-  const body = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks));
+  return Buffer.concat(chunks);
+}
+export async function readBody(request: Request): Promise<unknown> {
+  const body = new TextDecoder('utf-8', { fatal: true }).decode(await readRawBody(request));
   return JSON.parse(body);
 }

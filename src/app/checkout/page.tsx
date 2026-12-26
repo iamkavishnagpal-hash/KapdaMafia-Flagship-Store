@@ -5,9 +5,11 @@ import { useCart } from '@/context/CartContext';
 import styles from '@/components/Journey.module.css';
 import JourneyHeader from '@/components/JourneyHeader';
 import OrderSummary from '@/components/OrderSummary';
+import { openRazorpayTestCheckout } from '@/lib/commerce/razorpay-browser';
 import { readCheckoutRecovery, saveCheckoutRecovery, clearCheckoutRecovery, sameCheckoutItems, type CheckoutRecovery } from '@/lib/commerce/checkout-recovery';
-type Config = { enabled: boolean; shippingPaise?: number };
-type Pending = { key: string; trackingToken: string; items: { variantId: string; quantity: number }[]; address: Record<string,string>; expectedPaise: number };
+type Method = 'cod' | 'razorpay-test';
+type Config = { enabled: boolean; shippingPaise?: number; methods?: Method[] };
+type Pending = { method?: Method; key: string; trackingToken: string; items: { variantId: string; quantity: number }[]; address: Record<string,string>; expectedPaise: number };
 function newToken() {
   return Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2,'0')).join('');
 }
@@ -24,8 +26,11 @@ export default function CheckoutPage() {
   const [checking, setChecking] = useState(true);
   const [recoveryError, setRecoveryError] = useState(false);
   const [recovered, setRecovered] = useState(false);
+  const [method, setMethod] = useState<Method>('cod');
+  const [paymentPending, setPaymentPending] = useState(false);
+  const [paymentReview, setPaymentReview] = useState(false);
   const checkRecovery = useCallback(async (entry: CheckoutRecovery) => {
-    setChecking(true); setSaved(entry); setRecoveryError(false);
+    setChecking(true); setSaved(entry); setRecoveryError(false); setMethod(entry.method || 'cod');
     try {
       const response = await fetch('/api/commerce/checkout/recover', { method: 'POST',
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: entry.key, trackingToken: entry.trackingToken }) });
@@ -33,6 +38,16 @@ export default function CheckoutPage() {
       const result = await response.json();
       if (result.data) {
         if (typeof result.data.orderId !== 'string') throw new Error('Invalid recovery');
+        if (result.data.paymentState === 'review' || result.data.status === 'cancelled' || result.data.status === 'refunded') {
+          setPaymentPending(false); setPaymentReview(true); return;
+        }
+        if ((entry.method === 'razorpay-test' || result.data.paymentMethod === 'razorpay') && result.data.status === 'pending') {
+          setPaymentPending(true); return;
+        }
+        if (result.data.status === 'cancelled' || result.data.status === 'refunded') {
+          setRecoveryError(true); return;
+        }
+        setPaymentPending(false);
         setPrivateReference(entry.trackingToken); setOrderId(result.data.orderId); setRecovered(true);
         try { sessionStorage.setItem('km_last_order', JSON.stringify({ orderId: result.data.orderId, trackingToken: entry.trackingToken })); } catch {}
       } else {
@@ -68,7 +83,7 @@ export default function CheckoutPage() {
       const form = new FormData(event.currentTarget);
       const address: Record<string,string> = {};
       for (const key of ['name','phone','line1','city','state','pincode']) address[key] = String(form.get(key) || '').trim();
-      pending.current = { key: saved?.key || crypto.randomUUID(), trackingToken: saved?.trackingToken || newToken(),
+      pending.current = { method: saved?.method || method, key: saved?.key || crypto.randomUUID(), trackingToken: saved?.trackingToken || newToken(),
         items: items.map(i => ({ variantId: i.variantId!, quantity: i.quantity })), address,
         expectedPaise: saved?.expectedPaise ?? subtotal + (config.shippingPaise || 0) };
       if (!saveCheckoutRecovery(pending.current)) {
@@ -79,9 +94,13 @@ export default function CheckoutPage() {
     }
     setBusy(true); setError('');
     try {
-      const response = await fetch('/api/commerce/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pending.current) });
+      const prepaid = pending.current.method === 'razorpay-test';
+      const response = await fetch(prepaid ? '/api/commerce/prepaid' : '/api/commerce/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pending.current) });
       const result = await response.json();
       if (!response.ok) {
+        if (result.error === 'PAYMENT_REVIEW') {
+          setPaymentReview(true); return;
+        }
         if (result.error === 'IDEMPOTENCY_CONFLICT') {
           setRecoveryError(true);
           setError('Check the previous order before continuing.'); return;
@@ -98,6 +117,16 @@ export default function CheckoutPage() {
       }
       const id = result.data.orderId as string;
       if (!id) throw new Error('Invalid response');
+      if (prepaid) {
+        const payment = await openRazorpayTestCheckout(result.data.keyId, result.data.providerOrderId, result.data.amount);
+        if (!payment) { setPaymentPending(true); return; }
+        const verification = await fetch('/api/commerce/prepaid/callback', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key: pending.current.key, trackingToken: pending.current.trackingToken,
+            paymentId: payment.razorpay_payment_id, signature: payment.razorpay_signature }) });
+        const verified = await verification.json();
+        if (verified.data?.state === 'review') { setPaymentReview(true); return; }
+        if (!verification.ok || verified.data?.state !== 'captured') { setPaymentPending(true); return; }
+      }
       try { sessionStorage.setItem('km_last_order', JSON.stringify({ orderId: id, trackingToken: pending.current.trackingToken })); } catch {}
       clearCheckoutRecovery(); setSaved(null);
       setPrivateReference(pending.current.trackingToken);
@@ -112,7 +141,14 @@ export default function CheckoutPage() {
       {recovered && saved && <button className={styles.secondary} onClick={() => { clearCheckoutRecovery(); setSaved(null); }}>Keep current bag</button>}
       <Link className={styles.button} href="/track-order">Track order ↗</Link></div></div>;
   return <div className={styles.wrap}><JourneyHeader stage="checkout" title="Checkout" />
-    {checking ? <p role="status">Checking previous checkout…</p> : recoveryError && saved ?
+    {paymentReview && saved ? <section className={styles.panel}><h2>Order needs review</h2>
+      <p>Do not place another order until the store has reviewed the previous payment or reservation.</p>
+      <button className={styles.button} onClick={() => { setPaymentReview(false); void checkRecovery(saved); }}>Check status again</button>
+    </section> : paymentPending && saved ? <section className={styles.panel}><h2>Payment awaiting confirmation</h2>
+      <p>Check the previous order before retrying. Your bag is preserved.</p>
+      <button className={styles.button} onClick={() => void checkRecovery(saved)}>Check payment status</button>
+      <button className={styles.secondary} onClick={() => setPaymentPending(false)}>Resume same payment</button>
+    </section> : checking ? <p role="status">Checking previous checkout…</p> : recoveryError && saved ?
       <div role="alert"><p>Unable to verify the previous checkout. Check it before submitting again.</p>
         <button className={styles.button} onClick={() => void checkRecovery(saved)}>Check previous order</button></div> :
     !config ? <p role="status">Checking checkout availability…</p> : !config.enabled ? <div className={styles.columns}>
@@ -127,10 +163,15 @@ export default function CheckoutPage() {
         {([['name','Full name','name'],['phone','Phone number','tel'],['line1','Street address','street-address'],['city','City','address-level2'],['state','State','address-level1'],['pincode','PIN code','postal-code']] as const).map(([key,label,auto]) =>
           <label key={key}>{label}<input name={key} autoComplete={auto} required maxLength={200} inputMode={key === 'pincode' ? 'numeric' : key === 'phone' ? 'tel' : 'text'} pattern={key === 'pincode' ? '[1-9][0-9]{5}' : undefined} /></label>)}
       </fieldset>
-      <h2>Payment</h2><div className={styles.paymentMethod}><strong>Cash on delivery</strong><span>Pay when your order is delivered.</span></div>
+      <h2>Payment</h2>
+      <div className={styles.paymentMethod}><strong>Cash on delivery</strong><span>Pay when your order is delivered.</span></div>
+      {config.methods?.includes('razorpay-test') && <fieldset disabled={locked || !!saved}><legend>Payment method</legend>
+        <label><input type="radio" name="payment" checked={method === 'cod'} onChange={() => setMethod('cod')} /> Cash on delivery</label>
+        <label><input type="radio" name="payment" checked={method === 'razorpay-test'} onChange={() => setMethod('razorpay-test')} /> Razorpay test payment</label>
+      </fieldset>}
       {error && <div role="alert"><p>{error}</p><Link className={styles.secondary} href="/cart">Review bag</Link></div>}
       {saved && <button type="button" className={styles.secondary} disabled={busy} onClick={() => void checkRecovery(saved)}>Check previous order</button>}
-      <button className={styles.button} disabled={busy || !!saved && !sameCheckoutItems(saved.items, items)} type="submit">{busy ? 'Submitting…' : locked ? 'Retry same order' : 'Place order'}</button>
+      <button className={styles.button} disabled={busy || !!saved && !sameCheckoutItems(saved.items, items)} type="submit">{busy ? 'Submitting…' : locked ? 'Retry same order' : method === 'razorpay-test' ? 'Continue to test payment' : 'Place order'}</button>
     </form><OrderSummary items={items} shippingPaise={config.shippingPaise} /></div>}
   </div>;
 }

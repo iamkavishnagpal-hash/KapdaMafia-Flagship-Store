@@ -32,3 +32,26 @@ delivery data is seeded. The customer supplies the private tracking reference
 and can request an eligible item. Requests create an outbox event for staff
 review. Approval, exchange fulfillment and refunds require separate authorized
 operations workflows. Configure edge rate limiting before enabling the endpoint.
+
+
+## Razorpay test lifecycle
+
+Apply migrations through 009 to an isolated staging database. Configure the
+existing checkout settings, a Razorpay test key and secret, a webhook secret,
+and an approved service actor UUID. Set `COMMERCE_RAZORPAY_TEST_ENABLED=true`
+only for authorized test environments. Live keys are rejected. Configure the
+provider's `payment.captured` webhook to POST to
+`/api/commerce/webhooks/razorpay` over HTTPS. The callback verifies the stored
+provider order signature and fetches the captured payment. The webhook checks
+the raw signature and fetches the payment before recording capture.
+
+An uncertain provider-order creation is held for review. An operator must
+compare the provider receipt (`km_` plus the order UUID without hyphens),
+amount and currency before using the restricted binding function. Late captures
+produce a review event and require an approved refund decision. No automatic
+refund is issued. Monitor the outbox and reconcile provider records before
+launch. Configure rate limiting, webhook retry handling and operational alerts.
+
+Provider references
+[Webhook events](https://razorpay.com/docs/webhooks/orders) and
+[Payment retrieval](https://razorpay.com/docs/api/payments/fetch-payment-expanded-card).

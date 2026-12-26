@@ -66,6 +66,37 @@ async function main() {
     await gateway.waitForURL('**/store/clothing');
     await gateway.getByRole('link',{name:'Bag (1)'}).waitFor();
     await gateway.close();
+    const prepaid=await browser.newPage();
+    await prepaid.route('https://example.com/**',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"/>'}));
+    await prepaid.route('https://checkout.razorpay.com/**',route=>route.fulfill({contentType:'application/javascript',body:
+      "window.Razorpay=class {constructor(o){this.o=o} on(){} open(){this.o.handler({razorpay_payment_id:'pay_QA',razorpay_signature:'test-signature'})}};"}));
+    await prepaid.route('**/api/commerce/checkout',route=>route.fulfill({json:{enabled:true,shippingPaise:0,methods:['cod','razorpay-test']}}));
+    let prepaidInput, callbackInput;
+    await prepaid.route('**/api/commerce/prepaid',route=>{
+      prepaidInput=route.request().postDataJSON();
+      return route.fulfill({json:{data:{orderId:'00000000-0000-4000-8000-000000000001',providerOrderId:'order_QA',amount:150000,keyId:'rzp_test_QA'}}});
+    });
+    await prepaid.route('**/api/commerce/prepaid/callback',route=>{
+      callbackInput=route.request().postDataJSON();
+      return route.fulfill({json:{data:{state:'captured'}}});
+    });
+    await prepaid.goto(base+'/product/qa-piece');
+    await prepaid.getByRole('button',{name:'M',exact:true}).click();
+    await prepaid.getByRole('button',{name:'Add to bag'}).click();
+    await prepaid.goto(base+'/checkout');
+    await prepaid.getByLabel('Razorpay test payment').check();
+    await prepaid.getByLabel('Full name').fill('QA Customer');
+    await prepaid.getByLabel('Phone number').fill('9876543210');
+    await prepaid.getByLabel('Street address').fill('Test address');
+    await prepaid.getByLabel('City',{exact:true}).fill('Test city');
+    await prepaid.getByLabel('State',{exact:true}).fill('Test state');
+    await prepaid.getByLabel('PIN code').fill('110001');
+    await prepaid.getByRole('button',{name:'Continue to test payment'}).click();
+    await prepaid.getByRole('heading',{name:'Order received'}).waitFor();
+    assert.equal(prepaidInput.method,'razorpay-test');
+    assert.equal(callbackInput.key,prepaidInput.key);
+    await prepaid.close();
+
     await page.goto(base+'/collection');
     await page.evaluate(()=>localStorage.setItem('km_preferred_store','clothing'));
     await page.goto(base);

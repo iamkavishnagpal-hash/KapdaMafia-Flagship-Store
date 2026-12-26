@@ -35,3 +35,12 @@ Eight migrations and SQL assertions passed in isolated PGlite. Scoped
 TypeScript and ESLint passed. Browser tests covered refresh after a failed
 response, reuse of the same request, and recovery of an existing order.
 Recovery uses tab-scoped storage without address data. No live orders were placed.
+
+
+## Razorpay test lifecycle
+
+Nine migrations and isolated SQL assertions covered reservation, duplicate
+capture, inventory ledger, amount mismatch and late-payment review. Browser
+fixtures exercised the test-payment UI with an intercepted SDK and callback.
+Provider sandbox connectivity, webhook delivery and real staging transactions
+remain unverified. No provider calls were made.

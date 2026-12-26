@@ -38,3 +38,18 @@ export async function createRazorpayTestOrder(
       data.amount !== input.amountPaise || data.currency !== 'INR') throw Error('INVALID_PROVIDER_ORDER');
   return { id: data.id, amount: data.amount, currency: 'INR' };
 }
+
+export async function fetchRazorpayTestPayment(id: string, credentials: { keyId: string; secret: string }, request: typeof fetch = fetch) {
+  if (!/^rzp_test_[A-Za-z0-9]+$/.test(credentials.keyId) || !credentials.secret || !/^pay_[A-Za-z0-9]+$/.test(id))
+    throw Error('TEST_PAYMENT_REQUIRED');
+  const response = await request('https://api.razorpay.com/v1/payments/' + id, {
+    headers: { Authorization: 'Basic ' + Buffer.from(credentials.keyId + ':' + credentials.secret).toString('base64') },
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!response.ok) throw Error('PAYMENT_FETCH_FAILED');
+  const p = await response.json() as Record<string, unknown>;
+  if (!p || p.id !== id || typeof p.order_id !== 'string' || !/^order_[A-Za-z0-9]+$/.test(p.order_id) ||
+    !Number.isSafeInteger(p.amount) || Number(p.amount) < 1 || p.currency !== 'INR' ||
+    p.status !== 'captured' || p.captured !== true) throw Error('PAYMENT_NOT_CAPTURED');
+  return { id, orderId: p.order_id, amount: Number(p.amount), currency: 'INR' };
+}
