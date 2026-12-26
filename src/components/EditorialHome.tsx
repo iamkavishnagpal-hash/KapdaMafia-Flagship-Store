@@ -57,6 +57,8 @@ export default function EditorialHome({ products, unavailable, campaign, social 
       {categoryPieces.length > 0 && <section className={styles.categories} aria-labelledby="category-title">
         <div className={styles.heading}><div><p className={styles.eyebrow}><span className={styles.line} /> DISCOVER</p>
           <h2 id="category-title">Shop by category</h2></div></div>
+        {categoryPieces.length <= 2 ? <div className={styles.categoryList}>{categoryPieces.map(([category]) =>
+          <Link key={category} href={collectionUrl + '&category=' + encodeURIComponent(category)}>{categoryLabel(category)} <span aria-hidden="true">↗</span></Link>)}</div> :
         <div className={styles.categoryGrid}>{categoryPieces.map(([category, product]) => {
           const image = product.variants.flatMap(v => v.images).find(i => i.view === 'front') || product.variants[0]?.images[0];
           return <Link key={category} href={collectionUrl + '&category=' + encodeURIComponent(category)} className={styles.categoryCard}>
@@ -66,7 +68,7 @@ export default function EditorialHome({ products, unavailable, campaign, social 
             )}</div>
             <div><h3>{categoryLabel(category)}</h3><span aria-hidden="true">↗</span></div>
           </Link>;
-        })}</div>
+        })}</div>}
       </section>}
       <SocialFeatures features={social} world={world} />
     </div>

@@ -1,2 +1,8 @@
-.bar{padding:12px clamp(16px,6vw,112px);background:#73131b;color:#fff4e8;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font:600 12px/1.4 Arial,sans-serif}
-.bar nav{display:flex;gap:5px;flex-wrap:wrap}.bar button{padding:6px 9px;border:1px solid transparent;cursor:pointer}.bar button[aria-current=step]{border-color:#fff4e8}.bar button:focus-visible{outline:2px solid white}
+.preview{--paper:#141414;--ink:#f2efe9;--red:#dfb46b;--gold:#dfb46b;--muted:#b9b5af;--surface:#1e1e1e;--border:#343230;background:var(--paper);color:var(--ink);min-height:100vh;color-scheme:dark}
+.bar{padding:12px clamp(16px,6vw,112px);background:#43151c;color:#fff4e8;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font:600 12px/1.4 Arial,sans-serif}
+.tools,.tools>div,.bar nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.tools{gap:12px}
+.bar button{color:inherit;background:transparent;padding:6px 9px;min-height:36px;border:1px solid transparent;cursor:pointer}
+.bar button[aria-current=step],.bar button[aria-pressed=true]{border-color:#e1b76f}
+.bar button:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-width:600px){.bar{padding:10px 14px}.bar button{min-height:40px}.tools{gap:6px}}

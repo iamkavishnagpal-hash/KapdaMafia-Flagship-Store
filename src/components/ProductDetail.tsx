@@ -7,6 +7,7 @@ import { useWishlist } from '@/lib/commerce/wishlist';
 import styles from './ProductDetail.module.css';
 import ProductGallery from './ProductGallery';
 import SizeGuide from './SizeGuide';
+import FootwearSizeGuide from './FootwearSizeGuide';
 import { RecordProductView } from './RecentlyViewed';
 import type { Measurement } from '@/lib/commerce/size-guide';
 import { MAX_CART_QUANTITY } from '@/lib/commerce/cart-storage';
@@ -43,8 +44,9 @@ export default function ProductDetail({ product, preview = false, onPreviewAdd, 
         <p>{product.description}</p>
         <fieldset><legend>Colour · {variant.colorName}</legend><div className={styles.options}>{product.variants.map((v,i) => <button key={v.id} aria-pressed={i === colorIndex} onClick={() => { setColorIndex(i); setSize(''); setImageIndex(0); setAdded(false); }}><span className={styles.swatch} aria-hidden="true" style={{ backgroundColor: /^#[0-9a-f]{6}$/i.test(v.colorHex) ? v.colorHex : undefined }} />{v.colorName}</button>)}</div></fieldset>
         <fieldset><legend>Select size</legend>
-          <SizeGuide key={product.id} productId={product.id} availableSizes={variant.sizes.filter(s => s.stock > 0).map(s => s.size)}
-            previewMeasurements={preview ? previewGuide : undefined} onSelect={s => { setSize(s); setAdded(false); }} />
+          {product.storeWorld !== 'shoes' ? <SizeGuide key={product.id} productId={product.id} availableSizes={variant.sizes.filter(s => s.stock > 0).map(s => s.size)}
+            previewMeasurements={preview ? previewGuide : undefined} onSelect={s => { setSize(s); setAdded(false); }} /> :
+            <FootwearSizeGuide key={product.id} productId={product.id} preview={preview} />}
           <div className={styles.options}>{variant.sizes.map(s => <button key={s.variantId || s.size} disabled={s.stock < 1} aria-pressed={size === s.size} onClick={() => { setSize(s.size); setAdded(false); }}>{s.size}{s.stock < 1 && <span className={styles.srOnly}> — out of stock</span>}</button>)}</div></fieldset>
         <button className={styles.save} aria-pressed={preview ? previewSaved : ids.includes(product.id)} onClick={() => preview ? setPreviewSaved(!previewSaved) : toggle(product.id)}>{(preview ? previewSaved : ids.includes(product.id)) ? 'Saved to wishlist' : 'Save to wishlist'}</button>
         {syncError && <p role="status">Wishlist sync failed. <Link href="/account">Review your account</Link>.</p>}
