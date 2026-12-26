@@ -2,6 +2,8 @@
 
 ## Shopping journey verification
 
+- PASS — automated axe checks using WCAG 2 A/AA, 2.1 A/AA and 2.2 AA tags on six routes at 390px and 1440px in both themes. Also checked the mobile filter dialog, enabled checkout, order review and tracking result. This is automated coverage, not a WCAG conformance certification.
+
 - PASS — checkout review, edit and resubmission, including COD, simulated payment and interrupted checkout recovery. Mobile review screenshot: `artifacts/visual-qa/bella-master/order-review-mobile.jpg`.
 
 - PASS — save, reload, failed availability check and successful restore of a saved cart variant in Chromium.

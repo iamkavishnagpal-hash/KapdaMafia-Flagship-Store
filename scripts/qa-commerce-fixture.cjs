@@ -318,6 +318,7 @@ async function main() {
     await page.getByText('Refine products').click();
     const filtersDialog=page.getByRole('dialog',{name:'Filter collection'});
     await filtersDialog.waitFor();
+    if(audit) await audit(page,'collection filter mobile',auditResults);
     await page.screenshot({path:path.join(artifactDir,'collection-refine-mobile.png')});
     await page.keyboard.press('Escape');
     await filtersDialog.waitFor({state:'hidden'});
@@ -386,6 +387,7 @@ async function main() {
     await page.screenshot({path:path.join(artifactDir,'checkout-fixture-desktop.png'),fullPage:true});
     await page.getByRole('button',{name:'Review order'}).click();
     await page.getByRole('heading',{name:'Review your order'}).waitFor();
+    if(audit) await audit(page,'checkout review desktop',auditResults);
     await page.getByRole('button',{name:'Edit delivery or payment'}).click();
     assert.equal(await page.getByLabel('Full name').inputValue(),'QA Customer');
     await page.getByRole('button',{name:'Review order'}).click();
@@ -498,9 +500,11 @@ async function main() {
         for(const theme of ['dark','light']) {
           await page.goto(base);
           await page.waitForLoadState('networkidle');
+          if(width <= 600) await page.getByRole('button',{name:'Menu',exact:true}).click();
           const toggle=page.getByRole('button',{name:'Switch to light theme'});
           if(theme==='light' && await toggle.count()) await toggle.click();
           if(theme==='dark' && !await toggle.count()) await page.getByRole('button',{name:'Switch to dark theme'}).click();
+          if(width <= 600) await page.getByRole('button',{name:'Close',exact:true}).click();
           for(const [url,title] of routes) {
             await page.goto(base+url,{waitUntil:'domcontentloaded'});
             await page.getByRole('heading',{name:new RegExp(title,'i')}).first().waitFor();
