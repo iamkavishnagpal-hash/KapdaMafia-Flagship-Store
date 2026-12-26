@@ -11,7 +11,7 @@ export default function EditorialHome({ products, unavailable }: { products: Pro
       <section className={styles.hero} aria-labelledby="hero-title">
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}><span className={styles.line} /> KAPDA MAFIA / MENSWEAR</p>
-          <h1 id="hero-title">The streetwear<br /><em>edit.</em></h1>
+          <h1 id="hero-title">Streetwear<br /><em>essentials.</em></h1>
           <p className={styles.intro}>Explore the Kapda Mafia collection. Find your next fit, one piece at a time.</p>
           <Link className={styles.cta} href="/collection">Explore collection <span aria-hidden="true">↗</span></Link>
         </div>
@@ -20,17 +20,16 @@ export default function EditorialHome({ products, unavailable }: { products: Pro
             // eslint-disable-next-line @next/next/no-img-element
             <img src={hero.url} alt="" className={styles.heroImage} />
           ) : (
-            <div className={styles.brandPlate}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/kapda-mafia-crest.jpg" alt="" />
+            <div className={styles.poster}>
+              <div className={styles.posterWords}><span>KAPDA</span><span>MAFIA</span></div>
+              <div className={styles.posterFoot}><span>MENSWEAR</span><span>KM</span></div>
             </div>
           )}
-          <div className={styles.artLabel}><span>KM / STUDIO</span><span>01 — COLLECTION</span></div>
         </div>
       </section>
       <section className={styles.collection} aria-labelledby="collection-title">
         <div className={styles.heading}>
-          <div><p className={styles.eyebrow}><span className={styles.line} /> THE COLLECTION</p><h2 id="collection-title">Explore the edit</h2></div>
+          <div><p className={styles.eyebrow}><span className={styles.line} /> THE COLLECTION</p><h2 id="collection-title">The collection</h2></div>
           <Link className={styles.textLink} href="/collection">View collection <span aria-hidden="true">↗</span></Link>
         </div>
         {products.length ? (
@@ -46,7 +45,7 @@ export default function EditorialHome({ products, unavailable }: { products: Pro
               </Link>;
             })}
           </div>
-        ) : <div className={styles.empty}><span className={styles.emptyMark} aria-hidden="true">✳</span>
+        ) : <div className={styles.empty}>
           <div><h3>{unavailable ? 'Collection temporarily unavailable' : 'Collection coming soon'}</h3>
           <p>{unavailable ? 'Please check back shortly.' : 'Approved pieces will appear here when the collection is published.'}</p></div>
         </div>}

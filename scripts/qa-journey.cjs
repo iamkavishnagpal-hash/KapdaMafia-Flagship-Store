@@ -16,7 +16,7 @@ let log=''; child.stdout.on('data',x=>log+=x);child.stderr.on('data',x=>log+=x);
   const dir='artifacts/journey-qa';fs.mkdirSync(dir,{recursive:true});
   const page=await browser.newPage({viewport:{width:1440,height:900}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  for(const [route,title] of [['/','The streetwear'],['/collection','Shop the edit'],['/cart','Your bag'],['/checkout','Checkout'],['/track-order','Track your order']]){
+  for(const [route,title] of [['/','Streetwear'],['/collection','Shop the edit'],['/cart','Your bag'],['/checkout','Checkout'],['/track-order','Track your order']]){
    const r=await page.goto(base+route,{waitUntil:'domcontentloaded',timeout:90000});
    if(!r || !r.ok())throw Error(route+' HTTP '+r?.status());
    await page.getByRole('heading',{name:new RegExp(title,'i')}).first().waitFor();
@@ -83,3 +83,4 @@ let log=''; child.stdout.on('data',x=>log+=x);child.stderr.on('data',x=>log+=x);
   if(errors.length)throw Error(errors.join('; '));
  }finally{if(browser)await Promise.race([browser.close(),new Promise(r=>setTimeout(r,3000))]);if(process.platform==='win32'){try{execFileSync('taskkill',['/PID',String(child.pid),'/T','/F'],{stdio:'ignore',timeout:5000});}catch{}}else child.kill();}
 })().catch(e=>{console.error(e.message);process.exitCode=1;}).finally(()=>process.exit(process.exitCode || 0));
+

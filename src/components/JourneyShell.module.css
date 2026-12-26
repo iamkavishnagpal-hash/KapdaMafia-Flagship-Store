@@ -1,5 +1,5 @@
-.shell{--paper:#f5efe2;--ink:#1b1511;--red:#8b1725;--gold:#bd914a;--muted:#51463a;--surface:#eae0ce;--border:#d5c6ad;min-height:100vh;background:var(--paper);color:var(--ink);color-scheme:light}
-.shell[data-theme=dark]{--paper:#15110e;--ink:#f3e6cd;--red:#dfb46b;--gold:#dfb46b;--muted:#c8b89f;--surface:#211a14;--border:#493b29;color-scheme:dark}
+.shell{--paper:#f6f4ef;--ink:#1b1a19;--red:#8b1725;--gold:#b28c55;--muted:#5a5752;--surface:#ece9e3;--border:#d6d2ca;min-height:100vh;background:var(--paper);color:var(--ink);color-scheme:light}
+.shell[data-theme=dark]{--paper:#141414;--ink:#f2efe9;--red:#dfb46b;--gold:#dfb46b;--muted:#b9b5af;--surface:#1e1e1e;--border:#343230;color-scheme:dark}
 .footer{border-top:1px solid var(--border);padding:28px clamp(24px,6vw,112px);display:flex;justify-content:space-between;gap:16px;font:13px Arial,sans-serif;color:var(--muted)}
 .footer strong{color:var(--ink)}
 
