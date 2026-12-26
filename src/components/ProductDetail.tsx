@@ -6,7 +6,9 @@ import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/lib/commerce/wishlist';
 import styles from './ProductDetail.module.css';
 import ProductGallery from './ProductGallery';
-export default function ProductDetail({ product, preview = false, onPreviewAdd }: { product: Product; preview?: boolean; onPreviewAdd?: (size: string, price: number) => void }) {
+import SizeGuide from './SizeGuide';
+import type { Measurement } from '@/lib/commerce/size-guide';
+export default function ProductDetail({ product, preview = false, onPreviewAdd, previewGuide }: { product: Product; preview?: boolean; onPreviewAdd?: (size: string, price: number) => void; previewGuide?: Measurement[] }) {
   const { addToCart } = useCart();
   const { ids, toggle } = useWishlist();
   const [colorIndex, setColorIndex] = useState(0);
@@ -34,7 +36,10 @@ export default function ProductDetail({ product, preview = false, onPreviewAdd }
         <h1>{product.name}</h1><p className={styles.price}>₹{price.toLocaleString('en-IN')}{!selected && product.variants.some(v => v.sizes.some(s => s.price !== product.price)) ? ' onwards' : ''}</p>
         <p>{product.description}</p>
         <fieldset><legend>Colour · {variant.colorName}</legend><div className={styles.options}>{product.variants.map((v,i) => <button key={v.id} aria-pressed={i === colorIndex} onClick={() => { setColorIndex(i); setSize(''); setImageIndex(0); setAdded(false); }}>{v.colorName}</button>)}</div></fieldset>
-        <fieldset><legend>Select size</legend><div className={styles.options}>{variant.sizes.map(s => <button key={s.variantId || s.size} disabled={s.stock < 1} aria-pressed={size === s.size} onClick={() => { setSize(s.size); setAdded(false); }}>{s.size}</button>)}</div></fieldset>
+        <fieldset><legend>Select size</legend>
+          <SizeGuide key={product.id} productId={product.id} availableSizes={variant.sizes.filter(s => s.stock > 0).map(s => s.size)}
+            previewMeasurements={preview ? previewGuide : undefined} onSelect={s => { setSize(s); setAdded(false); }} />
+          <div className={styles.options}>{variant.sizes.map(s => <button key={s.variantId || s.size} disabled={s.stock < 1} aria-pressed={size === s.size} onClick={() => { setSize(s.size); setAdded(false); }}>{s.size}</button>)}</div></fieldset>
         <button className={styles.save} aria-pressed={preview ? previewSaved : ids.includes(product.id)} onClick={() => preview ? setPreviewSaved(!previewSaved) : toggle(product.id)}>{(preview ? previewSaved : ids.includes(product.id)) ? 'Saved to wishlist' : 'Save to wishlist'}</button>
         <button className={styles.add} disabled={!selected?.variantId || selected.stock < 1} onClick={add}>Add to bag</button>
         {added && <p role="status">{preview ? 'Design interaction verified.' : <>Added to your bag. <Link href="/cart">View bag ↗</Link></>}</p>}

@@ -45,7 +45,7 @@ export default function JourneyPreview({ product }: { product: Product }) {
         <div className={collection.info}><h2>{product.name}</h2><span>₹{product.price.toLocaleString('en-IN')}</span></div>
       </button>
     </section>}
-    {step === 'Product' && <ProductDetail product={product} preview onPreviewAdd={(s) => { setSize(s); setQuantity(1); setStep('Bag'); window.scrollTo({ top: 0, behavior: 'instant' }); }} />}
+    {step === 'Product' && <ProductDetail product={product} preview previewGuide={[{size:'S',chestWidthCm:50,lengthCm:68},{size:'M',chestWidthCm:54,lengthCm:71}]} onPreviewAdd={(s) => { setSize(s); setQuantity(1); setStep('Bag'); window.scrollTo({ top: 0, behavior: 'instant' }); }} />}
     {step === 'Bag' && <section className={journey.wrap}><p className={journey.kicker}>KAPDA MAFIA / BAG</p><h1>Your bag</h1>
       <div className={journey.columns}><article className={journey.item}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
