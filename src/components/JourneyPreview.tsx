@@ -17,9 +17,6 @@ export default function JourneyPreview({ product }: { product: Product }) {
     if (['Bag','Checkout','Tracking'].includes(next) && !size) setSize('M');
     setStep(next); window.scrollTo({ top: 0, behavior: 'instant' });
   };
-  const heroProduct = { ...product, variants: product.variants.map(v => ({
-    ...v, images: [{ ...v.images[0], id: 'hero-illustration', view: 'hero' as const }, ...v.images]
-  })) };
   return <div onClickCapture={e => {
     const link = (e.target as HTMLElement).closest('a');
     if (!link) return;
@@ -31,7 +28,7 @@ export default function JourneyPreview({ product }: { product: Product }) {
       <strong>Local design preview · Illustration only</strong>
       <nav aria-label="Preview steps">{steps.map(s => <button key={s} aria-current={s === step ? 'step' : undefined} onClick={() => go(s)}>{s}</button>)}</nav>
     </aside>
-    {step === 'Home' && <EditorialHome products={[heroProduct]} unavailable={false} />}
+    {step === 'Home' && <EditorialHome products={[product]} unavailable={false} />}
     {step === 'Collection' && <section className={collection.wrap}>
       <p className={collection.kicker}>KAPDA MAFIA / COLLECTION</p><h1>Shop the edit</h1>
       <div className={collection.filters}><span>All pieces</span><span>Featured</span></div>

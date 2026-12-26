@@ -20,7 +20,10 @@ export default function EditorialHome({ products, unavailable }: { products: Pro
             // eslint-disable-next-line @next/next/no-img-element
             <img src={hero.url} alt="" className={styles.heroImage} />
           ) : (
-            <div className={styles.monogram}><span>K</span><span>M</span></div>
+            <div className={styles.brandPlate}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/kapda-mafia-crest.jpg" alt="" />
+            </div>
           )}
           <div className={styles.artLabel}><span>KM / STUDIO</span><span>01 — COLLECTION</span></div>
         </div>

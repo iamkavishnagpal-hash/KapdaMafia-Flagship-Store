@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://kapdamafia.vercel.app'),
   title: 'KAPDA MAFIA | Menswear',
   description: 'Explore the Kapda Mafia menswear collection.',
+  icons: { icon: '/brand/kapda-mafia-crest.jpg' },
   openGraph: { title: 'KAPDA MAFIA', description: 'The Kapda Mafia menswear collection.', siteName: 'KAPDA MAFIA', locale: 'en_IN', type: 'website' }
 };
 

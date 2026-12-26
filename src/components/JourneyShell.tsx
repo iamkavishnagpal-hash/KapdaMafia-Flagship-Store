@@ -4,9 +4,9 @@ import JourneyNav from './JourneyNav';
 import Link from 'next/link';
 import styles from './JourneyShell.module.css';
 export default function JourneyShell({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
   useEffect(() => {
-    queueMicrotask(() => { try { if (localStorage.getItem('km_theme') === 'dark') setTheme('dark'); } catch {} });
+    queueMicrotask(() => { try { if (localStorage.getItem('km_theme') === 'light') setTheme('light'); } catch {} });
   }, []);
   const toggle = () => setTheme(current => {
     const next = current === 'light' ? 'dark' : 'light';
