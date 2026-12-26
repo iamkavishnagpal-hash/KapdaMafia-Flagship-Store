@@ -54,6 +54,33 @@ async function main() {
     await summary.getByText('QA garment',{exact:true}).waitFor();
     await summary.getByText('Size M · Qty 1').waitFor();
     await summary.getByRole('link',{name:'Edit bag'}).waitFor();
+    const submitted=[];
+    await page.route('**/api/commerce/checkout',async route=>{
+      if(route.request().method()==='GET') return route.fulfill({json:{enabled:true,shippingPaise:10000,methods:['cod']}});
+      submitted.push(route.request().postDataJSON());
+      if(submitted.length===1) return route.fulfill({status:409,json:{error:'PRICE_CHANGED'}});
+      if(submitted.length===2) return route.abort('failed');
+      return route.fulfill({status:201,json:{data:{orderId:'00000000-0000-4000-8000-000000000001'}}});
+    });
+    await page.reload({waitUntil:'networkidle'});
+    await page.getByLabel('Full name').fill('QA Customer');
+    await page.getByLabel('Phone number').fill('9876543210');
+    await page.getByLabel('Street address').fill('Test address');
+    await page.getByLabel('City',{exact:true}).fill('Test city');
+    await page.getByLabel('State',{exact:true}).fill('Test state');
+    await page.getByLabel('PIN code').fill('110001');
+    await page.screenshot({path:'artifacts/journey-qa/checkout-fixture-mobile.png',fullPage:true});
+    await page.setViewportSize({width:1440,height:900});
+    await page.screenshot({path:'artifacts/journey-qa/checkout-fixture-desktop.png',fullPage:true});
+    await page.getByRole('button',{name:'Place order'}).click();
+    await page.getByRole('alert').getByText(/Pricing changed/).waitFor();
+    await page.getByRole('button',{name:'Place order'}).click();
+    await page.getByRole('alert').getByText(/Connection interrupted/).waitFor();
+    await page.getByRole('button',{name:'Retry same order'}).click();
+    await page.getByRole('heading',{name:'Order received'}).waitFor();
+    assert.equal(submitted.length,3);
+    assert.deepEqual(submitted[1],submitted[2]);
+    assert.equal(submitted[2].expectedPaise,160000);
     await page.goto(base+'/collection');
     await page.getByRole('heading',{name:'Recently viewed'}).waitFor();
     await page.getByRole('button',{name:'Clear history'}).click();
@@ -85,7 +112,7 @@ async function main() {
         assert.ok(size.scroll<=size.width,JSON.stringify({url,...size}));
       }
     }
-    console.log('PASS isolated shopping journey, tracking response, privacy clearing and 48 actual-route viewport checks');
+    console.log('PASS isolated shopping journey, checkout retry, tracking response, privacy clearing and 48 actual-route viewport checks');
   } finally {
     if(browser) await Promise.race([browser.close(),sleep(3000)]);
     if(child) {
@@ -97,3 +124,4 @@ async function main() {
   }
 }
 main().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>process.exit(process.exitCode || 0));
+

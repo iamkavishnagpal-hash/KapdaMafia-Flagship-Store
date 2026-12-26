@@ -10,3 +10,5 @@
 
 - Actual-route fixture: 48 viewport checks across eight widths passed. Tracking presentation and private-reference clearing were verified with an intercepted test response. Request-body byte limits passed unit tests.
 - The isolated browser fixture also verified bag restoration after reload and navigation to a published category.
+
+- Enabled checkout UI was exercised with intercepted test responses for price changes, interrupted requests, identical idempotent retries and confirmation. No real order or payment was submitted. Desktop and mobile fixture screenshots are generated in artifacts/journey-qa.
