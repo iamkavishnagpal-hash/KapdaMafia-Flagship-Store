@@ -29,8 +29,13 @@ import {
   PanelLeft,
   ChevronDown,
   Loader2,
+  Sun,
+  Moon,
+  Search,
 } from 'lucide-react';
 import { OS_MODULES } from '@/lib/os/mock-store';
+import { BellaCatAvatar } from '@/components/bella/BellaCatAvatar';
+import { CommandPalette } from '@/components/bella/CommandPalette';
 
 export interface BellaSessionPayload {
   authenticated: boolean;
@@ -98,6 +103,29 @@ export function OsShell({
   const [authChecked, setAuthChecked] = useState(false);
   const [switching, setSwitching] = useState(false);
   const [bizMenuOpen, setBizMenuOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('bella_os_theme');
+      if (saved === 'dark' || saved === 'light') setTheme(saved);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next = prev === 'light' ? 'dark' : 'light';
+      try {
+        window.localStorage.setItem('bella_os_theme', next);
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
 
   const loadSession = useCallback(async () => {
     try {
@@ -125,9 +153,14 @@ export function OsShell({
         e.preventDefault();
         setSidebarCollapsed((prev) => !prev);
       }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((v) => !v);
+      }
       if (e.key === 'Escape') {
         setBizMenuOpen(false);
         setMobileMenuOpen(false);
+        setCmdOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -187,7 +220,10 @@ export function OsShell({
     .toUpperCase();
 
   return (
-    <div className="os-theme-root flex min-h-screen bg-[#F5F4EE] text-[#1B221E] overflow-x-hidden">
+    <div
+      data-os-theme={theme}
+      className="os-theme-root flex min-h-screen bg-[#F5F4EE] text-[#1B221E] overflow-x-hidden transition-colors duration-200"
+    >
       {mobileMenuOpen && (
         <div
           onClick={() => setMobileMenuOpen(false)}
@@ -203,12 +239,10 @@ export function OsShell({
       `}
       >
         <div className="h-14 px-4 border-b border-[#242E28] flex items-center justify-between">
-          <Link href="/os/overview" className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-md bg-[#222C26] flex items-center justify-center text-[#7BD499] font-bold text-xs tracking-wider border border-[#303E35]">
-              BE
-            </div>
+          <Link href="/os/jarvis" className="flex items-center gap-2.5 group">
+            <BellaCatAvatar mood="idle" size="xs" interactive={false} />
             <div>
-              <span className="font-bold text-[13px] tracking-tight block text-white leading-tight">
+              <span className="font-bold text-[13px] tracking-tight block text-white leading-tight group-hover:text-[#7BD499] transition-colors">
                 BELLA OS
               </span>
               <span className="text-[8.5px] text-[#88978E] font-mono tracking-[0.18em] block uppercase font-medium">
@@ -391,8 +425,29 @@ export function OsShell({
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCmdOpen(true)}
+              aria-label="Open command palette (Ctrl+K)"
+              className="hidden md:inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-[#FAF9F5] border border-[#E5E2DA] text-xs text-[#525E57] hover:border-[#5A7360] transition-colors"
+            >
+              <Search className="w-3.5 h-3.5 text-[#839188]" />
+              <span>Command</span>
+              <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white border border-[#E5E2DA] text-[#839188]">
+                ⌘K
+              </kbd>
+            </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={theme === 'dark' ? 'Warm Ivory Light' : 'Obsidian Dark'}
+              className="p-2 rounded-lg bg-[#FAF9F5] border border-[#E5E2DA] text-[#525E57] hover:text-[#1B221E] min-h-[36px] min-w-[36px] flex items-center justify-center transition-colors"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-[#E8B84E]" /> : <Moon className="w-4 h-4" />}
+            </button>
             <span
-              className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold border ${
+              className={`hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold border ${
                 session.activeBusiness.isDemo
                   ? 'bg-[#F5F4EE] text-[#48564D] border-[#DDD9CE]'
                   : 'bg-[#ECF7F0] text-[#266842] border-[#BEE3CD]'
@@ -403,19 +458,19 @@ export function OsShell({
                   session.activeBusiness.isDemo ? 'bg-[#9E6B00]' : 'bg-[#266842]'
                 }`}
               />
-              {session.activeBusiness.isDemo ? 'LOCAL DB • DEMO FIXTURES' : 'LOCAL DB • LIVE WORKSPACE'}
+              {session.activeBusiness.isDemo ? 'LOCAL DB • DEMO' : 'LOCAL DB • LIVE'}
             </span>
             <Link
               href="/os/pos"
               className="os-btn-primary text-xs px-3 py-1.5"
             >
               <CreditCard className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Open POS</span>
+              <span className="hidden sm:inline">POS</span>
             </Link>
           </div>
         </header>
 
-        <div className="px-4 md:px-8 py-4 sm:py-5 border-b border-[#E5E2DA] bg-[#FFFFFF]">
+        <div className="os-page-banner px-4 md:px-8 py-4 sm:py-5 border-b border-[#E5E2DA] bg-[#FFFFFF]">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <h1 className="text-xl md:text-2xl font-bold tracking-tight text-[#1B221E]">
@@ -431,6 +486,12 @@ export function OsShell({
 
         <main className="flex-1 p-4 md:p-8">{children}</main>
       </div>
+      <CommandPalette
+        open={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
     </div>
   );
 }

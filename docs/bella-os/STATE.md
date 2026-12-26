@@ -1,26 +1,30 @@
 # BELLA Business OS — Persistent Execution State
 
 - **Updated at**: 2026-12-27
-- **Agent**: Antigravity
-- **Branch / HEAD**: `894de70` (existing storefront working tree changes preserved untouched)
-- **Current Gate**: G0/G1/G2 vertical slice **VERIFIED** locally
-- **Objective**: Real, durable, owner-controlled multi-business OS vertical slice (Auth + Multi-Business Isolation + Catalog/Opening Stock + Exact GST Quote → Atomic POS Sale + Balanced Double-Entry GL + Daily Close/Trial Balance + Verified Backup).
+- **Branch**: `bella-os` (tracking `flagship/bella-os` — `https://github.com/iamkavishnagpal-hash/KapdaMafia-Flagship-Store.git`)
+- **Current Gate**: G0–G3 + G6 + G7 (BELLA Chief) **VERIFIED** locally
+- **Live Preview URL**: `http://127.0.0.1:33222/os/login` (existing Next.js dev server PID 22408)
 
-## Completed Verified Tasks & Evidence
-- `G0-01`: Audited repository and recorded [AUDIT.md](AUDIT.md), [ADR-001](ADRs/001-canonical-store.md), [ADR-002](ADRs/002-auth-rbac.md), and [FEATURE-STATUS.md](FEATURE-STATUS.md).
-- `G1-01`: Built isolated local SQLite/libSQL store (`data/bella_os.db`, gitignored) with `PRAGMA foreign_keys = ON`, WAL mode, `scrypt` password hashing, SHA-256-hashed HTTP-only session cookies, and server-derived multi-business RBAC.
-- `G2-01`: Built exact integer-paise GST engine (`money.ts`), atomic `BEGIN IMMEDIATE` quote → sale → FY invoice → stock movement → balanced double-entry GL engine (`engine.ts`) with scoped idempotency conflict detection (`409`), and `VACUUM INTO` verified backups (`db.ts`).
-- `G2-02`: Implemented private versioned API routes under `/api/business/v1/*`.
-- `G2-03`: Connected `/os/login`, `/os/overview`, `/os/pos`, `/os/inventory`, `/os/analytics`, and `/os/settings` to live backend APIs using the Atelier Warm Ivory / Pine Charcoal / Sage design system.
-- `TEST-01`: Executed `scripts/test-bella-os.ts` — **10/10 acceptance checks passed** (exact ₹2,999 @ 12% = ₹3,358.88, mixed-tax GST split, quote=sale equality, idempotency replay & 409 conflict, insufficient stock rejection, cross-business isolation, RBAC negative checks, balanced Trial Balance, verified SHA-256 backup).
+## Verified Test Suites (All Passing)
+- `scripts/test-bella-os.ts` (G2): **10/10 PASSED** (exact integer-paise GST incl. ₹2,999 @ 12% = ₹3,358.88, quote=sale equality, idempotency replay & 409 conflict, insufficient stock guard, cross-business isolation, RBAC, balanced TB, verified SHA-256 backup).
+- `scripts/test-bella-os-g3.ts` (G3): **ALL PASSED** (`RESTOCK` & `DAMAGED` credit notes, over-return rejection, GL 5200 expenses, shift variance math, `GL balanced: Dr 9829870 paise === Cr 9829870 paise`).
+- `scripts/test-bella-os-g6-g7.ts` (G6/G7): **ALL PASSED** (BELLA prompt-injection guard, cashier RBAC refusal, daily briefing & staged restock approval, PO→GRN balanced `Dr Inventory / Cr AP`, CRM aggregation, audit trail, `GL Balanced: 7954700 paise`).
 
-## Next Executable Tasks
-1. **G3**: Add purchases/GRN, sales returns/credit notes, expenses, and shift cash closing.
-2. **G4**: Coordinate with Codex to bind storefront checkout to the canonical inventory service (no live cutover without owner approval).
-3. **G7**: Connect local Ollama runtime for BELLA Chief of Staff with typed, ACL-scoped tools.
+## Delivered Modules & Pages
+- `/os/login` — Secure scrypt + HTTP-only cookie sign-in with local synthetic demo fill
+- `/os/overview` — Live Executive Cockpit with Trial Balance health badge
+- `/os/jarvis` — **BELLA Chief of Staff** (animated black Persian male cat with amber eyes, cursor tracking, blinking, breathing, tail sway, typed RBAC-scoped tools, Owner Approval Desk)
+- `/os/pos` — Live Counter POS with barcode/SKU search (`F2`), server GST quote locking, Cash/UPI/Card tenders, idempotent checkout & printable receipt modal
+- `/os/inventory` — Live stock balances, Add SKU + Opening Stock, reasoned adjustments
+- `/os/products` — Multi-brand Merchandising Catalog with margin % and GST slab filters
+- `/os/orders` — Posted Invoices & Operating Expenses (GL 5200) with CSV export
+- `/os/returns` — Credit Notes (`RESTOCK`/`DAMAGED`) & Shift Cash Closing with live variance preview
+- `/os/customers` — Live invoice-aggregated CRM Parties & Purchase Orders / GRN (`GL 2000 AP`)
+- `/os/analytics` — Daily Close report, Tender Summary, GST Slabs, Trial Balance & Stock Movement Audit Trail
+- `/os/audit` — Live Security & Financial Audit Log Viewer
+- `/os/settings` — Verified `VACUUM INTO` SHA-256 Backups & New Business Workspace Onboarding
+- Global **Warm Ivory Light / Deep Obsidian Dark** theme toggle + **`⌘K` Command Palette**
 
 ## Local Demo Access
-- Start Next.js dev server from `kapda-mafia`: `npm run dev`
-- Open `http://localhost:3000/os/login`
-- Synthetic Owner: `owner@kapdamafia.local` / `BellaDemo#2026` (accesses both `Kapda Mafia & Shoes Mafia` and `RoastLab Coffee Bar`)
-- Synthetic Cashier: `cashier@kapdamafia.local` / `BellaDemo#2026` (scoped to `Kapda Mafia & Shoes Mafia` only; blocked from reports & backups)
+- Owner (both `Kapda Mafia & Shoes Mafia` + `RoastLab Coffee Bar`): `owner@kapdamafia.local` / `BellaDemo#2026`
+- Cashier (scoped to `Kapda Mafia & Shoes Mafia` only): `cashier@kapdamafia.local` / `BellaDemo#2026`
