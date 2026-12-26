@@ -25,7 +25,7 @@ interface CartContextType {
   openCart: () => void;
   closeCart: () => void;
   toggleCart: () => void;
-  addToCart: (item: Omit<CartItem, 'id' | 'quantity'>) => void;
+  addToCart: (item: Omit<CartItem, 'id' | 'quantity'>, quantity?: number) => void;
   removeFromCart: (id: string) => void;
   updateQuantity: (id: string, delta: number) => void;
   clearCart: (world?: 'clothing' | 'shoes') => void;
@@ -69,7 +69,8 @@ export function CartProvider({ children, currentWorld }: { children: React.React
 
   const activeItems = currentWorld === 'shoes' ? shoeItems : clothingItems;
 
-  const addToCart = (item: Omit<CartItem, 'id' | 'quantity'>) => {
+  const addToCart = (item: Omit<CartItem, 'id' | 'quantity'>, quantity = 1) => {
+    const amount = Number.isInteger(quantity) ? Math.max(1, Math.min(MAX_CART_QUANTITY, quantity)) : 1;
     const isShoe = item.storeWorld === 'shoes';
     const updater = isShoe ? setShoeItems : setClothingItems;
 
@@ -77,12 +78,12 @@ export function CartProvider({ children, currentWorld }: { children: React.React
       const existingIdx = prev.findIndex(p => item.variantId ? p.variantId === item.variantId : p.productId === item.productId && p.size === item.size);
       if (existingIdx > -1) {
         return prev.map((entry, index) => index === existingIdx
-          ? { ...entry, quantity: Math.min(MAX_CART_QUANTITY, entry.quantity + 1) } : entry);
+          ? { ...entry, quantity: Math.min(MAX_CART_QUANTITY, entry.quantity + amount) } : entry);
       }
       const newItem: CartItem = {
         ...item,
         id: `${item.productId}-${item.size}-${Date.now()}`,
-        quantity: 1
+        quantity: amount
       };
       return [...prev, newItem];
     });

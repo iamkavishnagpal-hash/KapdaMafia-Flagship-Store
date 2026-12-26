@@ -2,6 +2,8 @@
 
 ## Shopping journey verification
 
+- PASS — save, reload, failed availability check and successful restore of a saved cart variant in Chromium.
+
 - PASS — product-card wishlist persistence, size-explicit quick add and bag navigation in the isolated Chromium fixture.
 
 - PASS — collection filter dialog, Escape dismissal, focus restoration and applied filters in Chromium. Mobile screenshot in `artifacts/visual-qa/journey-full/collection-refine-mobile.png`.
