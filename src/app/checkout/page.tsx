@@ -8,9 +8,9 @@ import OrderSummary from '@/components/OrderSummary';
 import { openRazorpayCheckout } from '@/lib/commerce/razorpay-browser';
 import { readCheckoutRecovery, saveCheckoutRecovery, clearCheckoutRecovery, sameCheckoutItems, type CheckoutRecovery } from '@/lib/commerce/checkout-recovery';
 type Method = 'cod' | 'razorpay-test' | 'razorpay-live';
-type Config = { enabled: boolean; shippingPaise?: number; methods?: Method[]; accountEnabled?: boolean };
+type Config = { enabled: boolean; shippingPaise?: number; methods?: Method[]; accountEnabled?: boolean; notificationsEnabled?: boolean };
 type SavedAddress = { id: string; label: string; address: Record<string,string> };
-type Pending = { method?: Method; key: string; trackingToken: string; items: { variantId: string; quantity: number }[]; address: Record<string,string>; expectedPaise: number };
+type Pending = { method?: Method; key: string; trackingToken: string; items: { variantId: string; quantity: number }[]; address: Record<string,string>; expectedPaise: number; notificationEmail?: string };
 function newToken() {
   return Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2,'0')).join('');
 }
@@ -139,8 +139,9 @@ export default function CheckoutPage() {
       const form = new FormData(event.currentTarget);
       const address: Record<string,string> = {};
       for (const key of ['name','phone','line1','city','state','pincode']) address[key] = String(form.get(key) || '').trim();
+      const notificationEmail = String(form.get('notificationEmail') || '').trim();
       pending.current = { method: saved?.method || method, key: saved?.key || crypto.randomUUID(), trackingToken: saved?.trackingToken || newToken(),
-        items: items.map(i => ({ variantId: i.variantId!, quantity: i.quantity })), address,
+        items: items.map(i => ({ variantId: i.variantId!, quantity: i.quantity })), address, ...(notificationEmail ? { notificationEmail } : {}),
         expectedPaise: saved?.expectedPaise ?? subtotal + quote.shippingPaise };
       if (!saveCheckoutRecovery(pending.current)) {
         pending.current = null; setError('Browser session storage is required to safely submit an order.'); return;
@@ -224,7 +225,7 @@ export default function CheckoutPage() {
     </div> :
     !items.length ? <section className={styles.panel}><h2>Your bag is empty</h2><Link className={styles.button} href="/collection">Explore collection ↗</Link></section> :
     <div className={styles.columns + " " + styles.checkoutColumns}><form ref={formRef} onSubmit={submit} className={styles.form}>
-      {saved && <p role="status">Resume the interrupted checkout using the same delivery details.</p>}
+      {saved && <p role="status">Resume the interrupted checkout using the same delivery details and order email, if supplied.</p>}
       <h2>Delivery details</h2>
       {config.accountEnabled && !locked && (addresses.length ? <label>Saved address
         <select defaultValue="" onChange={e => applySavedAddress(e.target.value)}><option value="">Enter a new address</option>
@@ -234,6 +235,10 @@ export default function CheckoutPage() {
         {([['name','Full name','name'],['phone','Phone number','tel'],['line1','Street address','street-address'],['city','City','address-level2'],['state','State','address-level1'],['pincode','PIN code','postal-code']] as const).map(([key,label,auto]) =>
           <label key={key}>{label}<input name={key} autoComplete={auto} required maxLength={key === 'pincode' ? 6 : 200} onChange={key === 'pincode' ? e => changePin(e.target.value) : undefined} inputMode={key === 'pincode' ? 'numeric' : key === 'phone' ? 'tel' : 'text'} pattern={key === 'pincode' ? '[1-9][0-9]{5}' : undefined} /></label>)}
       </fieldset>
+      {config.notificationsEnabled && method !== 'razorpay-test' && <fieldset disabled={locked}><legend>Order email</legend>
+        <label>Email for order confirmation (optional)<input name="notificationEmail" type="email" autoComplete="email" maxLength={254} /></label>
+        <p>Used to send your order confirmation and private tracking reference.</p>
+      </fieldset>}
       {quoteMessage && <p role="status">{quoteMessage}</p>}
       {!quote && /^[1-9][0-9]{5}$/.test(pin) && <button type="button" className={styles.secondary}
         onClick={() => { setQuoteMessage('Checking delivery availability…'); setQuoteAttempt(n => n + 1); }}>Check PIN again</button>}

@@ -1,0 +1,25 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const ts = require('typescript');
+require.extensions['.ts'] = (module, filename) => module._compile(
+  ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, filename);
+const { prepareOrderNotice } = require('../src/lib/commerce/order-notice.ts');
+const { decryptNotice, message } = require('./order-notice-worker.cjs');
+const key = Buffer.alloc(32, 7);
+const input = { key: '00000000-0000-4000-8000-000000000001', trackingToken: 'a'.repeat(64), notificationEmail: 'qa@example.com' };
+process.env.COMMERCE_NOTICE_ENCRYPTION_KEY = key.toString('base64');
+delete process.env.COMMERCE_ORDER_EMAIL_ENABLED;
+assert.equal(prepareOrderNotice(input).ok, false);
+process.env.COMMERCE_ORDER_EMAIL_ENABLED = 'true';
+assert.equal(prepareOrderNotice({ ...input, notificationEmail: 'qa@example.com\r\nBcc:other@example.com' }).ok, false);
+const prepared = prepareOrderNotice(input);
+assert.equal(prepared.ok, true);
+assert.equal(prepared.ciphertext.includes(input.notificationEmail), false);
+const decoded = decryptNotice(prepared.ciphertext, input.key, key);
+assert.deepEqual(decoded, { email: input.notificationEmail, trackingToken: input.trackingToken });
+assert.throws(() => decryptNotice(prepared.ciphertext, '00000000-0000-4000-8000-000000000002', key));
+assert.throws(() => decryptNotice(prepared.ciphertext, input.key, Buffer.alloc(32, 8)));
+const text = message({ id: input.key, orderId: input.key }, decoded, 'orders@example.com', 'https://example.com');
+assert.ok(text.includes(input.trackingToken));
+assert.throws(() => message({ id: input.key, orderId: input.key }, decoded, 'orders@example.com\r\nBcc:x', 'https://example.com'));
+console.log('PASS encrypted order notice and mail header validation without sending');
