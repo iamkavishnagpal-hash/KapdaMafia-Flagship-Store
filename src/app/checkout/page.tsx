@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import styles from '@/components/Journey.module.css';
 import JourneyHeader from '@/components/JourneyHeader';
+import OrderSummary from '@/components/OrderSummary';
 type Config = { enabled: boolean; shippingPaise?: number };
 type Pending = { key: string; trackingToken: string; items: { variantId: string; quantity: number }[]; address: Record<string,string>; expectedPaise: number };
 function newToken() {
@@ -63,7 +64,7 @@ export default function CheckoutPage() {
     {!config ? <p role="status">Checking checkout availability…</p> : !config.enabled ? <div className={styles.columns}>
       <section className={styles.form}><h2>Delivery details</h2><p role="status">Checkout is currently unavailable. Orders cannot be accepted until store services are connected.</p>
       <Link className={styles.secondary} href="/cart">Return to bag</Link></section>
-      <aside className={styles.panel}><h2>Order summary</h2>{items.length ? items.map(i => <p key={i.id}>{i.name} · {i.size} × {i.quantity}</p>) : <p>Your bag is empty.</p>}<p>Shipping and final total are confirmed when checkout is available.</p></aside>
+      <OrderSummary items={items} />
     </div> :
     !items.length ? <section className={styles.panel}><h2>Your bag is empty</h2><Link className={styles.button} href="/collection">Explore collection ↗</Link></section> :
     <div className={styles.columns}><form onSubmit={submit} className={styles.form}>
@@ -74,9 +75,6 @@ export default function CheckoutPage() {
       <h2>Payment</h2><p>Cash on delivery</p>
       {error && <p role="alert">{error}</p>}
       <button className={styles.button} disabled={busy} type="submit">{busy ? 'Submitting…' : locked ? 'Retry same order' : 'Place order'}</button>
-    </form><aside className={styles.panel}><h2>Order summary</h2>{items.map(i => <p key={i.id}>{i.name} · {i.size} × {i.quantity}</p>)}
-      <p>Subtotal ₹{(subtotal / 100).toLocaleString('en-IN')}</p><p>Shipping ₹{((config.shippingPaise || 0) / 100).toLocaleString('en-IN')}</p>
-      <strong>Total ₹{((subtotal + (config.shippingPaise || 0)) / 100).toLocaleString('en-IN')}</strong>
-    </aside></div>}
+    </form><OrderSummary items={items} shippingPaise={config.shippingPaise} /></div>}
   </div>;
 }

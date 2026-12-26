@@ -39,9 +39,21 @@ export function sameOrigin(request: Request) {
   } catch { return false; }
 }
 export async function readBody(request: Request): Promise<unknown> {
+  const limit = 16000;
   const length = Number(request.headers.get('content-length') || 0);
-  if (length > 16000) throw new Error('Invalid body');
-  const body = await request.text();
-  if (body.length > 16000) throw new Error('Invalid body');
+  if (!Number.isSafeInteger(length) || length < 0 || length > limit || !request.body) throw new Error('Invalid body');
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let bytes = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > limit) { await reader.cancel(); throw new Error('Invalid body'); }
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  const body = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks));
   return JSON.parse(body);
 }

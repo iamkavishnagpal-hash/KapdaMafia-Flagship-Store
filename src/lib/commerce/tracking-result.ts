@@ -1,0 +1,13 @@
+export type Tracking = {
+  orderId: string; status: string; createdAt: string; total: number;
+  items: { title: string; quantity: number }[];
+};
+
+export function isTracking(value: unknown): value is Tracking {
+  if (!value || typeof value !== 'object') return false;
+  const v = value as Partial<Tracking>;
+  return typeof v.orderId === 'string' && typeof v.status === 'string' &&
+    typeof v.createdAt === 'string' && Number.isFinite(Date.parse(v.createdAt)) &&
+    Number.isSafeInteger(v.total) && Number(v.total) >= 0 && Array.isArray(v.items) &&
+    v.items.every(i => !!i && typeof i.title === 'string' && Number.isSafeInteger(i.quantity) && i.quantity > 0);
+}

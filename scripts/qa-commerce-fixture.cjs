@@ -44,11 +44,42 @@ async function main() {
     await page.getByRole('heading',{name:'Your bag'}).waitFor();
     await page.getByRole('link',{name:'Continue to checkout'}).click();
     await page.getByText(/Checkout is currently unavailable/).waitFor();
+    const summary=page.getByRole('complementary',{name:'Order summary'});
+    await summary.getByText('QA garment',{exact:true}).waitFor();
+    await summary.getByText('Size M · Qty 1').waitFor();
+    await summary.getByRole('link',{name:'Edit bag'}).waitFor();
     await page.goto(base+'/collection');
     await page.getByRole('heading',{name:'Recently viewed'}).waitFor();
     await page.getByRole('button',{name:'Clear history'}).click();
     assert.equal(await page.getByRole('heading',{name:'Recently viewed'}).count(),0);
-    console.log('PASS isolated catalog → product → wishlist → bag → disabled checkout → recent history and clear');
+    const orderId='00000000-0000-4000-8000-000000000001';
+    await page.route('**/api/commerce/track',route=>route.fulfill({json:{data:{
+      orderId,status:'processing',createdAt:'2026-12-26T00:00:00Z',total:150000,
+      items:[{title:'QA garment',quantity:1}]
+    }}}));
+    await page.goto(base+'/track-order');
+    await page.waitForLoadState('networkidle');
+    await page.getByLabel('Order ID').fill(orderId);
+    await page.getByLabel('Private tracking reference').fill('a'.repeat(64));
+    await page.getByRole('button',{name:'Find order'}).click();
+    try { await page.getByRole('complementary',{name:'Order status'}).waitFor({timeout:10000}); }
+    catch (error) { console.error('Tracking UI:',await page.locator('body').innerText()); throw error; }
+    await page.getByRole('list',{name:'Order progress'}).getByText('Processing').waitFor();
+    await page.evaluate(()=>sessionStorage.setItem('km_last_order','test'));
+    await page.getByRole('button',{name:'Clear private reference'}).click();
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem('km_last_order')),null);
+    const routes=[['/','Streetwear'],['/collection','Shop the edit'],['/product/qa-piece','QA garment'],
+      ['/cart','Your bag'],['/checkout','Checkout'],['/track-order','Track your order']];
+    for(const width of [320,360,390,414,768,1024,1280,1440,1920]){
+      await page.setViewportSize({width,height:900});
+      for(const [url,title] of routes){
+        await page.goto(base+url,{waitUntil:'domcontentloaded'});
+        await page.getByRole('heading',{name:new RegExp(title,'i')}).first().waitFor();
+        const size=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth}));
+        assert.ok(size.scroll<=size.width,JSON.stringify({url,...size}));
+      }
+    }
+    console.log('PASS isolated shopping journey, tracking response, privacy clearing and 48 actual-route viewport checks');
   } finally {
     if(browser) await Promise.race([browser.close(),sleep(3000)]);
     if(child) {

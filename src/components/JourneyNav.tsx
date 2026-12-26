@@ -13,6 +13,11 @@ export default function JourneyNav({ theme, onToggleTheme }: { theme: 'light' | 
       <span className={styles.wordmark}>KAPDA <b>MAFIA</b></span>
     </Link>
     <nav aria-label="Store navigation" className={styles.nav}>
+      <Link className={styles.search} href="/collection#catalog-search" aria-label="Search collection">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" />
+        </svg>
+      </Link>
       <Link href="/collection" aria-current={path === '/collection' ? 'page' : undefined}>Collection</Link>
       <Link href="/track-order" aria-current={path === '/track-order' ? 'page' : undefined}>Track order</Link>
       <button onClick={onToggleTheme} aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}>{theme === 'light' ? '◐' : '◑'}</button>

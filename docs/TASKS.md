@@ -1,7 +1,7 @@
 # Delivery tasks
 - W0 Architecture and ownership checkpoint — documented in commerce/.
 - W1 Approved catalog projection, product selection and editorial journey — implemented locally, staging verification pending.
-- W2 Guarded COD reservation and private tracking — code drafted, database tests and operational approval pending.
+- W2 Guarded COD reservation and private tracking — isolated PostgreSQL tests passed; staging and operational approval pending.
 - W3 Payment provider, verified webhooks, reconciliation and staff confirmation — requires provider selection and staging credentials.
 - W4 Shipping, fulfillment, returns/refunds, account and accessibility QA — requires approved policies and OS contract coordination.
 - W5 Release verification and owner approval — requires staging evidence and rollback rehearsal.
