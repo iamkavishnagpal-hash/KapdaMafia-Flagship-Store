@@ -195,3 +195,12 @@ test('test refund adapter binds idempotency, receipt and provider amount', async
   await assert.rejects(fetchRazorpayTestRefund('rfnd_QA',claim,credentials,async () => Response.json({...provider,amount:1})));
   assert.equal((await fetchRazorpayTestRefund('rfnd_QA',claim,credentials,async () => Response.json({...provider,status:'processed'}))).status,'processed');
 });
+test('social features accept only approved projection shapes and Instagram reel links', () => {
+  const { parseSocialFeatures } = load('src/lib/commerce/social-projection.ts');
+  const feature = { id:'qa', reelUrl:'https://www.instagram.com/reel/Ab_12/', caption:'QA edit',
+    imageUrl:'https://example.com/qa.jpg', imageAlt:'QA image', productSlug:'qa-piece' };
+  assert.equal(parseSocialFeatures([feature]).length,1);
+  for (const patch of [{reelUrl:'https://instagram.com.evil.test/reel/a'}, {imageUrl:'http://example.com/a'},
+    {productSlug:'../private'}, {caption:''}]) assert.equal(parseSocialFeatures([{...feature,...patch}]).length,0);
+  assert.deepEqual(parseSocialFeatures(null),[]);
+});

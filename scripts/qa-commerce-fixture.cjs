@@ -23,7 +23,9 @@ const server = http.createServer((req,res) => {
   const campaign = campaignEnabled ? {headline:'QA editorial campaign',description:'Isolated campaign copy',
     imageUrl:'https://example.com/qa-garment.svg',imageAlt:'Test campaign image',productSlug:'qa-piece'} : null;
   res.end(JSON.stringify(req.url === '/rest/v1/rpc/commerce_catalog_v1' ? fixture :
-    req.url === '/rest/v1/rpc/commerce_home_campaign_v1' ? campaign : []));
+    req.url === '/rest/v1/rpc/commerce_home_campaign_v1' ? campaign :
+    req.url === '/rest/v1/rpc/commerce_social_features_v1' ? [{id:'qa-social',reelUrl:'https://www.instagram.com/reel/QA123/',
+      caption:'QA social edit',imageUrl:'https://example.com/qa-garment.svg',imageAlt:'Test garment',productSlug:'qa-piece'}] : []));
 });
 const listen = () => new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
 const close = () => new Promise(resolve => server.close(resolve));
@@ -57,6 +59,12 @@ async function main() {
     await gateway.goto(base);
     await gateway.getByRole('heading',{name:/Streetwear essentials/}).waitFor();
     assert.equal(await gateway.getByRole('dialog').count(),0);
+    await gateway.getByRole('heading',{name:'Seen in motion'}).waitFor();
+    assert.equal(await gateway.getByRole('link',{name:/Watch on Instagram: QA social edit/}).getAttribute('href'),'https://www.instagram.com/reel/QA123/');
+    assert.equal(await gateway.getByRole('link',{name:/Shop the piece/}).getAttribute('href'),'/product/qa-piece');
+    await gateway.goto(base+'/store/shoes');
+    await gateway.getByRole('heading',{name:/Footwear collection/}).waitFor();
+    assert.equal(await gateway.getByRole('heading',{name:'Seen in motion'}).count(),0);
     await gateway.goto(base+'/product/qa-shoes');
     await gateway.waitForURL('**/product/qa-shoes?world=shoes');
     await gateway.getByRole('heading',{name:'QA sneaker'}).waitFor();

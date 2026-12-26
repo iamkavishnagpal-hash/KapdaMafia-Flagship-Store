@@ -4,9 +4,11 @@ import type { HomeCampaign } from '@/lib/commerce/home-campaign';
 import { categoryLabel } from '@/lib/commerce/catalog-categories';
 import styles from './EditorialHome.module.css';
 import CatalogCard from './CatalogCard';
+import SocialFeatures from './SocialFeatures';
+import type { SocialFeature } from '@/lib/commerce/social-features';
 
 // Only the server's approved catalog supplies product imagery and prices.
-export default function EditorialHome({ products, unavailable, campaign, world = 'clothing' }: { products: Product[]; unavailable: boolean; campaign?: HomeCampaign | null; world?: 'clothing' | 'shoes' }) {
+export default function EditorialHome({ products, unavailable, campaign, social = [], world = 'clothing' }: { products: Product[]; unavailable: boolean; campaign?: HomeCampaign | null; social?: SocialFeature[]; world?: 'clothing' | 'shoes' }) {
   const collectionUrl = world === 'shoes' ? '/collection?world=shoes' : '/collection?world=clothing';
   const productUrl = (slug: string) => '/product/' + slug + (world === 'shoes' ? '?world=shoes' : '');
   const productHero = products.find(p => p.variants.some(v => v.images.some(i => i.view === 'hero')));
@@ -65,6 +67,7 @@ export default function EditorialHome({ products, unavailable, campaign, world =
           </Link>;
         })}</div>
       </section>}
+      <SocialFeatures features={social} world={world} />
     </div>
   );
 }

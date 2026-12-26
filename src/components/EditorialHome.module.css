@@ -63,3 +63,15 @@
 .page[data-world=shoes] .posterWords span+span{-webkit-text-stroke-color:#e8d7b7}
 .page[data-world=shoes] .posterFoot{border-color:#8d7959}
 .page[data-world=shoes] .heroImage{object-fit:contain;background:#292720}
+.social{max-width:1920px;margin:auto;padding:clamp(32px,4vw,72px) clamp(24px,5.5vw,104px) 64px;border-top:1px solid var(--border)}
+.socialGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,32px)}
+.socialItem{min-width:0}
+.socialImage{display:block;position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--surface);color:#fff}
+.socialImage img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.socialImage:hover img{transform:scale(1.025)}
+.socialImage span{position:absolute;bottom:12px;left:12px;background:#171410e8;padding:9px 12px;font:600 13px/1.3 Arial,sans-serif}
+.socialItem h3{font:600 clamp(17px,2vw,25px)/1.25 Arial,sans-serif;margin:14px 0 10px}
+.socialItem .textLink{display:inline-block}
+@media(max-width:760px){.socialGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.socialGrid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.socialImage img{transition:none}}
