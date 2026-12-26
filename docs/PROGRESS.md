@@ -15,3 +15,5 @@ Next reconcile migrations with the staging database and obtain the operational a
 Staff fulfillment commands and shipment tracking are implemented behind a service-role boundary with separate approver checks. See commerce/STAFF_COMMANDS.md. Staff gateway and staging integration remain pending.
 
 Refund intent, approval and reconciliation boundaries and a disabled-by-default Razorpay test worker are implemented. See commerce/REFUNDS.md. No live provider calls were made.
+
+Curated social features now link approved product media to owner-reviewed Instagram reels per storefront. See commerce/SOCIAL_FEATURES.md.
