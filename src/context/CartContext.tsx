@@ -5,6 +5,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 export interface CartItem {
   id: string;
   productId: string;
+  variantId?: string;
   name: string;
   price: number;
   image: string;
@@ -92,7 +93,7 @@ export function CartProvider({ children, currentWorld }: { children: React.React
     const updater = isShoe ? setShoeItems : setClothingItems;
 
     updater(prev => {
-      const existingIdx = prev.findIndex(p => p.productId === item.productId && p.size === item.size);
+      const existingIdx = prev.findIndex(p => item.variantId ? p.variantId === item.variantId : p.productId === item.productId && p.size === item.size);
       if (existingIdx > -1) {
         const next = [...prev];
         next[existingIdx].quantity += 1;
