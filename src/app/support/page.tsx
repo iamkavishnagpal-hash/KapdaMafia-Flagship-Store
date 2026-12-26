@@ -1,19 +1,14 @@
 import Link from 'next/link';
 import { readPublishedCatalog } from '@/lib/commerce/published-catalog';
+import { parseStoreProfile } from '@/lib/commerce/store-profile';
 import styles from '@/components/Journey.module.css';
 export const dynamic = 'force-dynamic';
 export default async function SupportPage({ searchParams }: { searchParams: Promise<{ topic?: string; product?: string }> }) {
   const { topic, product } = await searchParams;
   const number = process.env.COMMERCE_SUPPORT_WHATSAPP || '';
   const email = process.env.COMMERCE_SUPPORT_EMAIL || '';
-  const address = process.env.COMMERCE_STORE_ADDRESS || '';
-  const hours = process.env.COMMERCE_STORE_HOURS || '';
-  let map = '';
-  try {
-    const url = new URL(process.env.COMMERCE_STORE_MAP_URL || '');
-    if (url.protocol === 'https:' && (url.hostname === 'maps.app.goo.gl' ||
-      (['www.google.com','google.com'].includes(url.hostname) && url.pathname.startsWith('/maps')))) map = url.href;
-  } catch {}
+  const store = parseStoreProfile(process.env);
+  const address = store?.address, hours = store?.hours, map = store?.mapUrl;
   let context = topic === 'returns' ? 'I need help with a return or exchange.' :
     topic === 'order' ? 'I need help with an order.' : topic === 'size' ? 'I need help with sizing.' : 'I have a store enquiry.';
   if (topic === 'product' && product && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(product)) {
@@ -29,6 +24,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
         {whatsapp && <a className={styles.button} href={whatsapp} target="_blank" rel="noopener noreferrer">Open WhatsApp ↗</a>}
         {mail && <a className={styles.secondary} href={mail}>Email support ↗</a>}
         {!whatsapp && !mail && <p>Contact details are not available online yet.</p>}
+        <Link className={styles.secondary} href="/store">Visit the store ↗</Link>
         <Link className={styles.secondary} href="/track-order">Track an order ↗</Link>
         <Link className={styles.secondary} href="/returns">Returns & exchanges ↗</Link>
       </section>

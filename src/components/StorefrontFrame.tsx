@@ -13,7 +13,7 @@ import FlagshipGateway from '@/components/FlagshipGateway';
 
 export function StorefrontFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isJourney = pathname === '/gateway' || pathname?.startsWith('/store/') || pathname === '/' || pathname === '/collection' || pathname === '/shop' || pathname?.startsWith('/product/') || ['/cart', '/checkout', '/track-order', '/wishlist', '/account', '/lookbook', '/ai-fit', '/try-on', '/returns', '/support', '/privacy', '/terms', '/design-preview'].includes(pathname || '');
+  const isJourney = pathname === '/store' || pathname === '/gateway' || pathname?.startsWith('/store/') || pathname === '/' || pathname === '/collection' || pathname === '/shop' || pathname?.startsWith('/product/') || ['/cart', '/checkout', '/track-order', '/wishlist', '/account', '/lookbook', '/ai-fit', '/try-on', '/returns', '/support', '/privacy', '/terms', '/design-preview'].includes(pathname || '');
   if (isJourney) return <JourneyShell>{children}{pathname === '/' && <FlagshipGateway />}</JourneyShell>;
   const isOsRoute = pathname?.startsWith('/os');
 

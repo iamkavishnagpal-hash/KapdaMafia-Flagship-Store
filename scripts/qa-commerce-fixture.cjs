@@ -38,7 +38,10 @@ async function main() {
   try {
     child = spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--webpack','--hostname','127.0.0.1','--port',String(appPort)],{
       env:{...process.env,NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:'+port,SUPABASE_SERVICE_ROLE_KEY:'local-test-only',
-        COMMERCE_CHECKOUT_ENABLED:'false',ENABLE_LOCAL_DESIGN_PREVIEW:'false'},stdio:['ignore','pipe','pipe']
+        COMMERCE_CHECKOUT_ENABLED:'false',ENABLE_LOCAL_DESIGN_PREVIEW:'false',
+        COMMERCE_STORE_PROFILE_APPROVED:'true',COMMERCE_STORE_ADDRESS:'QA fixture address',
+        COMMERCE_STORE_HOURS:'QA fixture hours',COMMERCE_STORE_MAP_URL:'https://www.google.com/maps/place/QA',
+        COMMERCE_STORE_PICKUP_APPROVED:'true'},stdio:['ignore','pipe','pipe']
     });
     child.stdout.on('data',x=>log+=x);child.stderr.on('data',x=>log+=x);
     let ready = false;
@@ -65,6 +68,11 @@ async function main() {
     await gateway.goto(base+'/store/shoes');
     await gateway.getByRole('heading',{name:/Footwear collection/}).waitFor();
     assert.equal(await gateway.getByRole('heading',{name:'Seen in motion'}).count(),0);
+    await gateway.goto(base+'/store');
+    await gateway.getByRole('heading',{name:'Visit the flagship.'}).waitFor();
+    await gateway.getByText('QA fixture address').waitFor();
+    assert.equal(await gateway.getByRole('link',{name:/Get directions/}).getAttribute('href'),'https://www.google.com/maps/place/QA');
+    await gateway.getByText('Ask about store pickup.').waitFor();
     await gateway.goto(base+'/product/qa-shoes');
     await gateway.waitForURL('**/product/qa-shoes?world=shoes');
     await gateway.getByRole('heading',{name:'QA sneaker'}).waitFor();
@@ -211,6 +219,7 @@ async function main() {
     await page.getByRole('alert').getByText(/Pricing changed/).waitFor();
     await page.getByRole('button',{name:'Place order'}).click();
     await page.getByRole('alert').getByText(/Connection interrupted/).waitFor();
+    await page.waitForFunction(()=>!!sessionStorage.getItem('km_checkout_recovery'));
     await page.route('**/api/commerce/checkout/recover',route=>route.fulfill({json:{data:null}}));
     await page.reload({waitUntil:'networkidle'});
     await page.getByText(/Resume the interrupted checkout/).waitFor();

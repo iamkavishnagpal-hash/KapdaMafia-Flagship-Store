@@ -204,3 +204,14 @@ test('social features accept only approved projection shapes and Instagram reel 
     {productSlug:'../private'}, {caption:''}]) assert.equal(parseSocialFeatures([{...feature,...patch}]).length,0);
   assert.deepEqual(parseSocialFeatures(null),[]);
 });
+test('store profile requires owner approval and validates public links', () => {
+  const { parseStoreProfile } = load('src/lib/commerce/store-profile.ts');
+  const env = { COMMERCE_STORE_PROFILE_APPROVED:'true', COMMERCE_STORE_ADDRESS:'QA address',
+    COMMERCE_STORE_MAP_URL:'https://www.google.com/maps/place/QA', COMMERCE_STORE_IMAGE_URL:'https://example.com/store.jpg',
+    COMMERCE_STORE_IMAGE_ALT:'Store entrance', COMMERCE_STORE_PICKUP_APPROVED:'true' };
+  assert.equal(parseStoreProfile({...env,COMMERCE_STORE_PROFILE_APPROVED:'false'}),null);
+  assert.equal(parseStoreProfile(env).pickup,true);
+  const unsafe=parseStoreProfile({...env,COMMERCE_STORE_MAP_URL:'https://google.com.evil.test/maps',
+    COMMERCE_STORE_IMAGE_URL:'http://example.com/store.jpg'});
+  assert.equal(unsafe.mapUrl,'');assert.equal(unsafe.imageUrl,'');
+});
