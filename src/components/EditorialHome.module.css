@@ -91,3 +91,29 @@
 .bellaNote>span{width:70px;flex:none}
 .bellaNote p{margin:4px 0}
 .bellaNote button{min-height:44px;padding:0 12px;border:1px solid var(--border);background:transparent;color:var(--ink);cursor:pointer}
+
+.brandStory{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,90px);max-width:1920px;margin:auto;padding:clamp(28px,4vw,64px) clamp(24px,5.5vw,104px);border-top:1px solid var(--border)}
+.brandStory h2{font:700 clamp(25px,3vw,48px)/1.05 Arial,sans-serif;letter-spacing:-.04em;margin:12px 0 0;max-width:650px}
+.brandStory p:not(.eyebrow){font:400 clamp(15px,1.2vw,19px)/1.55 Arial,sans-serif;color:var(--muted);margin:0;max-width:650px}
+.facts{display:flex;gap:14px 28px;flex-wrap:wrap;margin:16px 0 0;font:14px/1.4 Arial,sans-serif}
+.facts dt{color:var(--muted);font-size:12px}.facts dd{margin:3px 0 0}
+@media(max-width:760px){.brandStory{grid-template-columns:1fr;gap:14px}}
+
+.hero{position:relative;overflow:hidden;background:var(--paper)}
+.heroCopy{position:relative;z-index:1}
+.hero[data-has-image=true]{grid-template-columns:.72fr 1.28fr}
+.hero[data-has-image=true] .art{min-height:clamp(420px,42vw,720px)}
+.hero[data-has-image=true] .heroImage{object-fit:cover}
+.page[data-world=shoes] .hero[data-has-image=true]{grid-template-columns:1.2fr .8fr}
+.page[data-world=shoes] .hero[data-has-image=true] .art{grid-column:1;grid-row:1}
+.page[data-world=shoes] .hero[data-has-image=true] .heroCopy{grid-column:2;grid-row:1}
+.hero[data-has-image=false] .art{background:#22201c}
+.hero[data-has-image=false] .poster{border-color:#77664e;color:#e5d3b2}
+.hero[data-has-image=false] .posterWords span+span{-webkit-text-stroke-color:#e5d3b2}
+.page[data-world=shoes] .hero[data-has-image=false] .art{background:#202c2e}
+.page[data-world=shoes] .hero h1{letter-spacing:-.065em}
+@media(max-width:760px){
+  .hero[data-has-image=true],.page[data-world=shoes] .hero[data-has-image=true]{display:flex;flex-direction:column}
+  .hero[data-has-image=true] .art{min-height:0;aspect-ratio:4/3;order:-1}
+  .hero[data-has-image=true] .heroCopy{padding:24px}
+}

@@ -1,5 +1,24 @@
 # Implementation status
 
+## Current checkpoint
+
+- Dedicated root gateway and persistent valid store preference implemented. Direct routes remain independent.
+- Gateway art is a labelled showroom concept and needs owner approval before release.
+- Store navigation loads published categories on demand. Brand facts and metadata use the approved catalog. Organization and existing Product JSON-LD are available.
+- Fit guidance uses available measurements and explicit fit preference. Missing measurements remain unavailable.
+- See docs/VISUAL_AUDIT.md for deployment evidence and limitations.
+
+## Verification
+
+Scoped ESLint, TypeScript and 31 unit tests passed before the final navigation changes. Gateway browser checks passed on the initial correction; the final visual pass and commerce regression are being rerun. Record final results here after execution.
+
+## Remaining launch gates
+
+Approve showroom and campaign assets, populate actual inventory and business policies, verify payment and shipping in authorized staging, complete physical-device and accessibility review, and measure representative staging load. No production deployment or live transactions authorized.
+
+## Previous checkpoint
+
+
 ## Shopping journey checkpoint
 
 Checkout includes an explicit review of delivery and payment details before submission. Customers can return to edit the form; the mobile review also lists selected items, shipping and the estimated total.

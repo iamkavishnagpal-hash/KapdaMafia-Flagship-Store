@@ -46,3 +46,11 @@
   .wordmark{font-size:16px}
   .actions{gap:4px}
 }
+.shop{position:relative}
+.shop summary{display:flex;align-items:center;gap:6px;min-height:42px;cursor:pointer;list-style:none}
+.shop summary::-webkit-details-marker{display:none}
+.shopPanel{position:absolute;top:100%;left:-100px;display:grid;grid-template-columns:180px 260px;gap:24px;max-width:75vw;background:#20201e;border:1px solid #514b42;padding:24px;box-shadow:0 12px 28px #0005}
+.shopPanel p{color:#c5b9a7;font:600 11px/1.4 Arial,sans-serif;letter-spacing:.12em;margin:0 0 8px}
+.shopPanel a{display:flex;min-height:36px}
+.shopPanel span{font:14px/1.4 Arial,sans-serif;color:#c5b9a7}
+@media(max-width:900px){.shopPanel{position:static;max-width:none;grid-template-columns:1fr;gap:12px;padding:12px;box-shadow:none}.shop summary{min-height:44px}}

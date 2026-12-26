@@ -64,8 +64,9 @@ export default function ProductDetail({ product, preview = false, onPreviewAdd, 
         <fieldset><legend>Colour · {variant.colorName}</legend><div className={styles.options}>{product.variants.map((v,i) => <button key={v.id} aria-pressed={i === colorIndex} onClick={() => { setColorIndex(i); setSize(''); setImageIndex(0); setAdded(false); }}><span className={styles.swatch} aria-hidden="true" style={{ backgroundColor: /^#[0-9a-f]{6}$/i.test(v.colorHex) ? v.colorHex : undefined }} />{v.colorName}</button>)}</div></fieldset>
         <fieldset ref={sizePicker} tabIndex={-1}><legend>Select size</legend>
           {product.storeWorld !== 'shoes' ? <SizeGuide key={product.id} productId={product.id} availableSizes={variant.sizes.filter(s => s.stock > 0).map(s => s.size)}
-            previewMeasurements={preview ? previewGuide : undefined} onSelect={s => { setSize(s); setAdded(false); }} /> :
-            <FootwearSizeGuide key={product.id} productId={product.id} preview={preview} />}
+            selectedSize={size} previewMeasurements={preview ? previewGuide : undefined} onSelect={s => { setSize(s); setAdded(false); }} /> :
+            <FootwearSizeGuide key={product.id} productId={product.id} preview={preview}
+              availableSizes={variant.sizes.filter(s => s.stock > 0).map(s => s.size)} onSelect={s => { setSize(s); setAdded(false); }} />}
           <div className={styles.options}>{variant.sizes.map(s => <button key={s.variantId || s.size} disabled={s.stock < 1} aria-pressed={size === s.size} onClick={() => { setSize(s.size); setAdded(false); }}>{s.size}{s.stock < 1 && <span className={styles.srOnly}> — out of stock</span>}</button>)}</div></fieldset>
         <div className={styles.purchase} data-product-dock={!preview ? true : undefined}>
           <span className={styles.dockPrice} aria-hidden="true">₹{price.toLocaleString('en-IN')}</span>

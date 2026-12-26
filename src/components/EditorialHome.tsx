@@ -16,9 +16,13 @@ export default function EditorialHome({ products, unavailable, campaign, social 
   const productHero = products.find(p => p.variants.some(v => v.images.some(i => i.view === 'hero')));
   const hero = productHero?.variants.flatMap(v => v.images).find(i => i.view === 'hero');
   const categoryPieces = Array.from(new Map(products.map(p => [p.category, p])).entries());
+  const prices = products.flatMap(p => p.variants.flatMap(v => v.sizes.map(s => s.price ?? p.price))).filter(p => p > 0);
+  const sizes = [...new Set(products.flatMap(p => p.variants.flatMap(v => v.sizes.map(s => s.size))))];
+  const fabrics = [...new Set(products.flatMap(p => p.fabricDetails || []).filter(Boolean))].slice(0, 3);
+  const money = (value: number) => '₹' + value.toLocaleString('en-IN');
   return (
     <div className={styles.page} data-world={world}>
-      <section className={styles.hero} aria-labelledby="hero-title">
+      <section className={styles.hero} data-has-image={Boolean(campaign || hero)} aria-labelledby="hero-title">
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}><span className={styles.line} /> {world === 'shoes' ? 'SHOES MAFIA / FOOTWEAR' : 'KAPDA MAFIA / MENSWEAR'}</p>
           <h1 id="hero-title">{campaign ? campaign.headline : world === 'shoes' ? <>Footwear<br /><em>collection.</em></> : <>Streetwear<br /><em>essentials.</em></>}</h1>
@@ -44,6 +48,20 @@ export default function EditorialHome({ products, unavailable, campaign, social 
               <div className={styles.posterFoot}><span>{world === 'shoes' ? 'FOOTWEAR' : 'MENSWEAR'}</span><span>{world === 'shoes' ? 'SM' : 'KM'}</span></div>
             </div>
           )}
+        </div>
+      </section>
+      <section className={styles.brandStory} aria-labelledby="brand-story-title">
+        <div><p className={styles.eyebrow}><span className={styles.line} /> THE LABEL</p>
+          <h2 id="brand-story-title">{world === 'shoes' ? 'The footwear edit' : 'Indian streetwear, by Kapda Mafia'}</h2></div>
+        <div>
+          <p>{world === 'shoes'
+            ? 'Shoes Mafia brings the footwear side of the destination together. Explore the collection by style, colour and size.'
+            : 'Kapda Mafia is an Indian menswear streetwear label. Explore everyday clothing and expressive fits through the collection.'}</p>
+          {(prices.length > 0 || sizes.length > 0 || fabrics.length > 0) && <dl className={styles.facts}>
+            {prices.length > 0 && <div><dt>Price range</dt><dd>{money(Math.min(...prices))} – {money(Math.max(...prices))}</dd></div>}
+            {sizes.length > 0 && <div><dt>Listed sizes</dt><dd>{sizes.join(', ')}</dd></div>}
+            {fabrics.length > 0 && <div><dt>Materials</dt><dd>{fabrics.join(' · ')}</dd></div>}
+          </dl>}
         </div>
       </section>
       <section className={styles.collection} aria-labelledby="collection-title">

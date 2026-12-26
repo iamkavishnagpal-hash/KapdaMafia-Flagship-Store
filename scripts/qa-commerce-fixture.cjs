@@ -302,15 +302,15 @@ async function main() {
 
     await page.goto(base+'/collection');
     await page.evaluate(()=>{localStorage.setItem('km_preferred_store','clothing');sessionStorage.setItem('km_gateway_completed','true');});
-    await page.goto(base);
+    await page.goto(base+'/store/clothing');
     await page.getByRole('heading',{name:'Shop by category'}).waitFor();
     campaignEnabled=true;
-    await page.goto(base);
+    await page.goto(base+'/store/clothing');
     await page.getByRole('heading',{name:'QA editorial campaign'}).waitFor();
     assert.equal(await page.getByRole('link',{name:'Explore the piece'}).getAttribute('href'),'/product/qa-piece');
     await page.getByRole('img',{name:'Test campaign image'}).waitFor();
     campaignEnabled=false;
-    await page.goto(base);
+    await page.goto(base+'/store/clothing');
     await page.getByRole('heading',{name:'Shop by category'}).waitFor();
     await page.getByRole('link',{name:'T-shirts'}).click();
     await page.waitForURL('**/collection?world=clothing&category=tees');
@@ -466,7 +466,7 @@ async function main() {
     await page.evaluate(()=>sessionStorage.setItem('km_last_order','test'));
     await page.getByRole('button',{name:'Clear private reference'}).click();
     assert.equal(await page.evaluate(()=>sessionStorage.getItem('km_last_order')),null);
-    const routes=[['/','Streetwear'],['/collection','Shop the edit'],['/product/qa-piece','QA garment'],
+    const routes=[['/store/clothing','Streetwear'],['/collection','Shop the edit'],['/product/qa-piece','QA garment'],
       ['/cart','Your bag'],['/checkout','Checkout'],['/track-order','Track your order']];
     await page.setViewportSize({width:1440,height:900});
     await page.goto(base+'/store/clothing');
@@ -498,7 +498,7 @@ async function main() {
       for(const width of [390,1440]) {
         await page.setViewportSize({width,height:900});
         for(const theme of ['dark','light']) {
-          await page.goto(base);
+          await page.goto(base+'/store/clothing');
           await page.waitForLoadState('networkidle');
           if(width <= 600) await page.getByRole('button',{name:'Menu',exact:true}).click();
           const toggle=page.getByRole('button',{name:'Switch to light theme'});

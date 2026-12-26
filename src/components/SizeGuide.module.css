@@ -10,5 +10,7 @@
 .content th,.content td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--border)}
 .content label{display:flex;flex-direction:column;gap:6px;font-weight:600}
 .content input{min-height:44px;padding:8px;border:1px solid var(--border);background:var(--paper);color:var(--ink);font:16px Arial,sans-serif}
+.content select{min-height:44px;padding:8px;border:1px solid var(--border);background:var(--paper);color:var(--ink);font:16px Arial,sans-serif}
+.content label{margin:12px 0}
 .choose{background:#a51d26;color:white;padding:12px 16px;cursor:pointer;margin-top:10px}
 .open:focus-visible,.content button:focus-visible,.content input:focus-visible{outline:3px solid var(--red);outline-offset:3px}

@@ -22,7 +22,7 @@ export default function RootLayout({
     <html lang="en" className="dark" data-scroll-behavior="smooth">
       <body className={`bg-[#080808] text-[#F4F4F4] antialiased`}>
         <AppProviders>
-          <StorefrontFrame bellaConcept={process.env.NODE_ENV === 'development' || process.env.VERCEL_ENV === 'preview'}>
+          <StorefrontFrame>
             {children}
           </StorefrontFrame>
         </AppProviders>

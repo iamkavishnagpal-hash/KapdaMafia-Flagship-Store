@@ -12,6 +12,18 @@ export function productCanonical(product: Pick<Product, 'slug' | 'storeWorld'>, 
   return origin + '/product/' + encodeURIComponent(product.slug) + (product.storeWorld === 'shoes' ? '?world=shoes' : '');
 }
 
+export function organizationStructuredData(origin: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': origin + '/#organization',
+    name: 'Kapda Mafia',
+    url: origin,
+    logo: origin + '/brand/kapda-mafia-crest.jpg',
+    subOrganization: { '@type': 'Organization', name: 'Shoes Mafia', url: origin + '/store/shoes' }
+  };
+}
+
 export function productStructuredData(product: Product, origin: string) {
   const url = productCanonical(product, origin);
   const images = [...new Set(product.variants.flatMap(v => v.images.map(i => i.url)))];

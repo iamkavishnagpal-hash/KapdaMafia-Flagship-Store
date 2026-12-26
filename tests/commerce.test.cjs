@@ -55,6 +55,21 @@ test('size suggestions use approved garment width without mutating the chart', (
   assert.equal(chart[0].size,'M');
 });
 
+test('fit guidance uses explicit ease and product chart boundaries', () => {
+  const { suggestFit, targetGarmentWidth, suggestFootwear } = load('src/lib/commerce/size-guide.ts');
+  const chart=[{size:'S',chestWidthCm:50,lengthCm:68},{size:'M',chestWidthCm:54,lengthCm:71}];
+  assert.equal(targetGarmentWidth(100,4),52);
+  assert.equal(targetGarmentWidth(100,-1),undefined);
+  assert.equal(suggestFit(chart,52,'match').size,'M');
+  assert.equal(suggestFit(chart,50,'roomier').size,'M');
+  assert.equal(suggestFit(chart,52,'closer').size,'S');
+  assert.equal(suggestFit(chart,54,'roomier'),undefined);
+  const shoes=[{size:'9',footLengthCm:26.5},{size:'10',footLengthCm:27.5}];
+  assert.equal(suggestFootwear(shoes,26.6).size,'10');
+  assert.equal(suggestFootwear(shoes,28),undefined);
+  assert.equal(suggestFootwear(shoes,NaN),undefined);
+});
+
 test('catalog search matches all terms across approved product fields', () => {
   const { normalizeCatalogQuery, matchesCatalogQuery } = load('src/lib/commerce/catalog-search.ts');
   const [product] = parsePublishedCatalog([fixture()]);

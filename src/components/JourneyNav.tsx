@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
+import { rememberStore } from '@/lib/commerce/store-preference';
+import ShopMenu from './ShopMenu';
 import styles from './JourneyNav.module.css';
 
 export default function JourneyNav({ theme, onToggleTheme }: { theme: 'light' | 'dark'; onToggleTheme: () => void }) {
@@ -17,7 +19,7 @@ export default function JourneyNav({ theme, onToggleTheme }: { theme: 'light' | 
   const menuButton = useRef<HTMLButtonElement>(null);
   const close = () => { setMenuOpen(false); if (stores.current) stores.current.open = false; };
   const selectStore = (world: 'clothing' | 'shoes') => {
-    try { localStorage.setItem('km_preferred_store', world); } catch {}
+    rememberStore(world);
     close();
   };
   useEffect(() => {
@@ -43,7 +45,7 @@ export default function JourneyNav({ theme, onToggleTheme }: { theme: 'light' | 
       </Link>
       <nav id="store-navigation" aria-label="Store navigation" className={styles.nav} data-open={menuOpen}>
         <Link className={styles.desktopSearch} href={collection + '#catalog-search'} aria-label="Search collection" onClick={close}>{searchIcon}</Link>
-        <Link href={collection} aria-current={path === '/collection' ? 'page' : undefined} onClick={close}>Collection</Link>
+        <ShopMenu key={shoes ? 'shoes' : 'clothing'} world={shoes ? 'shoes' : 'clothing'} onNavigate={close} />
         <details ref={stores} className={styles.stores}>
           <summary>Stores <span aria-hidden="true">⌄</span></summary>
           <div className={styles.storeList}>
