@@ -1,19 +1,23 @@
 # Entrance motion direction
 
-1. Show the shutter artwork in a fixed architectural surround. Skip intro is
-   available immediately.
-2. After the initial paint, lift the shutter layer over 1,050 ms with a
-   mechanical easing curve. The surround remains fixed.
-3. Slide the two transparent door layers outward over 650 ms. The foyer
-   scales subtly into place over 600 ms.
-4. Select either store immediately. Navigation does not wait for animation.
-   Store preference is saved locally when selected.
+| Stage | Layer and behaviour | Timing |
+| --- | --- | --- |
+| Arrival | Owner-supplied shutter photo in a fixed surround. Skip intro is available immediately. | Start when the image loads |
+| Opening | The shutter aperture lifts while the photographed surround stays fixed. | 1,050 ms, cubic-bezier(.65,0,.18,1) |
+| Doors | Two translucent door layers slide outward over the foyer artwork. | 650 ms after the shutter clears |
+| Foyer | Two accessible store links appear over the conceptual showroom artwork. Keyboard focus moves to the first link. | About 1,700 ms after opening starts |
+| Entry | Navigate directly to the selected store and save the preference locally. | Immediate |
 
-The sequence takes approximately 2.3 seconds on a capable device. Reduced
-motion and data-saving preferences go directly to the static foyer. Skipping
-also reveals the foyer immediately. External referrals, query-string arrivals
-and direct shopping routes bypass the entrance. No audio is played.
+The shutter is `public/media/flagship-shutter.jpg`. The foyer artwork in
+`public/media/flagship-foyer.webp` is conceptual decorative imagery and does not
+represent verified physical store photography.
 
-The CSS foyer is a fallback pending approved layered showroom imagery. The
-owner-supplied image is at `public/media/flagship-shutter.jpg`. A fixed surround
-mask preserves its frame while the shutter aperture moves independently.
+Skip intro opens the foyer immediately. Reduced motion and data-saving
+preferences use the static foyer. A failed shutter image or an image still
+unavailable after 800 ms also opens the foyer. Direct shopping routes,
+external referrals and query-string arrivals bypass the automatic entrance.
+The gateway can be reopened from store navigation. No audio plays.
+
+Run `node scripts/qa-flagship-gateway.cjs` against a local development server
+using `KM_PREVIEW_URL` to verify store selection, preference persistence,
+reduced motion and shutter failure at the supported test widths.
