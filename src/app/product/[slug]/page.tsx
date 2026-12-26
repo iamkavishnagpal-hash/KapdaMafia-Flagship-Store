@@ -3,13 +3,12 @@ import { cache } from 'react';
 import type { Metadata } from 'next';
 import { productCanonical, productStructuredData, safeJsonLd, siteOrigin } from '@/lib/commerce/seo';
 import Link from 'next/link';
-import { readPublishedCatalog } from '@/lib/commerce/published-catalog';
+import { readPublishedProduct } from '@/lib/commerce/published-catalog';
 import ProductDetail from '@/components/ProductDetail';
 
 export const dynamic = 'force-dynamic';
 const readProduct = cache(async (slug: string) => {
-  const catalog = await readPublishedCatalog();
-  return { catalog, product: catalog.products.find(p => p.slug === slug) };
+  return readPublishedProduct(slug);
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -27,8 +26,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProductPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ world?: string }> }) {
   const { slug } = await params;
-  const { catalog, product } = await readProduct(slug);
-  if (catalog.status !== 'ready') return <main className="min-h-screen bg-[#080808] p-8 pt-32 text-white"><h1 className="text-2xl">Catalog temporarily unavailable</h1><Link href="/shop" className="underline">Return to shop</Link></main>;
+  const { status, product } = await readProduct(slug);
+  if (status !== 'ready') return <main className="min-h-screen bg-[#080808] p-8 pt-32 text-white"><h1 className="text-2xl">Catalog temporarily unavailable</h1><Link href="/collection" className="underline">Return to shop</Link></main>;
   if (!product) notFound();
   const { world } = await searchParams;
   if (product.storeWorld === 'shoes' && world !== 'shoes') redirect('/product/' + slug + '?world=shoes');
