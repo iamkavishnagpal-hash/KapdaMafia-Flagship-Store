@@ -2,6 +2,8 @@
 
 ## Shopping journey checkpoint
 
+Product cards now support shared wishlist actions and quick add when exactly one in-stock variant is available. The quick action identifies its colour and size and respects the available quantity.
+
 Collection filtering now opens an accessible side panel on desktop and a bottom sheet on mobile. Category navigation scrolls horizontally on small screens, and each store has its own collection heading.
 
 Product detail now has a mobile purchase dock, image failure states, catalogue-backed discovery across both stores and Buy Now. Buy Now checks out one selected variant without changing the existing bag; interrupted requests use the shared checkout recovery boundary.

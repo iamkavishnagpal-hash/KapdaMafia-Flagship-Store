@@ -31,7 +31,7 @@ export default function ProductDetail({ product, preview = false, onPreviewAdd, 
   const image = variant.images[imageIndex] || variant.images[0];
   const price = selected?.price ?? product.price;
   const atLimit = !!selected?.variantId && [...clothingItems, ...shoeItems].some(
-    item => item.variantId === selected.variantId && item.quantity >= MAX_CART_QUANTITY
+    item => item.variantId === selected.variantId && item.quantity >= Math.min(selected.stock, MAX_CART_QUANTITY)
   );
   const item = () => selected?.variantId && selected.stock > 0 ? ({
     productId: product.id, variantId: selected.variantId, name: product.name, price,
@@ -79,7 +79,7 @@ export default function ProductDetail({ product, preview = false, onPreviewAdd, 
         {buyError && <p role="alert">Buy now requires browser session storage. You can still use the bag.</p>}
         <button className={styles.save} aria-pressed={preview ? previewSaved : ids.includes(product.id)} onClick={() => preview ? setPreviewSaved(!previewSaved) : toggle(product.id)}>{(preview ? previewSaved : ids.includes(product.id)) ? 'Saved to wishlist' : 'Save to wishlist'}</button>
         {syncError && <p role="status">Wishlist sync failed. <Link href="/account">Review your account</Link>.</p>}
-        {atLimit && <p role="status" className={styles.sizeHint}>This size has reached the bag limit of {MAX_CART_QUANTITY}.</p>}
+        {atLimit && <p role="status" className={styles.sizeHint}>The available quantity for this size is already in your bag.</p>}
         {!size && <p className={styles.sizeHint}>Select a size to add this piece to your bag.</p>}
         {added && <p role="status">{preview ? 'Design interaction verified.' : <>Added to your bag. <Link href="/cart">View bag ↗</Link></>}</p>}
         {!preview && <div className={styles.help}><AskBellaButton>Ask Bella about sizing</AskBellaButton>

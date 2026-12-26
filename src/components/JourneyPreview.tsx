@@ -72,7 +72,7 @@ export default function JourneyPreview({ products }: { products: Product[] }) {
     {step === 'Collection' && <section className={collection.wrap}>
       <p className={collection.kicker}>{world === 'shoes' ? 'SHOES MAFIA' : 'KAPDA MAFIA'} / COLLECTION</p><h1>Shop the edit</h1>
       <p className={collection.resultCount}>Illustrative pieces · {pieces.length} studies</p>
-      <div className={collection.grid}>{pieces.map(p => <CatalogCard key={p.id} product={p} heading="h2" />)}</div>
+      <div className={collection.grid}>{pieces.map(p => <CatalogCard key={p.id} product={p} heading="h2" preview />)}</div>
     </section>}
     {step === 'Product' && <ProductDetail key={product.id} product={product} preview
       previewGuide={world === 'clothing' ? [{size:'S',chestWidthCm:50,lengthCm:68},{size:'M',chestWidthCm:54,lengthCm:71}] : undefined}

@@ -229,6 +229,18 @@ async function main() {
     await buy.goto(base+'/cart');
     await buy.getByRole('heading',{name:'QA garment'}).waitFor();
     await buy.close();
+    const cards=await browser.newPage({viewport:{width:390,height:844}});
+    cards.setDefaultNavigationTimeout(120000);
+    await cards.route('https://example.com/**',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"/>'}));
+    await cards.goto(base+'/collection?world=clothing');
+    await cards.getByRole('button',{name:'Save QA garment to wishlist'}).click();
+    await cards.getByRole('button',{name:'Remove QA garment from wishlist'}).waitFor();
+    await cards.getByRole('button',{name:'Quick add QA garment, Black, size M'}).click();
+    await cards.getByRole('link',{name:'View bag'}).click();
+    await cards.getByRole('heading',{name:'QA garment'}).waitFor();
+    await cards.goto(base+'/product/qa-piece');
+    await cards.getByRole('button',{name:'Saved to wishlist'}).waitFor();
+    await cards.close();
     const account=await browser.newPage({viewport:{width:320,height:844}});
     const accountId='00000000-0000-4000-8000-000000000021';
     let signedIn=false;

@@ -2,11 +2,18 @@
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import type { Product } from '@/types/ecommerce';
+import { useWishlist } from '@/lib/commerce/wishlist';
+import { useCart } from '@/context/CartContext';
+import { MAX_CART_QUANTITY } from '@/lib/commerce/cart-storage';
 import styles from './CatalogCard.module.css';
 
-export default function CatalogCard({ product, heading = 'h2' }: { product: Product; heading?: 'h2' | 'h3' }) {
+export default function CatalogCard({ product, heading = 'h2', preview = false }: { product: Product; heading?: 'h2' | 'h3'; preview?: boolean }) {
   const Heading = heading;
   const [back, setBack] = useState(false);
+  const [added, setAdded] = useState(false);
+  const { ids, toggle } = useWishlist();
+  const { addToCart, clothingItems, shoeItems } = useCart();
+  const saved = ids.includes(product.id);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const images = product.variants.flatMap(v => v.images);
   const front = images.find(i => i.view === 'front') || images[0];
@@ -15,6 +22,19 @@ export default function CatalogCard({ product, heading = 'h2' }: { product: Prod
   const prices = sizes.flatMap(s => typeof s.price === 'number' ? [s.price] : []);
   const from = prices.some(p => p !== product.price);
   const available = sizes.some(s => s.stock > 0);
+  const choices = product.variants.flatMap(variant => variant.sizes.filter(s => s.stock > 0 && s.variantId)
+    .map(size => ({ variant, size })));
+  const quick = choices.length === 1 ? choices[0] : null;
+  const inBag = quick ? [...clothingItems, ...shoeItems].find(item => item.variantId === quick.size.variantId)?.quantity || 0 : 0;
+  const atLimit = !!quick && inBag >= Math.min(quick.size.stock, MAX_CART_QUANTITY);
+  const quickAdd = () => {
+    const image = quick?.variant.images.find(i => i.view === 'front') || quick?.variant.images[0];
+    if (!quick?.size.variantId || !image || atLimit) return;
+    addToCart({ productId: product.id, variantId: quick.size.variantId, name: product.name,
+      price: quick.size.price ?? product.price, image: image.url, size: quick.size.size,
+      category: product.category, storeWorld: product.storeWorld || 'clothing' });
+    setAdded(true);
+  };
   const href = '/product/' + product.slug + (product.storeWorld === 'shoes' ? '?world=shoes' : '');
   return <article className={styles.card} data-world={product.storeWorld} data-back={back}>
     <Link href={href} aria-label={product.name} className={styles.link}>
@@ -35,7 +55,18 @@ export default function CatalogCard({ product, heading = 'h2' }: { product: Prod
       <p className={styles.meta}>{product.variants.length > 1 ? product.variants.length + ' colours' : product.variants[0]?.colorName}
         {!available && <span> · Out of stock</span>}</p>
     </Link>
+    {!preview && <button type="button" className={styles.wish} aria-pressed={saved}
+      aria-label={(saved ? 'Remove ' : 'Save ') + product.name + (saved ? ' from wishlist' : ' to wishlist')}
+      onClick={() => toggle(product.id)}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6">
+        <path d="M20.5 8.5c0 4.4-5 7.8-8.5 11-3.5-3.2-8.5-6.6-8.5-11A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.5 2.5Z" />
+      </svg>
+    </button>}
     {reverse && <button type="button" className={styles.view} aria-pressed={back}
       aria-label={'Back view of ' + product.name} onClick={() => setBack(v => !v)}>{back ? 'Front view' : 'Back view'}</button>}
+    {!preview && quick && <div className={styles.quick}>
+      {atLimit ? <Link href="/cart">Available quantity in bag</Link> : added ? <span role="status">Added · <Link href="/cart">View bag</Link></span> :
+        <button type="button" onClick={quickAdd} aria-label={'Quick add ' + product.name + ', ' + quick.variant.colorName + ', size ' + quick.size.size}>Quick add · {quick.variant.colorName} / {quick.size.size} ↗</button>}
+    </div>}
   </article>;
 }

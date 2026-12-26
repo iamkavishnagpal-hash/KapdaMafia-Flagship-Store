@@ -2,6 +2,8 @@
 
 ## Shopping journey verification
 
+- PASS — product-card wishlist persistence, size-explicit quick add and bag navigation in the isolated Chromium fixture.
+
 - PASS — collection filter dialog, Escape dismissal, focus restoration and applied filters in Chromium. Mobile screenshot in `artifacts/visual-qa/journey-full/collection-refine-mobile.png`.
 
 - PASS — Buy Now isolation and interrupted recovery in the Chromium fixture. The existing bag remained intact and the submitted variant and quantity matched the selection.
