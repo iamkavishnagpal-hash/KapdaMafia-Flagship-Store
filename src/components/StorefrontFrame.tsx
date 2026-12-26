@@ -9,11 +9,12 @@ import MobileBottomBar from '@/components/MobileBottomBar';
 import CinematicEntrance from '@/components/CinematicEntrance';
 import WorldSelectorModal from '@/components/WorldSelectorModal';
 import JourneyShell from '@/components/JourneyShell';
+import FlagshipGateway from '@/components/FlagshipGateway';
 
 export function StorefrontFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isJourney = pathname === '/' || pathname === '/collection' || pathname === '/shop' || pathname?.startsWith('/product/') || ['/cart', '/checkout', '/track-order', '/wishlist', '/design-preview'].includes(pathname || '');
-  if (isJourney) return <JourneyShell>{children}</JourneyShell>;
+  const isJourney = pathname === '/gateway' || pathname?.startsWith('/store/') || pathname === '/' || pathname === '/collection' || pathname === '/shop' || pathname?.startsWith('/product/') || ['/cart', '/checkout', '/track-order', '/wishlist', '/design-preview'].includes(pathname || '');
+  if (isJourney) return <JourneyShell>{children}{pathname === '/' && <FlagshipGateway />}</JourneyShell>;
   const isOsRoute = pathname?.startsWith('/os');
 
   // If inside the OS Command Centre, bypass storefront chrome entirely

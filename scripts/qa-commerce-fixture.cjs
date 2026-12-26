@@ -10,6 +10,11 @@ const fixture = [{
   category:'tees',fit:'OVERSIZED',storeWorld:'clothing',
   media:[{id:'qa-image',url:'https://example.com/qa-garment.svg',alt:'Test garment',view:'front',provenance:'OWNED'}],
   variants:[{id:'qa-variant',size:'M',color:'Black',colorHex:'#000000',pricePaise:150000,available:2}]
+}, {
+  id:'qa-shoes',slug:'qa-shoes',name:'QA sneaker',description:'Isolated browser test fixture',tagline:'',
+  category:'sneakers',fit:'REGULAR',storeWorld:'shoes',
+  media:[{id:'qa-shoes-image',url:'https://example.com/qa-shoes.svg',alt:'Test sneaker',view:'front',provenance:'OWNED'}],
+  variants:[{id:'qa-shoes-variant',size:'9',color:'Black',colorHex:'#000000',pricePaise:250000,available:2}]
 }];
 let campaignEnabled = false;
 const server = http.createServer((req,res) => {
@@ -40,6 +45,20 @@ async function main() {
     browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
     const page=await browser.newPage({viewport:{width:390,height:844}});
     await page.route('https://example.com/**',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#333"/></svg>'}));
+    const gateway=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+    await gateway.goto(base);
+    await gateway.getByRole('link',{name:/Enter footwear/}).click();
+    await gateway.waitForURL('**/store/shoes');
+    await gateway.getByRole('heading',{name:/Footwear collection/}).waitFor();
+    await gateway.getByRole('link',{name:'Stores',exact:true}).click();
+    await gateway.getByRole('link',{name:/Enter clothing/}).click();
+    await gateway.waitForURL('**/store/clothing');
+    await gateway.goto(base);
+    await gateway.getByRole('heading',{name:/Streetwear essentials/}).waitFor();
+    assert.equal(await gateway.getByRole('dialog').count(),0);
+    await gateway.close();
+    await page.goto(base+'/collection');
+    await page.evaluate(()=>localStorage.setItem('km_preferred_store','clothing'));
     await page.goto(base);
     await page.getByRole('heading',{name:'Shop by category'}).waitFor();
     campaignEnabled=true;
@@ -51,7 +70,7 @@ async function main() {
     await page.goto(base);
     await page.getByRole('heading',{name:'Shop by category'}).waitFor();
     await page.getByRole('link',{name:'T-shirts'}).click();
-    await page.waitForURL('**/collection?category=tees');
+    await page.waitForURL('**/collection?world=clothing&category=tees');
     await page.goto(base+'/collection?q=black+tees');
     await page.getByRole('link',{name:/QA garment/}).click();
     await page.getByRole('heading',{name:'QA garment'}).waitFor();

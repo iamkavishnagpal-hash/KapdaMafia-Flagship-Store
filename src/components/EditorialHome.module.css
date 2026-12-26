@@ -57,3 +57,9 @@
 @media(prefers-reduced-motion:reduce){.categoryImage img{transition:none}}
 
 .hero h1{overflow-wrap:anywhere}
+
+.page[data-world=shoes] .art{background:#292720}
+.page[data-world=shoes] .poster{color:#e8d7b7;border-color:#8d7959}
+.page[data-world=shoes] .posterWords span+span{-webkit-text-stroke-color:#e8d7b7}
+.page[data-world=shoes] .posterFoot{border-color:#8d7959}
+.page[data-world=shoes] .heroImage{object-fit:contain;background:#292720}

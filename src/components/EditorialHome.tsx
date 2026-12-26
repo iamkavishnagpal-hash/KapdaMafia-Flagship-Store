@@ -5,18 +5,20 @@ import { categoryLabel } from '@/lib/commerce/catalog-categories';
 import styles from './EditorialHome.module.css';
 
 // Only the server's approved catalog supplies product imagery and prices.
-export default function EditorialHome({ products, unavailable, campaign }: { products: Product[]; unavailable: boolean; campaign?: HomeCampaign | null }) {
+export default function EditorialHome({ products, unavailable, campaign, world = 'clothing' }: { products: Product[]; unavailable: boolean; campaign?: HomeCampaign | null; world?: 'clothing' | 'shoes' }) {
+  const collectionUrl = world === 'shoes' ? '/collection?world=shoes' : '/collection?world=clothing';
+  const productUrl = (slug: string) => '/product/' + slug + (world === 'shoes' ? '?world=shoes' : '');
   const productHero = products.find(p => p.variants.some(v => v.images.some(i => i.view === 'hero')));
   const hero = productHero?.variants.flatMap(v => v.images).find(i => i.view === 'hero');
   const categoryPieces = Array.from(new Map(products.map(p => [p.category, p])).entries());
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-world={world}>
       <section className={styles.hero} aria-labelledby="hero-title">
         <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}><span className={styles.line} /> KAPDA MAFIA / MENSWEAR</p>
-          <h1 id="hero-title">{campaign ? campaign.headline : <>Streetwear<br /><em>essentials.</em></>}</h1>
-          <p className={styles.intro}>{campaign ? campaign.description : 'Explore the Kapda Mafia collection. Find your next fit, one piece at a time.'}</p>
-          <Link className={styles.cta} href={campaign ? '/product/' + campaign.productSlug : '/collection'}>
+          <p className={styles.eyebrow}><span className={styles.line} /> {world === 'shoes' ? 'SHOES MAFIA / FOOTWEAR' : 'KAPDA MAFIA / MENSWEAR'}</p>
+          <h1 id="hero-title">{campaign ? campaign.headline : world === 'shoes' ? <>Footwear<br /><em>collection.</em></> : <>Streetwear<br /><em>essentials.</em></>}</h1>
+          <p className={styles.intro}>{campaign ? campaign.description : world === 'shoes' ? 'Explore the Shoes Mafia footwear collection.' : 'Explore the Kapda Mafia collection. Find your next fit, one piece at a time.'}</p>
+          <Link className={styles.cta} href={campaign ? productUrl(campaign.productSlug) : collectionUrl}>
             {campaign ? 'Explore the piece' : 'Explore collection'} <span aria-hidden="true">↗</span></Link>
         </div>
         <div className={styles.art}>
@@ -28,8 +30,8 @@ export default function EditorialHome({ products, unavailable, campaign }: { pro
             <img src={hero.url} alt={hero.alt} fetchPriority="high" className={styles.heroImage} />
           ) : (
             <div className={styles.poster} aria-hidden="true">
-              <div className={styles.posterWords}><span>KAPDA</span><span>MAFIA</span></div>
-              <div className={styles.posterFoot}><span>MENSWEAR</span><span>KM</span></div>
+              <div className={styles.posterWords}><span>{world === 'shoes' ? 'SHOES' : 'KAPDA'}</span><span>MAFIA</span></div>
+              <div className={styles.posterFoot}><span>{world === 'shoes' ? 'FOOTWEAR' : 'MENSWEAR'}</span><span>{world === 'shoes' ? 'SM' : 'KM'}</span></div>
             </div>
           )}
         </div>
@@ -37,13 +39,13 @@ export default function EditorialHome({ products, unavailable, campaign }: { pro
       <section className={styles.collection} aria-labelledby="collection-title">
         <div className={styles.heading}>
           <div><p className={styles.eyebrow}><span className={styles.line} /> THE COLLECTION</p><h2 id="collection-title">The collection</h2></div>
-          <Link className={styles.textLink} href="/collection">View collection <span aria-hidden="true">↗</span></Link>
+          <Link className={styles.textLink} href={collectionUrl}>View collection <span aria-hidden="true">↗</span></Link>
         </div>
         {products.length ? (
           <div className={styles.grid}>
             {products.slice(0, 8).map(p => {
               const image = p.variants.flatMap(v => v.images).find(i => i.view === 'front') ?? p.variants[0]?.images[0];
-              return <Link key={p.id} href={'/product/' + p.slug} className={styles.card}>
+              return <Link key={p.id} href={productUrl(p.slug)} className={styles.card}>
                 <div className={styles.cardImage}>{image && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={image.url} alt={image.alt} loading="lazy" />
@@ -62,7 +64,7 @@ export default function EditorialHome({ products, unavailable, campaign }: { pro
           <h2 id="category-title">Shop by category</h2></div></div>
         <div className={styles.categoryGrid}>{categoryPieces.map(([category, product]) => {
           const image = product.variants.flatMap(v => v.images).find(i => i.view === 'front') || product.variants[0]?.images[0];
-          return <Link key={category} href={'/collection?category=' + encodeURIComponent(category)} className={styles.categoryCard}>
+          return <Link key={category} href={collectionUrl + '&category=' + encodeURIComponent(category)} className={styles.categoryCard}>
             <div className={styles.categoryImage}>{image && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={image.url} alt="" loading="lazy" />
