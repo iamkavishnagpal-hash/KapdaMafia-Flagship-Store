@@ -7,4 +7,4 @@
 - W5 Release verification and owner approval — requires staging evidence and rollback rehearsal.
 
 - W1 discovery refinements — published size, colour, fit and availability filters implemented and browser tested.
-- W4 customer return requests — next, gated by approved policy and private order verification.
+- W4 customer return requests — implemented, gated by approved policy and private order verification; staff review and staging remain pending.

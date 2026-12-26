@@ -83,3 +83,7 @@
 }
 
 .secondary{display:inline-flex;align-items:center;min-height:44px;align-self:flex-start}
+
+.form select,.form textarea{background:var(--paper);color:var(--ink);border:1px solid var(--border);padding:10px 12px;font:16px/1.4 Arial,sans-serif;min-height:46px}
+.form textarea{min-height:100px;resize:vertical}
+.form select:focus-visible,.form textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}

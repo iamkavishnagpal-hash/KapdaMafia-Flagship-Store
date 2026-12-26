@@ -18,3 +18,13 @@
 
 Run `KM_AXE_AUDIT=1` with `node scripts/qa-commerce-fixture.cjs` using the installed axe-core package. The audit covers the six actual routes in light and dark themes at 390 and 1440 pixels, plus enabled checkout and tracking-result states. Automated checks passed after enlarging the tracking return link. Manual keyboard, screen-reader and real-device testing remain necessary.
 - Reservation expiry RPC and bounded worker tested locally. Scheduling remains an operational release gate.
+
+
+## Customer requests and collection refinements
+
+Scoped TypeScript and ESLint checks passed. Fifteen commerce unit tests passed.
+The isolated browser fixture passed filtering, request retry with the same
+idempotency key, checkout retry, tracking and 48 viewport checks. All seven
+migrations and checkout/customer-request SQL assertions passed in isolated
+PGlite. Concurrent PostgreSQL tests require the disposable server runner.
+No staging or production database was changed.

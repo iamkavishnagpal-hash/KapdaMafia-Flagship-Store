@@ -4,6 +4,7 @@ import Link from 'next/link';
 import styles from '@/components/Journey.module.css';
 import JourneyHeader from '@/components/JourneyHeader';
 import OrderProgress from '@/components/OrderProgress';
+import CustomerRequest from '@/components/CustomerRequest';
 import { isTracking, type Tracking } from '@/lib/commerce/tracking-result';
 export default function TrackOrderPage() {
   const [orderId, setOrderId] = useState('');
@@ -42,6 +43,6 @@ export default function TrackOrderPage() {
       <OrderProgress status={data.status} />
       <div className={styles.trackingItems}><h3>Order details</h3>
       {data.items.map((i,n) => <p key={n}>{i.title} × {i.quantity}</p>)}<strong>Total ₹{(data.total / 100).toLocaleString('en-IN')}</strong></div>
-    </aside>}</div><Link className={styles.secondary} href="/collection">Return to collection</Link>
+    </aside>}</div>{data && <CustomerRequest key={data.orderId} orderId={orderId.trim()} trackingToken={trackingToken.trim()} />}<Link className={styles.secondary} href="/collection">Return to collection</Link>
   </div>;
 }

@@ -148,6 +148,25 @@ async function main() {
     try { await page.getByRole('complementary',{name:'Order status'}).waitFor({timeout:10000}); }
     catch (error) { console.error('Tracking UI:',await page.locator('body').innerText()); throw error; }
     await page.getByRole('list',{name:'Order progress'}).getByText('Processing').waitFor();
+    const requestBodies=[];
+    await page.route('**/api/commerce/customer-request',async route=>{
+      const body=route.request().postDataJSON();
+      if(body.action==='options') return route.fulfill({json:{data:{kinds:['return','exchange'],
+        items:[{id:'00000000-0000-4000-8000-000000000002',title:'QA garment',remaining:1}]}}});
+      requestBodies.push(body);
+      if(requestBodies.length===1) return route.abort('failed');
+      return route.fulfill({status:201,json:{data:{requestId:'00000000-0000-4000-8000-000000000003',status:'requested'}}});
+    });
+    await page.getByRole('button',{name:'Check eligibility'}).click();
+    await page.getByLabel('Request type',{exact:true}).selectOption('exchange');
+    await page.getByLabel('Reason',{exact:true}).fill('Size exchange requested');
+    await page.getByRole('button',{name:'Submit request'}).click();
+    await page.getByText(/Connection interrupted/).waitFor();
+    await page.getByRole('button',{name:'Submit request'}).click();
+    await page.getByText(/Request received/).waitFor();
+    assert.equal(requestBodies.length,2);
+    assert.equal(requestBodies[0].requestKey,requestBodies[1].requestKey);
+
     if(audit) await audit(page,'tracking result',auditResults);
     await page.evaluate(()=>sessionStorage.setItem('km_last_order','test'));
     await page.getByRole('button',{name:'Clear private reference'}).click();
