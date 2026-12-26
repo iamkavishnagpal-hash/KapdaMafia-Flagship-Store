@@ -34,3 +34,13 @@ test('cross-origin mutations are rejected', () => {
     assert.equal(sameOrigin(new Request('https://store.example/api')),false);
   } finally { if(origin === undefined) delete process.env.COMMERCE_PUBLIC_ORIGIN; else process.env.COMMERCE_PUBLIC_ORIGIN=origin; }
 });
+
+test('size suggestions use approved garment width without mutating the chart', () => {
+  const { suggestSize } = load('src/lib/commerce/size-guide.ts');
+  const chart=[{size:'M',chestWidthCm:54,lengthCm:71},{size:'S',chestWidthCm:50,lengthCm:68}];
+  assert.equal(suggestSize(chart, 51).size,'M');
+  assert.equal(suggestSize(chart, 50).size,'S');
+  assert.equal(suggestSize(chart, 55),undefined);
+  assert.equal(suggestSize(chart, NaN),undefined);
+  assert.equal(chart[0].size,'M');
+});

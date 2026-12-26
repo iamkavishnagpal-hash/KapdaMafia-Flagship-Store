@@ -18,6 +18,11 @@ begin
   insert into commerce.locations(id,name) values(l,'QA location');
   insert into commerce.inventory_balances(variant_id,location_id,on_hand) values(v,l,5);
   perform commerce.publish_product(p,actor);
+  insert into commerce.product_size_guides(product_id,size,chest_width_cm,length_cm,approved_by,approved_at)
+    values(p,'M',54,71,actor,now());
+  if jsonb_array_length(public.commerce_size_guide_v1(p)) <> 1 then raise exception 'Approved guide missing'; end if;
+  update commerce.product_size_guides set chest_width_cm=55 where product_id=p and size='M';
+  if jsonb_array_length(public.commerce_size_guide_v1(p)) <> 0 then raise exception 'Unapproved guide exposed'; end if;
   items:=jsonb_build_array(jsonb_build_object('variantId',v,'quantity',2));
   result:=public.commerce_checkout_cod_v1(k,'request','tracking',l,items,'{}',10000,10,310000);
   repeated:=public.commerce_checkout_cod_v1(k,'request','tracking',l,items,'{}',10000,10,310000);
