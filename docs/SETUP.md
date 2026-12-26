@@ -55,3 +55,16 @@ launch. Configure rate limiting, webhook retry handling and operational alerts.
 Provider references
 [Webhook events](https://razorpay.com/docs/webhooks/orders) and
 [Payment retrieval](https://razorpay.com/docs/api/payments/fetch-payment-expanded-card).
+
+
+## Customer accounts
+
+Apply migration 010 after staging review. Configure the Supabase Auth URL and
+public anon key, and set `COMMERCE_CUSTOMER_AUTH_ENABLED=true` only after
+verifying the identity configuration. Registration is separately gated by
+`COMMERCE_CUSTOMER_SIGNUP_ENABLED` and requires approved email delivery,
+confirmation and redirect settings. Existing users must have a confirmed email.
+Set `COMMERCE_PUBLIC_ORIGIN` to the HTTPS site origin. Cookies are HttpOnly,
+SameSite=Lax and Secure on HTTPS. Configure edge rate limits for login,
+registration and account mutations before enabling. Guests can shop without
+an account. Linking an order requires its private tracking reference.

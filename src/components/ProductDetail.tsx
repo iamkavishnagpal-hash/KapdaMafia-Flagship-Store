@@ -12,7 +12,7 @@ import type { Measurement } from '@/lib/commerce/size-guide';
 import { MAX_CART_QUANTITY } from '@/lib/commerce/cart-storage';
 export default function ProductDetail({ product, preview = false, onPreviewAdd, previewGuide }: { product: Product; preview?: boolean; onPreviewAdd?: (size: string, price: number) => void; previewGuide?: Measurement[] }) {
   const { addToCart, clothingItems, shoeItems } = useCart();
-  const { ids, toggle } = useWishlist();
+  const { ids, toggle, syncError } = useWishlist();
   const [colorIndex, setColorIndex] = useState(0);
   const [size, setSize] = useState('');
   const [imageIndex, setImageIndex] = useState(0);
@@ -47,6 +47,7 @@ export default function ProductDetail({ product, preview = false, onPreviewAdd, 
             previewMeasurements={preview ? previewGuide : undefined} onSelect={s => { setSize(s); setAdded(false); }} />
           <div className={styles.options}>{variant.sizes.map(s => <button key={s.variantId || s.size} disabled={s.stock < 1} aria-pressed={size === s.size} onClick={() => { setSize(s.size); setAdded(false); }}>{s.size}{s.stock < 1 && <span className={styles.srOnly}> — out of stock</span>}</button>)}</div></fieldset>
         <button className={styles.save} aria-pressed={preview ? previewSaved : ids.includes(product.id)} onClick={() => preview ? setPreviewSaved(!previewSaved) : toggle(product.id)}>{(preview ? previewSaved : ids.includes(product.id)) ? 'Saved to wishlist' : 'Save to wishlist'}</button>
+        {syncError && <p role="status">Wishlist sync failed. <Link href="/account">Review your account</Link>.</p>}
         <button className={styles.add} disabled={!selected?.variantId || selected.stock < 1 || atLimit} onClick={add}>Add to bag</button>
         {atLimit && <p role="status" className={styles.sizeHint}>This size has reached the bag limit of {MAX_CART_QUANTITY}.</p>}
         {!size && <p className={styles.sizeHint}>Select a size to add this piece to your bag.</p>}

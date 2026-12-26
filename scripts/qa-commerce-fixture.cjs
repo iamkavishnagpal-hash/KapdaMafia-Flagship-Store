@@ -96,6 +96,47 @@ async function main() {
     assert.equal(prepaidInput.method,'razorpay-test');
     assert.equal(callbackInput.key,prepaidInput.key);
     await prepaid.close();
+    const account=await browser.newPage({viewport:{width:320,height:844}});
+    const accountId='00000000-0000-4000-8000-000000000021';
+    let signedIn=false;
+    const accountData={name:'',size:'',wishlist:[],addresses:[],orders:[]};
+    await account.route('https://example.com/**',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"/>'}));
+    await account.route('**/api/account/session',route=>{
+      const body=route.request().postDataJSON();
+      if(body.action==='login') signedIn=true;
+      if(body.action==='logout') signedIn=false;
+      return route.fulfill({json:signedIn?{signedIn:true,id:accountId,email:'qa@example.com',signup:false}:{signedIn:false,signup:false}});
+    });
+    await account.route('**/api/account',route=>{
+      const body=route.request().postDataJSON();
+      assert.equal(body.userId,accountId);
+      if(body.action==='profile') Object.assign(accountData,body.data);
+      if(body.action==='wishlist_set') {
+        const {id,saved}=body.data;
+        accountData.wishlist=saved?[...new Set([...accountData.wishlist,id])]:accountData.wishlist.filter(v=>v!==id);
+      }
+      return route.fulfill({json:{data:accountData}});
+    });
+    await account.goto(base+'/account');
+    await account.getByLabel('Email').fill('qa@example.com');
+    await account.getByLabel('Password').fill('test-password-only');
+    await account.getByRole('button',{name:'Sign in'}).click();
+    await account.getByLabel('Display name').fill('QA customer');
+    await account.getByLabel('Preferred size').fill('M');
+    await account.getByRole('button',{name:'Save profile'}).click();
+    await account.getByText('Account updated.').waitFor();
+    await account.goto(base+'/product/qa-piece');
+    const synced=account.waitForResponse(r=>r.url().endsWith('/api/account'));
+    await account.getByRole('button',{name:'Save to wishlist'}).click();
+    await synced;
+    await account.goto(base+'/account');
+    await account.getByText('1 saved pieces').waitFor();
+    const accountWidth=await account.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);
+    assert.ok(accountWidth[0]<=accountWidth[1]);
+    await account.getByRole('button',{name:'Sign out'}).click();
+    await account.getByRole('button',{name:'Sign in'}).waitFor();
+    await account.close();
+
 
     await page.goto(base+'/collection');
     await page.evaluate(()=>localStorage.setItem('km_preferred_store','clothing'));

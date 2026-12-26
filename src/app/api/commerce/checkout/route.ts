@@ -2,11 +2,12 @@ import { NextResponse } from 'next/server';
 import { checkoutConfig, hash, readBody, rpc, sameOrigin } from '@/lib/commerce/checkout-server';
 import { parseCheckoutInput } from '@/lib/commerce/checkout-input';
 import { razorpayTestConfig } from '@/lib/commerce/razorpay-lifecycle';
+import { customerAuthConfig } from '@/lib/commerce/customer-auth';
 export const dynamic = 'force-dynamic';
 const reply = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 export async function GET() {
   const config = checkoutConfig();
-  return reply(config ? { enabled: true, shippingPaise: config.shipping, methods: razorpayTestConfig() ? ['cod','razorpay-test'] : ['cod'] } : { enabled: false });
+  return reply(config ? { enabled: true, accountEnabled: !!customerAuthConfig(), shippingPaise: config.shipping, methods: razorpayTestConfig() ? ['cod','razorpay-test'] : ['cod'] } : { enabled: false });
 }
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return reply({ error: 'Forbidden' }, 403);

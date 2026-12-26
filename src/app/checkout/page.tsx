@@ -8,7 +8,8 @@ import OrderSummary from '@/components/OrderSummary';
 import { openRazorpayTestCheckout } from '@/lib/commerce/razorpay-browser';
 import { readCheckoutRecovery, saveCheckoutRecovery, clearCheckoutRecovery, sameCheckoutItems, type CheckoutRecovery } from '@/lib/commerce/checkout-recovery';
 type Method = 'cod' | 'razorpay-test';
-type Config = { enabled: boolean; shippingPaise?: number; methods?: Method[] };
+type Config = { enabled: boolean; shippingPaise?: number; methods?: Method[]; accountEnabled?: boolean };
+type SavedAddress = { id: string; label: string; address: Record<string,string> };
 type Pending = { method?: Method; key: string; trackingToken: string; items: { variantId: string; quantity: number }[]; address: Record<string,string>; expectedPaise: number };
 function newToken() {
   return Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2,'0')).join('');
@@ -27,6 +28,8 @@ export default function CheckoutPage() {
   const [recoveryError, setRecoveryError] = useState(false);
   const [recovered, setRecovered] = useState(false);
   const [method, setMethod] = useState<Method>('cod');
+  const [addresses, setAddresses] = useState<SavedAddress[]>([]);
+  const formRef = useRef<HTMLFormElement>(null);
   const [paymentPending, setPaymentPending] = useState(false);
   const [paymentReview, setPaymentReview] = useState(false);
   const checkRecovery = useCallback(async (entry: CheckoutRecovery) => {
@@ -72,6 +75,30 @@ export default function CheckoutPage() {
     fetch('/api/commerce/checkout', { signal: controller.signal }).then(r => r.json()).then(setConfig).catch(() => { if (!controller.signal.aborted) setConfig({ enabled: false }); });
     return () => controller.abort();
   }, []);
+  useEffect(() => {
+    if (!config?.accountEnabled) return;
+    const controller = new AbortController();
+    const post = (url: string, body: unknown) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body), signal: controller.signal });
+    void (async () => {
+      try {
+        const session = await (await post('/api/account/session', { action: 'session' })).json();
+        if (!session.signedIn || !session.id) return;
+        const response = await post('/api/account', { action: 'read', userId: session.id });
+        const result = await response.json();
+        if (response.ok && Array.isArray(result.data?.addresses)) setAddresses(result.data.addresses);
+      } catch {}
+    })();
+    return () => controller.abort();
+  }, [config?.accountEnabled]);
+  function applySavedAddress(id: string) {
+    const address = addresses.find(a => a.id === id)?.address;
+    if (!address || !formRef.current) return;
+    for (const field of ['name','phone','line1','city','state','pincode']) {
+      const input = formRef.current.elements.namedItem(field);
+      if (input instanceof HTMLInputElement && typeof address[field] === 'string') input.value = address[field];
+    }
+  }
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!config?.enabled || busy || checking || recoveryError || !items.length) return;
@@ -157,9 +184,14 @@ export default function CheckoutPage() {
       <OrderSummary items={items} />
     </div> :
     !items.length ? <section className={styles.panel}><h2>Your bag is empty</h2><Link className={styles.button} href="/collection">Explore collection ↗</Link></section> :
-    <div className={styles.columns + " " + styles.checkoutColumns}><form onSubmit={submit} className={styles.form}>
+    <div className={styles.columns + " " + styles.checkoutColumns}><form ref={formRef} onSubmit={submit} className={styles.form}>
       {saved && <p role="status">Resume the interrupted checkout using the same delivery details.</p>}
-      <h2>Delivery details</h2><fieldset disabled={locked}>
+      <h2>Delivery details</h2>
+      {config.accountEnabled && !locked && (addresses.length ? <label>Saved address
+        <select defaultValue="" onChange={e => applySavedAddress(e.target.value)}><option value="">Enter a new address</option>
+          {addresses.map(a => <option key={a.id} value={a.id}>{a.label}</option>)}</select></label> :
+        <Link className={styles.secondary} href="/account">Sign in to use saved addresses ↗</Link>)}
+      <fieldset disabled={locked}>
         {([['name','Full name','name'],['phone','Phone number','tel'],['line1','Street address','street-address'],['city','City','address-level2'],['state','State','address-level1'],['pincode','PIN code','postal-code']] as const).map(([key,label,auto]) =>
           <label key={key}>{label}<input name={key} autoComplete={auto} required maxLength={200} inputMode={key === 'pincode' ? 'numeric' : key === 'phone' ? 'tel' : 'text'} pattern={key === 'pincode' ? '[1-9][0-9]{5}' : undefined} /></label>)}
       </fieldset>

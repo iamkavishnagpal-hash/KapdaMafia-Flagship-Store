@@ -16,6 +16,6 @@ export default function JourneyShell({ children }: { children: React.ReactNode }
   return <div className={styles.shell} data-theme={theme}>
     <Suspense fallback={null}><JourneyNav theme={theme} onToggleTheme={toggle} /></Suspense>
     <main>{children}</main>
-    <footer className={styles.footer}><strong>KAPDA MAFIA × SHOES MAFIA</strong><Link href="/gateway">Stores ↗</Link><Link href="/wishlist">Wishlist ↗</Link></footer>
+    <footer className={styles.footer}><strong>KAPDA MAFIA × SHOES MAFIA</strong><Link href="/account">Account ↗</Link><Link href="/gateway">Stores ↗</Link><Link href="/wishlist">Wishlist ↗</Link></footer>
   </div>;
 }
