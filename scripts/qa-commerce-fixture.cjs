@@ -2,6 +2,8 @@ const { spawn, execFileSync } = require('node:child_process');
 const http = require('node:http');
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
+const audit = process.env.KM_AXE_AUDIT === '1' ? require('./axe-journey.cjs').auditPage : null;
+const auditResults=[];
 
 const fixture = [{
   id:'qa-product',slug:'qa-piece',name:'QA garment',description:'Isolated browser test fixture',tagline:'',
@@ -81,6 +83,7 @@ async function main() {
     await page.getByLabel('City',{exact:true}).fill('Test city');
     await page.getByLabel('State',{exact:true}).fill('Test state');
     await page.getByLabel('PIN code').fill('110001');
+    if(audit) await audit(page,'checkout enabled mobile',auditResults);
     await page.screenshot({path:'artifacts/journey-qa/checkout-fixture-mobile.png',fullPage:true});
     await page.setViewportSize({width:1440,height:900});
     await page.screenshot({path:'artifacts/journey-qa/checkout-fixture-desktop.png',fullPage:true});
@@ -110,6 +113,7 @@ async function main() {
     try { await page.getByRole('complementary',{name:'Order status'}).waitFor({timeout:10000}); }
     catch (error) { console.error('Tracking UI:',await page.locator('body').innerText()); throw error; }
     await page.getByRole('list',{name:'Order progress'}).getByText('Processing').waitFor();
+    if(audit) await audit(page,'tracking result',auditResults);
     await page.evaluate(()=>sessionStorage.setItem('km_last_order','test'));
     await page.getByRole('button',{name:'Clear private reference'}).click();
     assert.equal(await page.evaluate(()=>sessionStorage.getItem('km_last_order')),null);
@@ -123,6 +127,26 @@ async function main() {
         const size=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth}));
         assert.ok(size.scroll<=size.width,JSON.stringify({url,...size}));
       }
+    }
+    if(audit) {
+      for(const width of [390,1440]) {
+        await page.setViewportSize({width,height:900});
+        for(const theme of ['dark','light']) {
+          await page.goto(base);
+          await page.waitForLoadState('networkidle');
+          const toggle=page.getByRole('button',{name:'Switch to light theme'});
+          if(theme==='light' && await toggle.count()) await toggle.click();
+          if(theme==='dark' && !await toggle.count()) await page.getByRole('button',{name:'Switch to dark theme'}).click();
+          for(const [url,title] of routes) {
+            await page.goto(base+url,{waitUntil:'domcontentloaded'});
+            await page.getByRole('heading',{name:new RegExp(title,'i')}).first().waitFor();
+            await page.waitForLoadState('networkidle');
+            await audit(page,theme+' '+width+' '+url,auditResults);
+          }
+        }
+      }
+      if(auditResults.length) throw Error('Axe violations: '+JSON.stringify(auditResults));
+      console.log('PASS axe WCAG A/AA automated checks');
     }
     console.log('PASS isolated shopping journey, checkout retry, tracking response, privacy clearing and 48 actual-route viewport checks');
   } finally {
