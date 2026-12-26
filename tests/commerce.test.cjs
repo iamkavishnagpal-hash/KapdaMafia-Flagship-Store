@@ -62,3 +62,27 @@ test('recent views are bounded, deduplicated and tolerate invalid storage', () =
   assert.deepEqual(addRecent(['b','a'], 'a'), ['a','b']);
   assert.equal(parseRecent(JSON.stringify(Array.from({length: 20}, (_, i) => String(i)))).length, 8);
 });
+
+test('Razorpay signatures bind stored order and raw webhook bytes', () => {
+  const { verifyRazorpayCheckout, verifyRazorpayWebhook } = load('src/lib/commerce/razorpay-test.ts');
+  const { createHmac } = require('node:crypto');
+  const sign = body => createHmac('sha256','test-secret').update(body).digest('hex');
+  const signature = sign('order_ABC|pay_XYZ');
+  assert.equal(verifyRazorpayCheckout('order_ABC','pay_XYZ',signature,'test-secret'),true);
+  assert.equal(verifyRazorpayCheckout('order_OTHER','pay_XYZ',signature,'test-secret'),false);
+  const body = Buffer.from('{"event":"payment.captured"}');
+  assert.equal(verifyRazorpayWebhook(body,sign(body),'test-secret'),true);
+  assert.equal(verifyRazorpayWebhook(Buffer.from(body.toString()+' '),sign(body),'test-secret'),false);
+  assert.equal(verifyRazorpayWebhook(body,'bad','test-secret'),false);
+});
+
+test('Razorpay test order validates credentials, amount and provider response', async () => {
+  const { createRazorpayTestOrder } = load('src/lib/commerce/razorpay-test.ts');
+  const credentials={keyId:'rzp_test_ABC',secret:'test-secret'};
+  let sent;
+  const request=async (url, options) => { sent={url,options}; return Response.json({id:'order_ABC',amount:15000,currency:'INR'}); };
+  assert.equal((await createRazorpayTestOrder({amountPaise:15000,receipt:'qa-1'},credentials,request)).id,'order_ABC');
+  assert.equal(JSON.parse(sent.options.body).amount,15000);
+  await assert.rejects(createRazorpayTestOrder({amountPaise:15000,receipt:'qa-1'},{...credentials,keyId:'rzp_live_ABC'},request));
+  await assert.rejects(createRazorpayTestOrder({amountPaise:100,receipt:'qa-1'},credentials,request));
+});

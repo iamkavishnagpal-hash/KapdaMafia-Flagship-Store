@@ -1,7 +1,9 @@
 # QA report
-- Node commerce tests: 7 passed, covering projection validation, identifiers, origin checks, size suggestions, search and recent history.
+- Node commerce tests: 9 passed, covering projection validation, identifiers, origin checks, size suggestions, search and recent history.
 - Playwright local Chromium: home, collection, cart, checkout and tracking rendered; theme persisted; 54 walkthrough viewport combinations at 320–1920 px had no horizontal overflow; no page errors. Local-only product illustration verified collection navigation, back view, zoom keyboard focus, measurement-based size guide, size selection, bag, checkout and tracking walkthrough.
 - Screenshots are generated in artifacts/journey-qa. Product image is a QA illustration, never a published catalog item.
 - Scoped ESLint: 0 errors, 2 image optimization warnings.
 - Full webpack production build failed because OS layout requests Google Fonts and DNS was unavailable.
 - Scoped journey TypeScript check passed. Full TypeScript check previously failed on generated OS order route params. Isolated PostgreSQL 17.9 ran all four migrations and checkout SQL assertions. Concurrent stock and idempotency tests passed. The isolated browser fixture verified the real catalog-to-checkout flow and recent history. Real checkout, providers, devices and staging remain unverified.
+
+- Razorpay test adapter and signature verification passed isolated unit tests with a stubbed HTTP response. Provider sandbox and webhook lifecycle remain unverified.

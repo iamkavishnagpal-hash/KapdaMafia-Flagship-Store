@@ -5,3 +5,9 @@
 - Catalog and checkout share PostgreSQL records. Prices and stock are verified in the database. Browser prices are estimates.
 - Guest tracking uses a random private capability stored only as a hash on the server. Never put it in a URL or logs.
 - Antigravity owns OS code. Coordinate contract changes before consuming new RPCs.
+
+## Candidate payment adapter
+
+A Razorpay test-key-only order client and signature validators are available for isolated development. The checkout signature uses the stored provider order ID, and webhook verification uses raw bytes. Provider selection, credentials, durable payment binding, webhook idempotency, reconciliation and release approval remain outstanding. No live payment route is enabled.
+
+Reference [Razorpay integration steps](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps) and [webhook guidance](https://razorpay.com/docs/webhooks/orders).
