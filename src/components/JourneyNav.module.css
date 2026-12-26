@@ -20,3 +20,6 @@
 
 .nav .search{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:40px;padding:0}
 @media(max-width:560px){.nav{gap:4px}.nav .search{min-width:28px}}
+
+.shoeMark{display:grid;place-items:center;width:40px;height:40px;border:1px solid #a78352;color:#e2bd7c;font:800 16px/1 Arial,sans-serif;letter-spacing:-.06em}
+@media(max-width:560px){.shoeMark{width:34px;height:34px}}

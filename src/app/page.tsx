@@ -4,6 +4,7 @@ import { readHomeCampaign } from '@/lib/commerce/home-campaign';
 
 export default async function HomePage() {
   const [catalog, campaign] = await Promise.all([readPublishedCatalog(), readHomeCampaign()]);
-  const publishedCampaign = campaign && catalog.products.some(p => p.slug === campaign.productSlug) ? campaign : null;
-  return <EditorialHome products={catalog.products} campaign={publishedCampaign} unavailable={catalog.status === 'unavailable'} />;
+  const products = catalog.products.filter(p => p.storeWorld === 'clothing');
+  const publishedCampaign = campaign && products.some(p => p.slug === campaign.productSlug) ? campaign : null;
+  return <EditorialHome products={products} campaign={publishedCampaign} unavailable={catalog.status === 'unavailable'} />;
 }
