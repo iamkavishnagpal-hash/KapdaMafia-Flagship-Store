@@ -4,3 +4,7 @@
 - Product illustration in /design-preview is generated locally for development QA only and is unavailable in production.
 - Owner-approved product front/back, detail and campaign photography remain outstanding. Record ownership or license, approval identity, approval date and source URL in the canonical media records before publication.
 - Campaign video, 3D models and virtual try-on assets require separate rights and approval.
+
+## Editorial campaigns
+
+Homepage campaign images reference approved canonical product media. Campaign copy requires separate owner approval. No campaign photographs or copy have been supplied or published by this change.

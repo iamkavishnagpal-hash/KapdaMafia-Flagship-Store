@@ -9,9 +9,13 @@ const fixture = [{
   media:[{id:'qa-image',url:'https://example.com/qa-garment.svg',alt:'Test garment',view:'front',provenance:'OWNED'}],
   variants:[{id:'qa-variant',size:'M',color:'Black',colorHex:'#000000',pricePaise:150000,available:2}]
 }];
+let campaignEnabled = false;
 const server = http.createServer((req,res) => {
   res.setHeader('Content-Type','application/json');
-  res.end(JSON.stringify(req.url === '/rest/v1/rpc/commerce_catalog_v1' ? fixture : []));
+  const campaign = campaignEnabled ? {headline:'QA editorial campaign',description:'Isolated campaign copy',
+    imageUrl:'https://example.com/qa-garment.svg',imageAlt:'Test campaign image',productSlug:'qa-piece'} : null;
+  res.end(JSON.stringify(req.url === '/rest/v1/rpc/commerce_catalog_v1' ? fixture :
+    req.url === '/rest/v1/rpc/commerce_home_campaign_v1' ? campaign : []));
 });
 const listen = () => new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
 const close = () => new Promise(resolve => server.close(resolve));
@@ -34,6 +38,14 @@ async function main() {
     browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
     const page=await browser.newPage({viewport:{width:390,height:844}});
     await page.route('https://example.com/**',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#333"/></svg>'}));
+    await page.goto(base);
+    await page.getByRole('heading',{name:'Shop by category'}).waitFor();
+    campaignEnabled=true;
+    await page.goto(base);
+    await page.getByRole('heading',{name:'QA editorial campaign'}).waitFor();
+    assert.equal(await page.getByRole('link',{name:'Explore the piece'}).getAttribute('href'),'/product/qa-piece');
+    await page.getByRole('img',{name:'Test campaign image'}).waitFor();
+    campaignEnabled=false;
     await page.goto(base);
     await page.getByRole('heading',{name:'Shop by category'}).waitFor();
     await page.getByRole('link',{name:'T-shirts'}).click();

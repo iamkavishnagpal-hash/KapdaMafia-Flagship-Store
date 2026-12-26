@@ -12,3 +12,7 @@ Configure NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY on the server f
 Use a disposable local PostgreSQL instance with a user permitted to create databases. The runner creates and drops a uniquely named test database on loopback. It never accepts a remote host. Install the test client outside the project with `npm install --prefix <temporary-directory> --no-save --ignore-scripts pg@8`, then set NODE_PATH to that directory's node_modules, KM_DISPOSABLE_PG=1 and KM_TEST_PG_PORT to the local port. Run `node scripts/test-commerce-postgres.cjs`. KM_TEST_PG_USER defaults to postgres. Supply PGPASSWORD through the environment if required.
 
 Run `node scripts/qa-commerce-fixture.cjs` for the isolated browser fixture. It starts a loopback catalog stub and disables checkout. It requires Chrome or CHROME_PATH.
+
+## Owner-curated homepage campaigns
+
+After reviewing and applying migration 005 in staging, a trusted administrator can create a draft in `commerce.editorial_campaigns` referencing approved product media. The owner must review the headline, description, image and destination product. The administrator then calls `commerce.publish_editorial_campaign_v1(campaign_id, owner_id)` with the verified owner identity. Editing campaign content returns it to draft. The public projection rechecks product and media approvals and respects the optional schedule. No campaign is seeded.

@@ -111,3 +111,13 @@ test('stored cart rejects malformed and excessive quantities', () => {
   assert.deepEqual(parseStoredCart('{}','clothing'),[]);
   assert.deepEqual(parseStoredCart('{bad','clothing'),[]);
 });
+
+
+test('home campaigns require safe approved media and a local product slug', () => {
+  const { parseHomeCampaign } = load('src/lib/commerce/home-campaign.ts');
+  const campaign={headline:'Test headline',description:'Test copy',imageUrl:'https://example.com/hero.jpg',imageAlt:'Test image',productSlug:'test-piece'};
+  assert.deepEqual(parseHomeCampaign(campaign),campaign);
+  assert.equal(parseHomeCampaign({...campaign,imageUrl:'http://example.com/hero.jpg'}),null);
+  assert.equal(parseHomeCampaign({...campaign,productSlug:'//other.example'}),null);
+  assert.equal(parseHomeCampaign({...campaign,headline:'x'.repeat(61)}),null);
+});
