@@ -30,6 +30,16 @@ async function main() {
       await db.query(read('supabase/migrations/' + file));
       console.log('PASS migration', file);
     }
+    const { generate } = require('./catalog-draft-sql.cjs');
+    await db.query(generate([{slug:'qa-draft-import',title:'QA fixture',description:'Test only',world:'clothing',
+      category:'shirts',fit:'REGULAR',variants:[{sku:'QA-DRAFT-IMPORT',size:'M',color:'Black',colorHex:'#000000',pricePaise:100}],
+      media:[{url:'https://example.com/qa.jpg',alt:'QA fixture',view:'front',provenance:'OWNED',color:'Black'}]}]));
+    const draft = await db.query("SELECT publication_status,approved_by FROM commerce.products WHERE slug='qa-draft-import'");
+    if (draft.rows[0]?.publication_status !== 'draft' || draft.rows[0]?.approved_by !== null)
+      throw Error('Draft import must remain unapproved');
+    const catalog = await db.query('SELECT public.commerce_catalog_v1() AS catalog');
+    if (catalog.rows[0].catalog.length) throw Error('Draft import leaked to public catalog');
+    console.log('PASS draft import isolation');
     const test = read('supabase/tests/commerce_checkout.sql');
     const start = test.search(/^begin;\s*$/m);
     if (start < 0) throw Error('Missing SQL test transaction');
