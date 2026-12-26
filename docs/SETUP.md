@@ -82,3 +82,9 @@ Provide owner-approved text in COMMERCE_PRIVACY_POLICY and
 COMMERCE_TERMS_OF_SALE, then set COMMERCE_LEGAL_POLICIES_APPROVED=true.
 Checkout remains unavailable until these values and the other checkout
 configuration are present. The public policy routes render the approved text.
+
+The physical store page requires COMMERCE_STORE_PROFILE_APPROVED=true.
+Verify address, hours, map URL and the rights to COMMERCE_STORE_IMAGE_URL and
+COMMERCE_STORE_IMAGE_ALT before enabling it. Pickup and local delivery
+enquiries appear only with their respective approval flags. These flags do
+not enable checkout fulfillment options.
