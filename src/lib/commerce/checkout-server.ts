@@ -1,0 +1,47 @@
+import { createHash } from 'node:crypto';
+export const hash = (text: string) => createHash('sha256').update(text).digest('hex');
+export const uuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+export const token = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{64}$/i.test(v);
+export const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+export function checkoutConfig() {
+  const location = process.env.COMMERCE_WEBSITE_LOCATION_ID;
+  const shipping = Number(process.env.COMMERCE_SHIPPING_PAISE ?? NaN);
+  const minutes = Number(process.env.COMMERCE_RESERVATION_MINUTES ?? NaN);
+  if (process.env.COMMERCE_CHECKOUT_ENABLED !== 'true' || process.env.COMMERCE_TAX_INCLUSIVE_APPROVED !== 'true' ||
+    !uuid(location) || !Number.isSafeInteger(shipping) || shipping < 0 || shipping > 10000000 ||
+    !Number.isInteger(minutes) || minutes < 5 || minutes > 1440 || !rpcConfig()) return null;
+  return { location, shipping, minutes };
+}
+function rpcConfig() {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!base || !key) return null;
+  try { if (new URL(base).protocol !== 'https:') return null; } catch { return null; }
+  return { base: base.replace(/\/$/, ''), key };
+}
+export async function rpc(name: string, args: Record<string, unknown>) {
+  const config = rpcConfig();
+  if (!config) return { ok: false as const, error: 'UNAVAILABLE' };
+  try {
+    const res = await fetch(config.base + '/rest/v1/rpc/' + name, {
+      method: 'POST', headers: { apikey: config.key, Authorization: 'Bearer ' + config.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args), cache: 'no-store', signal: AbortSignal.timeout(10000)
+    });
+    const body: unknown = await res.json();
+    if (!res.ok) return { ok: false as const, error: record(body) && typeof body.message === 'string' ? body.message : 'UNAVAILABLE' };
+    return { ok: true as const, data: body };
+  } catch { return { ok: false as const, error: 'UNAVAILABLE' }; }
+}
+export function sameOrigin(request: Request) {
+  const origin = request.headers.get('origin');
+  try {
+    return !!origin && origin === new URL(process.env.COMMERCE_PUBLIC_ORIGIN || request.url).origin;
+  } catch { return false; }
+}
+export async function readBody(request: Request): Promise<unknown> {
+  const length = Number(request.headers.get('content-length') || 0);
+  if (length > 16000) throw new Error('Invalid body');
+  const body = await request.text();
+  if (body.length > 16000) throw new Error('Invalid body');
+  return JSON.parse(body);
+}

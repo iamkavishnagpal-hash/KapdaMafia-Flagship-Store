@@ -1,0 +1,38 @@
+-- Run with psql -v disposable_db=1 against an isolated database with migrations 001–003 applied.
+\if :{?disposable_db}
+\else
+\echo 'Refusing to run without disposable_db'
+\quit 1
+\endif
+begin;
+do $$
+declare p uuid:=gen_random_uuid(); v uuid:=gen_random_uuid(); l uuid:=gen_random_uuid();
+  actor uuid:=gen_random_uuid(); k uuid:=gen_random_uuid(); items jsonb; result jsonb; repeated jsonb;
+begin
+  insert into commerce.products(id,slug,title,description,category,world,fit)
+    values(p,'qa-test-piece','QA fixture','Isolated test','tees','clothing','OVERSIZED');
+  insert into commerce.product_variants(id,product_id,sku,size,color,color_hex,price_paise,price_approved_by,price_approved_at)
+    values(v,p,'QA-TEST','M','Black','#000000',150000,actor,now());
+  insert into commerce.product_media(product_id,url,alt,view,provenance,approved_by,approved_at)
+    values(p,'https://example.com/test.jpg','Test fixture','front','OWNED',actor,now());
+  insert into commerce.locations(id,name) values(l,'QA location');
+  insert into commerce.inventory_balances(variant_id,location_id,on_hand) values(v,l,5);
+  perform commerce.publish_product(p,actor);
+  items:=jsonb_build_array(jsonb_build_object('variantId',v,'quantity',2));
+  result:=public.commerce_checkout_cod_v1(k,'request','tracking',l,items,'{}',10000,10,310000);
+  repeated:=public.commerce_checkout_cod_v1(k,'request','tracking',l,items,'{}',10000,10,310000);
+  if result <> repeated then raise exception 'Idempotency failed'; end if;
+  if (select reserved from commerce.inventory_balances where variant_id=v and location_id=l) <> 2 then raise exception 'Reservation failed'; end if;
+  if public.commerce_track_v1((result->>'orderId')::uuid,'wrong') is not null then raise exception 'Tracking disclosure'; end if;
+  if public.commerce_track_v1((result->>'orderId')::uuid,'tracking') is null then raise exception 'Tracking failed'; end if;
+  begin
+    perform public.commerce_checkout_cod_v1(gen_random_uuid(),'other','other',l,items,'{}',10000,10,1);
+    raise exception 'Expected price rejection';
+  exception when others then if sqlerrm <> 'PRICE_CHANGED' then raise; end if; end;
+  update commerce.orders set expires_at=now()-interval '1 minute' where id=(result->>'orderId')::uuid;
+  perform commerce.expire_pending_orders_v1(100);
+  if (select reserved from commerce.inventory_balances where variant_id=v and location_id=l) <> 0 then raise exception 'Release failed'; end if;
+  update commerce.products set title='Changed' where id=p;
+  if (select publication_status from commerce.products where id=p) <> 'draft' then raise exception 'Approval invalidation failed'; end if;
+end $$;
+rollback;

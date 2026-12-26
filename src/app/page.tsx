@@ -1,16 +1,7 @@
-import { CatalogService } from '@/services/catalog';
-import DualHomePage from '@/components/DualHomePage';
+import { readPublishedCatalog } from '@/lib/commerce/published-catalog';
+import EditorialHome from '@/components/EditorialHome';
 
 export default async function HomePage() {
-  const clothingProducts = await CatalogService.getProducts({ world: 'clothing' });
-  const shoeProducts = await CatalogService.getProducts({ world: 'shoes' });
-  const lookbooks = await CatalogService.getLookbooks();
-
-  return (
-    <DualHomePage
-      clothingProducts={clothingProducts}
-      shoeProducts={shoeProducts}
-      lookbooks={lookbooks}
-    />
-  );
+  const catalog = await readPublishedCatalog();
+  return <EditorialHome products={catalog.products} unavailable={catalog.status === 'unavailable'} />;
 }

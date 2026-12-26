@@ -111,26 +111,18 @@ export function CartProvider({ children, currentWorld }: { children: React.React
   };
 
   const removeFromCart = (id: string) => {
-    if (currentWorld === 'shoes') {
-      setShoeItems(prev => prev.filter(item => item.id !== id));
-    } else {
-      setClothingItems(prev => prev.filter(item => item.id !== id));
-    }
+    setClothingItems(prev => prev.filter(item => item.id !== id));
+    setShoeItems(prev => prev.filter(item => item.id !== id));
   };
 
   const updateQuantity = (id: string, delta: number) => {
-    const updater = currentWorld === 'shoes' ? setShoeItems : setClothingItems;
-    updater(prev => {
-      return prev
-        .map(item => {
-          if (item.id === id) {
-            const newQty = item.quantity + delta;
-            return newQty > 0 ? { ...item, quantity: newQty } : null;
-          }
-          return item;
-        })
-        .filter(Boolean) as CartItem[];
+    const update = (prev: CartItem[]) => prev.flatMap(item => {
+      if (item.id !== id) return [item];
+      const quantity = item.quantity + delta;
+      return quantity > 0 ? [{ ...item, quantity }] : [];
     });
+    setClothingItems(update);
+    setShoeItems(update);
   };
 
   const clearCart = (targetWorld?: 'clothing' | 'shoes') => {
