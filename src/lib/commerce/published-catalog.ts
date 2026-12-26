@@ -1,7 +1,8 @@
 import type { CategorySlug, FitType, Product, ProductMedia } from '@/types/ecommerce';
+import { catalogCategories } from './catalog-categories';
 
 type CatalogResult = { status: 'ready' | 'unconfigured' | 'unavailable'; products: Product[] };
-const categories = new Set(['tees', 'hoodies', 'cargos', 'denim', 'jackets', 'sneakers', 'caps', 'accessories', 'sport-shoes', 'sneaker-shoes', 'formal-shoes']);
+const categories = new Set<string>(catalogCategories.filter(([id]) => id !== 'all').map(([id]) => id));
 const fits = new Set(['OVERSIZED', 'BAGGY', 'RELAXED', 'REGULAR', 'BOXY', 'STANDARD FIT']);
 const views = new Set(['hero', 'front', 'back', 'model', 'detail', 'texture']);
 const isText = (v: unknown): v is string => typeof v === 'string';
