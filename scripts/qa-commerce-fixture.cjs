@@ -20,6 +20,15 @@ const fixture = [{
 let campaignEnabled = false;
 const server = http.createServer((req,res) => {
   res.setHeader('Content-Type','application/json');
+  if (req.url === '/rest/v1/rpc/commerce_product_v1') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      const { p_slug } = JSON.parse(body);
+      res.end(JSON.stringify(fixture.filter(product => product.slug === p_slug)));
+    });
+    return;
+  }
   const campaign = campaignEnabled ? {headline:'QA editorial campaign',description:'Isolated campaign copy',
     imageUrl:'https://example.com/qa-garment.svg',imageAlt:'Test campaign image',productSlug:'qa-piece'} : null;
   res.end(JSON.stringify(req.url === '/rest/v1/rpc/commerce_catalog_v1' ? fixture :

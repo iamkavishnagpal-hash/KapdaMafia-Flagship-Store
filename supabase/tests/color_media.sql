@@ -21,6 +21,9 @@ begin
     values(p,'https://example.com/blue.jpg','Blue front','front','OWNED',actor,now(),'Blue') returning id into blue;
   perform commerce.publish_product(p,actor);
   select x into data from jsonb_array_elements(public.commerce_catalog_v1()) x where x->>'slug'='qa-colours';
+  if public.commerce_product_v1('qa-colours') <> jsonb_build_array(data)
+     or public.commerce_product_v1('missing-product') <> '[]'::jsonb
+  then raise exception 'Scoped product lookup differs from catalog'; end if;
   if data is null or not exists(select 1 from jsonb_array_elements(data->'media') m where m->>'colorName'='Blue')
     then raise exception 'Colour projection missing'; end if;
   update commerce.product_media set color_name='Red' where id=blue;

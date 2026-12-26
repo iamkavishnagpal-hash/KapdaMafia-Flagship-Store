@@ -49,18 +49,28 @@ export function parsePublishedCatalog(value: unknown): Product[] {
   });
 }
 
-export async function readPublishedCatalog(): Promise<CatalogResult> {
+async function readCatalog(slug?: string): Promise<CatalogResult> {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!base || !key) return { status: 'unconfigured', products: [] };
   try {
-    const response = await fetch(`${base.replace(/\/$/, '')}/rest/v1/rpc/commerce_catalog_v1`, {
+    const response = await fetch(`${base.replace(/\/$/, '')}/rest/v1/rpc/${slug === undefined ? 'commerce_catalog_v1' : 'commerce_product_v1'}`, {
       method: 'POST', headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: '{}', cache: 'no-store', signal: AbortSignal.timeout(8000)
+      body: JSON.stringify(slug === undefined ? {} : { p_slug: slug }), cache: 'no-store', signal: AbortSignal.timeout(8000)
     });
     if (!response.ok) return { status: 'unavailable', products: [] };
     return { status: 'ready', products: parsePublishedCatalog(await response.json()) };
   } catch {
     return { status: 'unavailable', products: [] };
   }
+}
+
+export function readPublishedCatalog(): Promise<CatalogResult> {
+  return readCatalog();
+}
+
+export async function readPublishedProduct(slug: string): Promise<{ status: CatalogResult['status']; product?: Product }> {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 200) return { status: 'ready' };
+  const catalog = await readCatalog(slug);
+  return { status: catalog.status, product: catalog.products.find(p => p.slug === slug) };
 }
