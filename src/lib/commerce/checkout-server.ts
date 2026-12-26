@@ -22,7 +22,12 @@ function rpcConfig() {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!base || !key) return null;
-  try { if (new URL(base).protocol !== 'https:') return null; } catch { return null; }
+  try {
+    const url = new URL(base);
+    const localDevelopment = process.env.NODE_ENV === 'development' && url.protocol === 'http:' &&
+      ['localhost','127.0.0.1','[::1]'].includes(url.hostname);
+    if (url.protocol !== 'https:' && !localDevelopment) return null;
+  } catch { return null; }
   return { base: base.replace(/\/$/, ''), key };
 }
 export async function rpc(name: string, args: Record<string, unknown>) {

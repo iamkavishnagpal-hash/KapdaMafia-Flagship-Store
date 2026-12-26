@@ -1,29 +1,31 @@
 import Link from 'next/link';
-import { readPublishedCatalog } from '@/lib/commerce/published-catalog';
+import { COLLECTION_PAGE_SIZE, collectionPageNumber, readCollectionPage } from '@/lib/commerce/collection-page';
 import styles from '@/components/Collection.module.css';
 import RecentlyViewed from '@/components/RecentlyViewed';
 import CatalogCard from '@/components/CatalogCard';
-import { matchesCatalogQuery, normalizeCatalogQuery } from '@/lib/commerce/catalog-search';
-import { catalogFilterValues, catalogFilterOptions, matchesCatalogFilters } from '@/lib/commerce/catalog-filters';
+import { normalizeCatalogQuery } from '@/lib/commerce/catalog-search';
+import { catalogFilterValues } from '@/lib/commerce/catalog-filters';
 import { catalogCategories } from '@/lib/commerce/catalog-categories';
 export const dynamic = 'force-dynamic';
-export default async function CollectionPage({ searchParams }: { searchParams: Promise<{ category?: string; sort?: string; world?: string; q?: string; size?: string; color?: string; fit?: string; available?: string }> }) {
+export default async function CollectionPage({ searchParams }: { searchParams: Promise<{ category?: string; sort?: string; world?: string; q?: string; size?: string; color?: string; fit?: string; available?: string; page?: string }> }) {
   const input = await searchParams;
   const { category, sort, world, q } = input;
   const filters = catalogFilterValues(input);
   const query = normalizeCatalogQuery(q);
-  const catalog = await readPublishedCatalog();
-  const availableCategories = catalogCategories.filter(([id]) => id === 'all' || catalog.products.some(p => p.category === id && (world !== 'shoes' && world !== 'clothing' || p.storeWorld === world)));
-  const selected = availableCategories.find(([id]) => id === (typeof category === 'string' ? category.toLowerCase() : ''))?.[0] || 'all';
-  const candidates = catalog.products.filter(p => (world !== 'shoes' && world !== 'clothing' || p.storeWorld === world) && (selected === 'all' || p.category === selected) && matchesCatalogQuery(p, query));
-  const options = catalogFilterOptions(candidates);
-  const products = candidates.filter(p => matchesCatalogFilters(p, filters));
-  if (sort === 'price-low') products.sort((a,b) => a.price - b.price);
-  if (sort === 'price-high') products.sort((a,b) => b.price - a.price);
-  const href = (cat: string, order?: string) => {
+  const page = collectionPageNumber(input.page);
+  const selected = catalogCategories.find(([id]) => id === (typeof category === 'string' ? category.toLowerCase() : ''))?.[0] || 'all';
+  const catalog = await readCollectionPage({ world: world === 'shoes' || world === 'clothing' ? world : '',
+    category: selected, q: query, sort: typeof sort === 'string' ? sort : '', page: String(page),
+    size: filters.size || '', color: filters.color || '', fit: filters.fit || '', available: filters.available || '' });
+  const availableCategories = catalogCategories.filter(([id]) => id === 'all' || id === selected || catalog.categories.includes(id));
+  const options = catalog;
+  const products = catalog.products;
+  const pages = Math.ceil(catalog.total / COLLECTION_PAGE_SIZE);
+  const href = (cat: string, order?: string, targetPage?: number) => {
     const params = new URLSearchParams();
     if (cat !== 'all') params.set('category', cat);
     if (order) params.set('sort', order);
+    if (targetPage && targetPage > 1) params.set('page', String(targetPage));
     if (query) params.set('q', query);
     Object.entries(filters).forEach(([key,value]) => { if (value) params.set(key,value); });
     if (world === 'shoes' || world === 'clothing') params.set('world', world);
@@ -62,11 +64,15 @@ export default async function CollectionPage({ searchParams }: { searchParams: P
         <Link href={(() => { const url = new URL(href(selected,sort), 'https://local.invalid'); Object.keys(filters).forEach(key => url.searchParams.delete(key)); return url.pathname + url.search; })()}>Clear filters</Link>
       </form>
     </details>
-    <p className={styles.resultCount}>{products.length} {products.length === 1 ? 'piece' : 'pieces'}</p>
+    <p className={styles.resultCount}>{catalog.total} {catalog.total === 1 ? 'piece' : 'pieces'}</p>
     {products.length ? <div className={styles.grid}>{products.map(p =>
       <CatalogCard key={p.id} product={p} />)}</div> : <div className={styles.empty}><h2>{catalog.status === 'unavailable' ? 'Collection temporarily unavailable' : query || Object.values(filters).some(Boolean) ? 'No matching pieces' : 'No pieces to show yet'}</h2><p>{query || Object.values(filters).some(Boolean) ? 'Try a different search or clear your filters.' : 'Please check back for the latest published collection.'}</p>
       {(query || Object.values(filters).some(Boolean)) && <Link href={world === 'shoes' || world === 'clothing' ? '/collection?world=' + world : '/collection'}>Clear search and filters</Link>}</div>}
-    <RecentlyViewed products={catalog.products.map(p => ({ id: p.id, slug: p.slug, name: p.name, price: p.price,
-      image: p.variants[0]?.images.find(i => i.view === 'front') || p.variants[0]?.images[0] }))} />
+    {(pages > 1 || page > 1) && <nav className={styles.pagination} aria-label="Collection pages">
+      {page > 1 && <Link href={href(selected, sort, Math.min(page - 1, Math.max(1,pages)))}>← Previous</Link>}
+      <span>Page {page} of {Math.max(1,pages)}</span>
+      {page < pages && <Link href={href(selected, sort, page + 1)}>Next →</Link>}
+    </nav>}
+    <RecentlyViewed />
   </section>;
 }
