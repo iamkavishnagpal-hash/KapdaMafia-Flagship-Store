@@ -5,8 +5,9 @@ import styles from './OrderSummary.module.css';
 const rupees = (value: number) => '₹' + value.toLocaleString('en-IN', { maximumFractionDigits: 2 });
 export default function OrderSummary({ items, shippingPaise }: { items: CartItem[]; shippingPaise?: number }) {
   const subtotal = items.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0);
-  return <aside className={styles.summary} aria-labelledby="order-summary-title">
-    <div className={styles.heading}><h2 id="order-summary-title">Order summary</h2><Link href="/cart">Edit bag</Link></div>
+  const count = items.reduce((n, item) => n + item.quantity, 0);
+  const content = <>
+    <div className={styles.heading}><h2>Order summary</h2><Link href="/cart">Edit bag</Link></div>
     {items.length ? <ul className={styles.items}>{items.map(item => <li key={item.id}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={item.image} alt="" />
@@ -19,5 +20,13 @@ export default function OrderSummary({ items, shippingPaise }: { items: CartItem
       {shippingPaise !== undefined && <div className={styles.total}><dt>Estimated total</dt><dd>{rupees((subtotal + shippingPaise) / 100)}</dd></div>}
     </dl>}
     <p className={styles.note}>Final pricing and availability are confirmed by the store at checkout.</p>
+  </>;
+  return <aside className={styles.summary} aria-label="Order summary">
+    <div className={styles.desktop}>{content}</div>
+    <details className={styles.mobile}>
+      <summary><span>Order summary <small>· {count} {count === 1 ? 'piece' : 'pieces'}</small></span>
+        <strong aria-label={shippingPaise === undefined ? 'Estimated subtotal' : 'Estimated total'}>{rupees((subtotal + (shippingPaise ?? 0)) / 100)}</strong></summary>
+      {content}
+    </details>
   </aside>;
 }

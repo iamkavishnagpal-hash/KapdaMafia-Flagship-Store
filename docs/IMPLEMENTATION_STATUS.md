@@ -1,5 +1,13 @@
 # Implementation status
 
+## Shopping journey checkpoint
+
+Cart, checkout and tracking now share responsive journey patterns. Cart removal requires confirmation, checkout retries retain the submitted address, and tracking clears private lookup state on reset. Cart hydration uses a stable server snapshot.
+
+**Tested** — isolated Chromium commerce journey, 48 viewport checks, 30 Node tests, scoped TypeScript and ESLint. Screenshots use isolated fixtures. The supplied shutter matches the gateway asset byte for byte.
+
+**Configuration required** — approved live catalogue and business policies, staging migrations, payment sandbox credentials and inference benchmarking. Bella and showroom artwork remain preview concepts pending owner-approved assets. Physical-device and production load testing remain open.
+
 Branch checkpoint for the customer storefront. Mafia OS remains independently owned.
 
 | Area | Status |

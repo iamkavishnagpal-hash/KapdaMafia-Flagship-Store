@@ -16,3 +16,17 @@
 .note{font:13px/1.5 Arial,sans-serif;color:var(--muted);margin:16px 0 0}
 .heading a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 @media(max-width:380px){.items li{grid-template-columns:44px minmax(0,1fr)}.items img{width:44px;grid-row:span 2}.amount{grid-column:2}}
+
+.mobile{display:none}
+@media(max-width:760px){
+ .summary{padding:16px}
+ .desktop{display:none}
+ .mobile{display:block}
+ .mobile>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;min-height:32px;font:700 16px Arial,sans-serif;list-style:none}
+ .mobile>summary::-webkit-details-marker{display:none}
+ .mobile>summary span:after{content:" +";color:var(--red)}
+ .mobile[open]>summary span:after{content:" −"}
+ .mobile>summary small{font-weight:400;color:var(--muted)}
+ .mobile .heading{margin-top:16px;border-top:1px solid var(--border);padding-top:16px}
+ .mobile>summary:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+}

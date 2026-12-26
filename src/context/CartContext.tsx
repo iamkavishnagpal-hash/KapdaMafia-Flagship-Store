@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useHydrated } from '@/lib/use-hydrated';
 import { MAX_CART_QUANTITY, parseStoredCart } from '@/lib/commerce/cart-storage';
 
 export interface CartItem {
@@ -150,8 +151,11 @@ export function CartProvider({ children, currentWorld }: { children: React.React
 
 export function useCart() {
   const ctx = useContext(CartContext);
+  const hydrated = useHydrated();
   if (!ctx) {
     throw new Error('useCart must be used within CartProvider');
   }
+  if (!hydrated) return { ...ctx, clothingItems: [], shoeItems: [], activeItems: [], isCartOpen: false,
+    clothingTotal: 0, shoeTotal: 0, activeTotal: 0, clothingCount: 0, shoeCount: 0, activeCount: 0 };
   return ctx;
 }

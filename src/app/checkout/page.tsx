@@ -56,6 +56,8 @@ export default function CheckoutPage() {
   }, [pin, config?.enabled, quoteAttempt]);
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (error) errorRef.current?.focus(); }, [error]);
   const [paymentPending, setPaymentPending] = useState(false);
   const [paymentReview, setPaymentReview] = useState(false);
   const checkRecovery = useCallback(async (entry: CheckoutRecovery) => {
@@ -129,7 +131,7 @@ export default function CheckoutPage() {
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!config?.enabled || busy || checking || recoveryError || !items.length) return;
-    const formPin = String(new FormData(event.currentTarget).get('pincode') || '').trim();
+    const formPin = pending.current?.address.pincode || String(new FormData(event.currentTarget).get('pincode') || '').trim();
     if (!quote || quote.pin !== formPin) { setError('Check delivery availability for your PIN code first.'); return; }
     if (saved && !sameCheckoutItems(saved.items, items)) {
       setError('Your bag differs from the interrupted checkout. Restore the original items or check the previous order again.'); return;
@@ -243,13 +245,18 @@ export default function CheckoutPage() {
       {!quote && /^[1-9][0-9]{5}$/.test(pin) && <button type="button" className={styles.secondary}
         onClick={() => { setQuoteMessage('Checking delivery availability…'); setQuoteAttempt(n => n + 1); }}>Check PIN again</button>}
       <h2>Payment</h2>
-      <div className={styles.paymentMethod}><strong>Cash on delivery</strong><span>Pay when your order is delivered.</span></div>
-      {(config.methods?.includes('razorpay-test') || config.methods?.includes('razorpay-live')) && <fieldset disabled={locked || !!saved}><legend>Payment method</legend>
-        <label><input type="radio" name="payment" checked={method === 'cod'} onChange={() => setMethod('cod')} /> Cash on delivery</label>
-        {config.methods.includes('razorpay-test') && <label><input type="radio" name="payment" checked={method === 'razorpay-test'} onChange={() => setMethod('razorpay-test')} /> Razorpay test payment</label>}
-        {config.methods.includes('razorpay-live') && <label><input type="radio" name="payment" checked={method === 'razorpay-live'} onChange={() => setMethod('razorpay-live')} /> Pay online</label>}
-      </fieldset>}
-      {error && <div role="alert"><p>{error}</p><Link className={styles.secondary} href="/cart">Review bag</Link></div>}
+      {(config.methods?.includes('razorpay-test') || config.methods?.includes('razorpay-live')) ?
+        <fieldset className={styles.paymentOptions} disabled={locked || !!saved}><legend>Payment method</legend>
+          {([['cod','Cash on delivery','Pay when your order is delivered.'],
+            ...(config.methods.includes('razorpay-test') ? [['razorpay-test','Razorpay test payment','Sandbox payment only.']] : []),
+            ...(config.methods.includes('razorpay-live') ? [['razorpay-live','Pay online','Continue to the secure payment provider.']] : [])] as [Method,string,string][]).map(([value,label,detail]) =>
+              <label key={value} className={styles.paymentChoice} data-selected={method === value}>
+                <input type="radio" name="payment" checked={method === value} onChange={() => setMethod(value)} />
+                <span><strong>{label}</strong><small>{detail}</small></span>
+              </label>)}
+        </fieldset> :
+        <div className={styles.paymentMethod}><strong>Cash on delivery</strong><span>Pay when your order is delivered.</span></div>}
+      {error && <div ref={errorRef} tabIndex={-1} role="alert" className={styles.checkoutError}><p>{error}</p><Link className={styles.secondary} href="/cart">Review bag</Link></div>}
       {saved && <button type="button" className={styles.secondary} disabled={busy} onClick={() => void checkRecovery(saved)}>Check previous order</button>}
       <p>Review the <Link href="/terms" target="_blank" rel="noopener noreferrer">terms of sale</Link> and <Link href="/privacy" target="_blank" rel="noopener noreferrer">privacy policy</Link>.</p>
       <button className={styles.button} disabled={busy || recoveryError || !quote || !!saved && !sameCheckoutItems(saved.items, items)} type="submit">{busy ? 'Submitting…' : locked ? 'Retry same order' : method === 'razorpay-test' ? 'Continue to test payment' : method === 'razorpay-live' ? 'Continue to payment' : 'Place order'}</button>

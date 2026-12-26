@@ -12,10 +12,11 @@ export default function JourneyHeader({ stage, title }: { stage: Stage; title: s
   return <header className={styles.journeyHeader}>
     <nav aria-label="Shopping journey">
       <ol className={styles.steps}>
-        {stages.map((step, index) => <li key={step.id}>
+        {(stage === 'tracking' ? stages.slice(2) : stages.slice(0,2)).map((step, index) => <li key={step.id}>
           {index > 0 && <span className={styles.stepDivider} aria-hidden="true">/</span>}
           <Link href={step.href} aria-current={stage === step.id ? 'step' : undefined}>{step.label}</Link>
         </li>)}
+        {stage === 'tracking' && <li><span className={styles.stepDivider} aria-hidden="true">/</span><Link href="/support">Support</Link></li>}
       </ol>
     </nav>
     <h1>{title}</h1>

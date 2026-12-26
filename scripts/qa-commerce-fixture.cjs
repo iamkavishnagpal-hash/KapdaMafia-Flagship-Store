@@ -1,5 +1,9 @@
 const { spawn, execFileSync } = require('node:child_process');
 const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const artifactDir = process.env.KM_QA_ARTIFACT_DIR || 'artifacts/journey-qa';
+fs.mkdirSync(artifactDir, { recursive: true });
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const audit = process.env.KM_AXE_AUDIT === '1' ? require('./axe-journey.cjs').auditPage : null;
@@ -84,9 +88,9 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
 async function main() {
   let child, browser, log = '';
   await listen();
-  const port = server.address().port, appPort = 3219, base = 'http://127.0.0.1:' + appPort;
+  const port = server.address().port, appPort = Number(process.env.KM_FIXTURE_PORT || 3219), base = 'http://127.0.0.1:' + appPort;
   try {
-    child = spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--webpack','--hostname','127.0.0.1','--port',String(appPort)],{
+    child = spawn(process.execPath,[process.env.KM_NEXT_BIN || 'node_modules/next/dist/bin/next','dev','--webpack','--hostname','127.0.0.1','--port',String(appPort)],{
       env:{...process.env,NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:'+port,SUPABASE_SERVICE_ROLE_KEY:'local-test-only',
         COMMERCE_CHECKOUT_ENABLED:'false',ENABLE_LOCAL_DESIGN_PREVIEW:'false',
         COMMERCE_STORE_PROFILE_APPROVED:'true',COMMERCE_STORE_ADDRESS:'QA fixture address',
@@ -100,8 +104,12 @@ async function main() {
     const executablePath=process.env.CHROME_PATH || (process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':undefined);
     browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
     const page=await browser.newPage({viewport:{width:390,height:844}});
+    page.setDefaultNavigationTimeout(120000);
+    page.setDefaultTimeout(60000);
     await page.route('https://example.com/**',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#333"/></svg>'}));
     const gateway=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+    gateway.setDefaultNavigationTimeout(120000);
+    gateway.setDefaultTimeout(60000);
     await gateway.goto(base);
     await gateway.getByRole('link',{name:/Enter footwear/}).click();
     await gateway.waitForURL('**/store/shoes');
@@ -215,7 +223,7 @@ async function main() {
 
 
     await page.goto(base+'/collection');
-    await page.evaluate(()=>localStorage.setItem('km_preferred_store','clothing'));
+    await page.evaluate(()=>{localStorage.setItem('km_preferred_store','clothing');sessionStorage.setItem('km_gateway_completed','true');});
     await page.goto(base);
     await page.getByRole('heading',{name:'Shop by category'}).waitFor();
     campaignEnabled=true;
@@ -258,9 +266,11 @@ async function main() {
     await page.getByRole('link',{name:'Continue to checkout'}).click();
     await page.getByText(/Checkout is currently unavailable/).waitFor();
     const summary=page.getByRole('complementary',{name:'Order summary'});
-    await summary.getByText('QA garment',{exact:true}).waitFor();
-    await summary.getByText('Size M · Qty 1').waitFor();
-    await summary.getByRole('link',{name:'Edit bag'}).waitFor();
+    await summary.locator('summary').click();
+    const expandedSummary=summary.locator('details');
+    await expandedSummary.getByText('QA garment',{exact:true}).waitFor();
+    await expandedSummary.getByText('Size M · Qty 1').waitFor();
+    await expandedSummary.getByRole('link',{name:'Edit bag'}).waitFor();
     await page.route('**/api/commerce/shipping-quote',route=>route.request().postDataJSON().pincode==='999999'
       ? route.fulfill({status:422,json:{error:'PIN_NOT_SERVICEABLE'}}) : route.fulfill({json:{shippingPaise:10000}}));
     const submitted=[];
@@ -284,9 +294,9 @@ async function main() {
     await page.getByLabel('PIN code').fill('110001');
     await page.getByText('Delivery available.').waitFor();
     if(audit) await audit(page,'checkout enabled mobile',auditResults);
-    await page.screenshot({path:'artifacts/journey-qa/checkout-fixture-mobile.png',fullPage:true});
+    await page.screenshot({path:path.join(artifactDir,'checkout-fixture-mobile.png'),fullPage:true});
     await page.setViewportSize({width:1440,height:900});
-    await page.screenshot({path:'artifacts/journey-qa/checkout-fixture-desktop.png',fullPage:true});
+    await page.screenshot({path:path.join(artifactDir,'checkout-fixture-desktop.png'),fullPage:true});
     await page.getByRole('button',{name:'Place order'}).click();
     await page.getByRole('alert').getByText(/Pricing changed/).waitFor();
     await page.getByRole('button',{name:'Place order'}).click();

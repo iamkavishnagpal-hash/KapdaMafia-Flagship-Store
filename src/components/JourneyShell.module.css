@@ -14,3 +14,7 @@
 @media(max-width:600px){
   .shell:has(nav[aria-label="Quick shopping navigation"]){padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 }
+
+@media(max-width:760px){
+  .shell:has([data-cart-dock]){padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+}

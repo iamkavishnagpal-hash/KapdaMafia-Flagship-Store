@@ -1,4 +1,12 @@
 # QA report
+
+## Shopping journey verification
+
+- PASS — isolated Chromium commerce fixture, including store switching, product discovery, wishlist, bag, checkout retry, tracking privacy reset and 48 route/viewport checks.
+- PASS — `scripts/qa-shopping-journey.cjs` across 320, 390, 768, 1440 and 1920px; checkout retry uses intercepted requests.
+- PASS — 30 Node tests, scoped TypeScript and scoped ESLint. ESLint reported a React version detection warning in the shared dependency environment.
+- Browser screenshots in `artifacts/visual-qa/bella-master/` and `artifacts/visual-qa/journey-full/` use isolated fixtures. No live orders or payments were made.
+- Full production build, physical-device Safari/Chrome, sandbox payments and staging load capacity remain unverified in this environment.
 - Node commerce tests: 14 passed, covering projection validation, identifiers, origin checks, size suggestions, search and recent history.
 - Playwright local Chromium: home, collection, cart, checkout and tracking rendered; theme persisted; 54 walkthrough viewport combinations at 320–1920 px had no horizontal overflow; no page errors. Local-only product illustration verified collection navigation, back view, zoom keyboard focus, measurement-based size guide, size selection, bag, checkout and tracking walkthrough.
 - Screenshots are generated in artifacts/journey-qa. Product image is a QA illustration, never a published catalog item.

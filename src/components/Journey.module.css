@@ -92,3 +92,14 @@
 .accountGrid .panel,.accountGrid .form{max-width:none}
 .accountGrid .panel .form{margin-top:24px}
 @media(max-width:760px){.accountGrid{grid-template-columns:1fr}}
+
+.form fieldset.paymentOptions{display:flex;flex-direction:column;gap:8px}
+.paymentOptions legend{font:600 14px Arial,sans-serif;padding:0 0 10px}
+.form label.paymentChoice{display:flex;flex-direction:row;align-items:center;gap:12px;border:1px solid var(--border);padding:14px;cursor:pointer}
+.paymentChoice[data-selected=true]{border-color:var(--red);background:var(--surface)}
+.form .paymentChoice input{width:18px;min-height:18px;height:18px;margin:0;accent-color:#a91518;flex:none}
+.paymentChoice strong,.paymentChoice small{display:block}
+.paymentChoice small{font:400 13px/1.4 Arial,sans-serif;color:var(--muted);margin-top:4px}
+.checkoutError{border-left:3px solid #a91518;padding:8px 16px;background:var(--surface)}
+.checkoutError p{margin:4px 0}
+.trackingPanel:focus,.checkoutError:focus{outline:2px solid var(--red);outline-offset:3px}
