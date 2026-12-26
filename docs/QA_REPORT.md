@@ -2,6 +2,8 @@
 
 ## Shopping journey verification
 
+- PASS — collection filter dialog, Escape dismissal, focus restoration and applied filters in Chromium. Mobile screenshot in `artifacts/visual-qa/journey-full/collection-refine-mobile.png`.
+
 - PASS — Buy Now isolation and interrupted recovery in the Chromium fixture. The existing bag remained intact and the submitted variant and quantity matched the selection.
 - Product screenshots in `artifacts/visual-qa/journey-full/` use labelled QA illustrations. They do not establish production photography quality.
 

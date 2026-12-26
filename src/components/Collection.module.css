@@ -52,3 +52,14 @@
 .pagination a{color:var(--ink);padding:12px;text-decoration:underline;text-underline-offset:3px}
 .pagination a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 @media(max-width:480px){.refineForm label:not(.stockFilter){width:calc(50% - 10px)}.refineForm select{width:100%;min-width:0}}
+@media(max-width:600px){
+ .wrap{padding:28px 16px 40px}
+ .wrap h1{font-size:clamp(38px,11vw,64px);margin:12px 0 22px}
+ .search{margin-bottom:16px}
+ .filters{display:block;margin-bottom:0;padding:0;border-top:1px solid var(--border)}
+ .filters nav[aria-label="Filter by category"]{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;padding:8px 0;scrollbar-width:thin}
+ .filters nav[aria-label="Filter by category"] a{white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+ .filters nav[aria-label="Sort products"]{border-top:1px solid var(--border);gap:4px;padding:6px 0}
+ .filters nav[aria-label="Sort products"] a{min-height:44px;display:inline-flex;align-items:center}
+ .grid{gap:22px 10px}
+}

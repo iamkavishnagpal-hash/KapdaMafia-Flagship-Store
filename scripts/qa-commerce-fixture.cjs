@@ -287,6 +287,15 @@ async function main() {
     await page.waitForURL('**/collection?world=clothing&category=tees');
     await page.goto(base+'/collection?world=clothing&q=black+tees');
     await page.getByText('Refine products').click();
+    const filtersDialog=page.getByRole('dialog',{name:'Filter collection'});
+    await filtersDialog.waitFor();
+    await page.screenshot({path:path.join(artifactDir,'collection-refine-mobile.png')});
+    await page.keyboard.press('Escape');
+    await filtersDialog.waitFor({state:'hidden'});
+    await page.waitForFunction(()=>document.activeElement?.textContent?.includes('Refine products'));
+    assert.equal(await filtersDialog.count(),0);
+    assert.equal(await page.getByRole('button',{name:/Refine products/}).evaluate(el=>el===document.activeElement),true);
+    await page.getByRole('button',{name:/Refine products/}).click();
     await page.getByLabel('Size',{exact:true}).selectOption('M');
     await page.getByLabel('Colour',{exact:true}).selectOption('Black');
     await page.getByLabel('In stock only').check();

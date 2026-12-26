@@ -3,6 +3,7 @@ import { COLLECTION_PAGE_SIZE, collectionPageNumber, readCollectionPage } from '
 import styles from '@/components/Collection.module.css';
 import RecentlyViewed from '@/components/RecentlyViewed';
 import CatalogCard from '@/components/CatalogCard';
+import CollectionRefine from '@/components/CollectionRefine';
 import { normalizeCatalogQuery } from '@/lib/commerce/catalog-search';
 import { catalogFilterValues } from '@/lib/commerce/catalog-filters';
 import { catalogCategories } from '@/lib/commerce/catalog-categories';
@@ -31,11 +32,12 @@ export default async function CollectionPage({ searchParams }: { searchParams: P
     if (world === 'shoes' || world === 'clothing') params.set('world', world);
     return '/collection' + (params.size ? '?' + params.toString() : '');
   };
-  return <section className={styles.wrap}>
-    <p className={styles.kicker}>{world === 'shoes' ? 'SHOES MAFIA' : 'KAPDA MAFIA'} / COLLECTION</p><h1>Shop the edit</h1>
+  return <section className={styles.wrap} data-world={world === 'shoes' ? 'shoes' : 'clothing'}>
+    <p className={styles.kicker}>{world === 'shoes' ? 'SHOES MAFIA' : 'KAPDA MAFIA'} / COLLECTION</p>
+    <h1>{world === 'shoes' ? 'Footwear edit' : world === 'clothing' ? 'Streetwear edit' : 'Shop the edit'}</h1>
     <form className={styles.search} action="/collection" method="get" role="search">
       <label htmlFor="catalog-search">Search collection</label>
-      <div><input id="catalog-search" type="search" name="q" defaultValue={query} maxLength={100} placeholder="Try tees, denim or a colour" />
+      <div><input id="catalog-search" type="search" name="q" defaultValue={query} maxLength={100} placeholder={world === 'shoes' ? 'Try sneakers, a size or a colour' : 'Try tees, denim or a colour'} />
         <button type="submit">Search</button></div>
       {selected !== 'all' && <input type="hidden" name="category" value={selected} />}
       {sort && <input type="hidden" name="sort" value={sort} />}
@@ -44,8 +46,7 @@ export default async function CollectionPage({ searchParams }: { searchParams: P
     </form>
     <div className={styles.filters}><nav aria-label="Filter by category">{availableCategories.map(([id,label]) => <Link key={id} href={href(id,sort)} aria-current={selected === id ? 'page' : undefined}>{label}</Link>)}</nav>
     <nav aria-label="Sort products"><Link href={href(selected)} aria-current={!sort ? 'page' : undefined}>Featured</Link><Link href={href(selected,'price-low')} aria-current={sort === 'price-low' ? 'page' : undefined}>Price low</Link><Link href={href(selected,'price-high')} aria-current={sort === 'price-high' ? 'page' : undefined}>Price high</Link></nav></div>
-    <details className={styles.refine} open={Object.values(filters).some(Boolean) || undefined}>
-      <summary>Refine products {Object.values(filters).some(Boolean) && <span>· Active</span>}</summary>
+    <CollectionRefine active={Object.values(filters).some(Boolean)}>
       <form action="/collection" method="get" className={styles.refineForm}>
         {selected !== 'all' && <input type="hidden" name="category" value={selected} />}
         {sort && <input type="hidden" name="sort" value={sort} />}
@@ -63,7 +64,7 @@ export default async function CollectionPage({ searchParams }: { searchParams: P
         <button type="submit">Apply filters</button>
         <Link href={(() => { const url = new URL(href(selected,sort), 'https://local.invalid'); Object.keys(filters).forEach(key => url.searchParams.delete(key)); return url.pathname + url.search; })()}>Clear filters</Link>
       </form>
-    </details>
+    </CollectionRefine>
     <p className={styles.resultCount}>{catalog.total} {catalog.total === 1 ? 'piece' : 'pieces'}</p>
     {products.length ? <div className={styles.grid}>{products.map(p =>
       <CatalogCard key={p.id} product={p} />)}</div> : <div className={styles.empty}><h2>{catalog.status === 'unavailable' ? 'Collection temporarily unavailable' : query || Object.values(filters).some(Boolean) ? 'No matching pieces' : 'No pieces to show yet'}</h2><p>{query || Object.values(filters).some(Boolean) ? 'Try a different search or clear your filters.' : 'Please check back for the latest published collection.'}</p>

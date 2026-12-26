@@ -2,6 +2,8 @@
 
 ## Shopping journey checkpoint
 
+Collection filtering now opens an accessible side panel on desktop and a bottom sheet on mobile. Category navigation scrolls horizontally on small screens, and each store has its own collection heading.
+
 Product detail now has a mobile purchase dock, image failure states, catalogue-backed discovery across both stores and Buy Now. Buy Now checks out one selected variant without changing the existing bag; interrupted requests use the shared checkout recovery boundary.
 
 Cart, checkout and tracking now share responsive journey patterns. Cart removal requires confirmation, checkout retries retain the submitted address, and tracking clears private lookup state on reset. Cart hydration uses a stable server snapshot.
