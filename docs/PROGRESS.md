@@ -13,3 +13,5 @@ A test-key-only Razorpay adapter and signature validators have unit coverage. No
 Next reconcile migrations with the staging database and obtain the operational approvals listed in BLOCKERS.md before enabling COD. W3 provider integrations and W4 fulfillment remain pending.
 
 Staff fulfillment commands and shipment tracking are implemented behind a service-role boundary with separate approver checks. See commerce/STAFF_COMMANDS.md. Staff gateway and staging integration remain pending.
+
+Refund intent, approval and reconciliation boundaries and a disabled-by-default Razorpay test worker are implemented. See commerce/REFUNDS.md. No live provider calls were made.

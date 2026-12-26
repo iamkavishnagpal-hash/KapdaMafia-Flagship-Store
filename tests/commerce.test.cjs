@@ -179,3 +179,19 @@ test('checkout remains disabled without approved published legal policies', () =
     assert.equal(checkoutConfig(),null);
   } finally { for(const k of keys) if(before[k]===undefined) delete process.env[k]; else process.env[k]=before[k]; }
 });
+test('test refund adapter binds idempotency, receipt and provider amount', async () => {
+  const { submitRazorpayTestRefund, fetchRazorpayTestRefund } = load('src/lib/commerce/razorpay-refund-test.ts');
+  const claim = { refundId:'00000000-0000-4000-8000-000000000001', paymentId:'pay_QA', amount:10000, currency:'INR' };
+  const credentials = { keyId:'rzp_test_QA', secret:'test-secret' };
+  const provider = { id:'rfnd_QA', payment_id:'pay_QA', amount:10000, currency:'INR', receipt:claim.refundId, status:'pending' };
+  const request = async (url, options) => {
+    assert.match(url, /payments\/pay_QA\/refund$/);
+    assert.equal(options.headers['X-Refund-Idempotency'], claim.refundId);
+    assert.deepEqual(JSON.parse(options.body), { amount:10000, speed:'normal', receipt:claim.refundId });
+    return Response.json(provider);
+  };
+  assert.equal((await submitRazorpayTestRefund(claim,credentials,request)).status,'processing');
+  await assert.rejects(submitRazorpayTestRefund(claim,{...credentials,keyId:'rzp_live_QA'},request));
+  await assert.rejects(fetchRazorpayTestRefund('rfnd_QA',claim,credentials,async () => Response.json({...provider,amount:1})));
+  assert.equal((await fetchRazorpayTestRefund('rfnd_QA',claim,credentials,async () => Response.json({...provider,status:'processed'}))).status,'processed');
+});
