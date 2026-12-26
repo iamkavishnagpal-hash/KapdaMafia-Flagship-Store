@@ -22,10 +22,10 @@ export default function EditorialHome({ products, unavailable, campaign }: { pro
         <div className={styles.art}>
           {campaign ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={campaign.imageUrl} alt={campaign.imageAlt} className={styles.heroImage} />
+            <img src={campaign.imageUrl} alt={campaign.imageAlt} fetchPriority="high" className={styles.heroImage} />
           ) : hero ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={hero.url} alt="" className={styles.heroImage} />
+            <img src={hero.url} alt={hero.alt} fetchPriority="high" className={styles.heroImage} />
           ) : (
             <div className={styles.poster} aria-hidden="true">
               <div className={styles.posterWords}><span>KAPDA</span><span>MAFIA</span></div>
