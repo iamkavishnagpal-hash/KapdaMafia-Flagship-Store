@@ -8,3 +8,5 @@
 
 - W1 discovery refinements — published size, colour, fit and availability filters implemented and browser tested.
 - W4 customer return requests — implemented, gated by approved policy and private order verification; staff review and staging remain pending.
+
+- W3 Razorpay test-only lifecycle — implemented with verified callbacks/webhooks and reconciliation review; provider sandbox credentials and operational verification remain pending.
