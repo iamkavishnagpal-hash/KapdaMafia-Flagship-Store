@@ -1,5 +1,5 @@
 export type CheckoutRecovery = {
-  method?: 'cod' | 'razorpay-test'; key: string; trackingToken: string; items: { variantId: string; quantity: number }[]; expectedPaise: number;
+  method?: 'cod' | 'razorpay-test' | 'razorpay-live'; key: string; trackingToken: string; items: { variantId: string; quantity: number }[]; expectedPaise: number;
 };
 const storageKey = 'km_checkout_recovery';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -13,7 +13,7 @@ export function readCheckoutRecovery(): CheckoutRecovery | null {
       !Array.isArray(v.items) || !v.items.length || v.items.length > 50 ||
       !v.items.every(i => i && typeof i.variantId === 'string' && uuid.test(i.variantId) &&
         Number.isInteger(i.quantity) && i.quantity >= 1 && i.quantity <= 20)) return null;
-    if (v.method && v.method !== 'cod' && v.method !== 'razorpay-test') return null;
+    if (v.method && v.method !== 'cod' && v.method !== 'razorpay-test' && v.method !== 'razorpay-live') return null;
     return v as CheckoutRecovery;
   } catch { return null; }
 }

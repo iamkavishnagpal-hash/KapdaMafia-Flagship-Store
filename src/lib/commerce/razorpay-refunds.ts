@@ -1,12 +1,14 @@
 type Credentials = { keyId: string; secret: string };
+type ProviderCredentials = Credentials & { mode: 'test' | 'live' };
 export type RefundClaim = { refundId: string; paymentId: string; amount: number; currency: 'INR' };
 export type VerifiedRefund = { id: string; paymentId: string; amount: number; currency: 'INR'; status: 'processing' | 'processed' | 'failed' };
 
-function validate(claim: RefundClaim, credentials: Credentials) {
-  if (!/^rzp_test_[A-Za-z0-9]+$/.test(credentials.keyId) || !credentials.secret ||
+function validate(claim: RefundClaim, credentials: ProviderCredentials) {
+  const validKey = credentials.mode === 'test' ? /^rzp_test_[A-Za-z0-9]+$/.test(credentials.keyId) : credentials.mode === 'live' && /^rzp_live_[A-Za-z0-9]+$/.test(credentials.keyId);
+  if (!validKey || !credentials.secret ||
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(claim.refundId) ||
     !/^pay_[A-Za-z0-9]+$/.test(claim.paymentId) || !Number.isSafeInteger(claim.amount) ||
-    claim.amount < 100 || claim.currency !== 'INR') throw Error('INVALID_TEST_REFUND');
+    claim.amount < 100 || claim.currency !== 'INR') throw Error('INVALID_REFUND_CREDENTIALS');
 }
 function headers(c: Credentials) {
   return { Authorization: 'Basic ' + Buffer.from(c.keyId + ':' + c.secret).toString('base64'), 'Content-Type': 'application/json' };
@@ -22,7 +24,7 @@ function parse(data: unknown, claim: RefundClaim, expectedId?: string): Verified
 }
 
 // Invoke only with a claim from the authorized server-side refund workflow.
-export async function submitRazorpayTestRefund(claim: RefundClaim, credentials: Credentials, request: typeof fetch = fetch) {
+export async function submitRazorpayRefund(claim: RefundClaim, credentials: ProviderCredentials, request: typeof fetch = fetch) {
   validate(claim, credentials);
   const response = await request('https://api.razorpay.com/v1/payments/' + claim.paymentId + '/refund', {
     method: 'POST', headers: { ...headers(credentials), 'X-Refund-Idempotency': claim.refundId },
@@ -33,7 +35,7 @@ export async function submitRazorpayTestRefund(claim: RefundClaim, credentials: 
   return parse(await response.json(), claim);
 }
 
-export async function fetchRazorpayTestRefund(id: string, claim: RefundClaim, credentials: Credentials, request: typeof fetch = fetch) {
+export async function fetchRazorpayRefund(id: string, claim: RefundClaim, credentials: ProviderCredentials, request: typeof fetch = fetch) {
   validate(claim, credentials);
   if (!/^rfnd_[A-Za-z0-9]+$/.test(id)) throw Error('INVALID_REFUND_ID');
   const response = await request('https://api.razorpay.com/v1/refunds/' + id, {
@@ -41,4 +43,11 @@ export async function fetchRazorpayTestRefund(id: string, claim: RefundClaim, cr
   });
   if (!response.ok) throw Error('REFUND_FETCH_FAILED');
   return parse(await response.json(), claim, id);
+}
+
+export function submitRazorpayTestRefund(claim: RefundClaim, credentials: Credentials, request: typeof fetch = fetch) {
+  return submitRazorpayRefund(claim, { ...credentials, mode: 'test' }, request);
+}
+export function fetchRazorpayTestRefund(id: string, claim: RefundClaim, credentials: Credentials, request: typeof fetch = fetch) {
+  return fetchRazorpayRefund(id, claim, { ...credentials, mode: 'test' }, request);
 }

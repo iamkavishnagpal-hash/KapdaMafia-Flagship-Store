@@ -5,9 +5,9 @@ import { useCart } from '@/context/CartContext';
 import styles from '@/components/Journey.module.css';
 import JourneyHeader from '@/components/JourneyHeader';
 import OrderSummary from '@/components/OrderSummary';
-import { openRazorpayTestCheckout } from '@/lib/commerce/razorpay-browser';
+import { openRazorpayCheckout } from '@/lib/commerce/razorpay-browser';
 import { readCheckoutRecovery, saveCheckoutRecovery, clearCheckoutRecovery, sameCheckoutItems, type CheckoutRecovery } from '@/lib/commerce/checkout-recovery';
-type Method = 'cod' | 'razorpay-test';
+type Method = 'cod' | 'razorpay-test' | 'razorpay-live';
 type Config = { enabled: boolean; shippingPaise?: number; methods?: Method[]; accountEnabled?: boolean };
 type SavedAddress = { id: string; label: string; address: Record<string,string> };
 type Pending = { method?: Method; key: string; trackingToken: string; items: { variantId: string; quantity: number }[]; address: Record<string,string>; expectedPaise: number };
@@ -70,7 +70,7 @@ export default function CheckoutPage() {
         if (result.data.paymentState === 'review' || result.data.status === 'cancelled' || result.data.status === 'refunded') {
           setPaymentPending(false); setPaymentReview(true); return;
         }
-        if ((entry.method === 'razorpay-test' || result.data.paymentMethod === 'razorpay') && result.data.status === 'pending') {
+        if ((entry.method === 'razorpay-test' || entry.method === 'razorpay-live' || result.data.paymentMethod === 'razorpay') && result.data.status === 'pending') {
           setPaymentPending(true); return;
         }
         if (result.data.status === 'cancelled' || result.data.status === 'refunded') {
@@ -150,12 +150,15 @@ export default function CheckoutPage() {
     }
     setBusy(true); setError('');
     try {
-      const prepaid = pending.current.method === 'razorpay-test';
+      const prepaid = pending.current.method === 'razorpay-test' || pending.current.method === 'razorpay-live';
       const response = await fetch(prepaid ? '/api/commerce/prepaid' : '/api/commerce/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pending.current) });
       const result = await response.json();
       if (!response.ok) {
         if (result.error === 'PAYMENT_REVIEW') {
           setPaymentReview(true); return;
+        }
+        if (result.error === 'PAYMENT_MODE_CHANGED') {
+          setError('Payment availability changed. Check the previous order before continuing.'); setRecoveryError(true); return;
         }
         if (result.error === 'IDEMPOTENCY_CONFLICT') {
           setRecoveryError(true);
@@ -179,7 +182,9 @@ export default function CheckoutPage() {
       const id = result.data.orderId as string;
       if (!id) throw new Error('Invalid response');
       if (prepaid) {
-        const payment = await openRazorpayTestCheckout(result.data.keyId, result.data.providerOrderId, result.data.amount);
+        const mode = pending.current.method === 'razorpay-live' ? 'live' : 'test';
+        if (result.data.mode && result.data.mode !== mode) throw new Error('Payment mode changed');
+        const payment = await openRazorpayCheckout(result.data.keyId, result.data.providerOrderId, result.data.amount, mode);
         if (!payment) { setPaymentPending(true); return; }
         const verification = await fetch('/api/commerce/prepaid/callback', { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ key: pending.current.key, trackingToken: pending.current.trackingToken,
@@ -234,14 +239,15 @@ export default function CheckoutPage() {
         onClick={() => { setQuoteMessage('Checking delivery availability…'); setQuoteAttempt(n => n + 1); }}>Check PIN again</button>}
       <h2>Payment</h2>
       <div className={styles.paymentMethod}><strong>Cash on delivery</strong><span>Pay when your order is delivered.</span></div>
-      {config.methods?.includes('razorpay-test') && <fieldset disabled={locked || !!saved}><legend>Payment method</legend>
+      {(config.methods?.includes('razorpay-test') || config.methods?.includes('razorpay-live')) && <fieldset disabled={locked || !!saved}><legend>Payment method</legend>
         <label><input type="radio" name="payment" checked={method === 'cod'} onChange={() => setMethod('cod')} /> Cash on delivery</label>
-        <label><input type="radio" name="payment" checked={method === 'razorpay-test'} onChange={() => setMethod('razorpay-test')} /> Razorpay test payment</label>
+        {config.methods.includes('razorpay-test') && <label><input type="radio" name="payment" checked={method === 'razorpay-test'} onChange={() => setMethod('razorpay-test')} /> Razorpay test payment</label>}
+        {config.methods.includes('razorpay-live') && <label><input type="radio" name="payment" checked={method === 'razorpay-live'} onChange={() => setMethod('razorpay-live')} /> Pay online</label>}
       </fieldset>}
       {error && <div role="alert"><p>{error}</p><Link className={styles.secondary} href="/cart">Review bag</Link></div>}
       {saved && <button type="button" className={styles.secondary} disabled={busy} onClick={() => void checkRecovery(saved)}>Check previous order</button>}
       <p>Review the <Link href="/terms" target="_blank" rel="noopener noreferrer">terms of sale</Link> and <Link href="/privacy" target="_blank" rel="noopener noreferrer">privacy policy</Link>.</p>
-      <button className={styles.button} disabled={busy || !quote || !!saved && !sameCheckoutItems(saved.items, items)} type="submit">{busy ? 'Submitting…' : locked ? 'Retry same order' : method === 'razorpay-test' ? 'Continue to test payment' : 'Place order'}</button>
+      <button className={styles.button} disabled={busy || recoveryError || !quote || !!saved && !sameCheckoutItems(saved.items, items)} type="submit">{busy ? 'Submitting…' : locked ? 'Retry same order' : method === 'razorpay-test' ? 'Continue to test payment' : method === 'razorpay-live' ? 'Continue to payment' : 'Place order'}</button>
     </form><OrderSummary items={items} shippingPaise={quote?.shippingPaise} /></div>}
   </div>;
 }
