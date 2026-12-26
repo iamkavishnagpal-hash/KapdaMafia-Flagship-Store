@@ -1,9 +1,9 @@
 import { Product, CategorySlug, Lookbook, Review, Order } from '@/types/ecommerce';
-import { MOCK_PRODUCTS, MOCK_LOOKBOOKS, MOCK_REVIEWS } from '@/data/products';
+import { readPublishedCatalog } from '@/lib/commerce/published-catalog';
 
 export const CatalogService = {
   async getProducts(params?: { category?: CategorySlug; search?: string; sort?: string; world?: 'clothing' | 'shoes' }): Promise<Product[]> {
-    let result = [...MOCK_PRODUCTS];
+    let result = [...(await readPublishedCatalog()).products];
 
     if (params?.world) {
       if (params.world === 'shoes') {
@@ -53,16 +53,16 @@ export const CatalogService = {
   },
 
   async getProductBySlug(slug: string): Promise<Product | null> {
-    const found = MOCK_PRODUCTS.find(p => p.slug === slug);
+    const found = (await readPublishedCatalog()).products.find(p => p.slug === slug);
     return found || null;
   },
 
   async getLookbooks(): Promise<Lookbook[]> {
-    return MOCK_LOOKBOOKS;
+    return [];
   },
 
   async getReviewsForProduct(productId: string): Promise<Review[]> {
-    return MOCK_REVIEWS.filter(r => r.productId === productId);
+    return [];
   }
 };
 
