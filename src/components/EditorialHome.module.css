@@ -34,3 +34,9 @@
 @media(prefers-reduced-motion:reduce){.page *{transition:none!important;animation:none!important}}
 
 :global([data-theme=dark]) .cta{background:var(--ink);color:var(--paper)}
+
+@media(max-width:760px){
+  .heroImage{object-fit:contain}
+  .art:has(.heroImage){min-height:340px;background:#ddd7cd}
+  .cardInfo{flex-direction:column;gap:4px}
+}

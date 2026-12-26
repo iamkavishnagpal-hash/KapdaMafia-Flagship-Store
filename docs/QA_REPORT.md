@@ -1,6 +1,6 @@
 # QA report
 - Node commerce tests: 4 passed, covering projection validation, identifiers and origin checks.
-- Playwright local Chromium: home, collection, cart, checkout and tracking rendered; theme persisted; mobile width had no horizontal overflow; no page errors. Local-only product illustration verified back view, size selection and add interaction.
+- Playwright local Chromium: home, collection, cart, checkout and tracking rendered; theme persisted; 54 walkthrough viewport combinations at 320–1920 px had no horizontal overflow; no page errors. Local-only product illustration verified collection navigation, back view, size selection, bag, checkout and tracking walkthrough.
 - Screenshots are generated in artifacts/journey-qa. Product image is a QA illustration, never a published catalog item.
 - Scoped ESLint: 0 errors, 2 image optimization warnings.
 - Full webpack production build failed because OS layout requests Google Fonts and DNS was unavailable.

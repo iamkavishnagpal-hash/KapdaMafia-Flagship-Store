@@ -1,0 +1,2 @@
+.bar{padding:12px clamp(16px,6vw,112px);background:#73131b;color:#fff4e8;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font:600 12px/1.4 Arial,sans-serif}
+.bar nav{display:flex;gap:5px;flex-wrap:wrap}.bar button{padding:6px 9px;border:1px solid transparent;cursor:pointer}.bar button[aria-current=step]{border-color:#fff4e8}.bar button:focus-visible{outline:2px solid white}

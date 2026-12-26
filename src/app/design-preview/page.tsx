@@ -1,6 +1,6 @@
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
-import ProductDetail from '@/components/ProductDetail';
+import JourneyPreview from '@/components/JourneyPreview';
 import type { Product } from '@/types/ecommerce';
 export const dynamic = 'force-dynamic';
 // Local design QA only. This route is unavailable in production.
@@ -24,5 +24,5 @@ export default async function DesignPreview() {
     fit: 'OVERSIZED', fabricDetails: [], careInstructions: [], rating: 0, reviewCount: 0,
     variants: [{ id: 'preview-color', colorName: 'Charcoal', colorHex: '#282726', images,
       sizes: [{ size: 'S', stock: 1, variantId: 'preview-s', price: 1500 }, { size: 'M', stock: 1, variantId: 'preview-m', price: 1500 }] }] };
-  return <><p style={{padding:'10px 24px',background:'#a51d26',color:'white',font:'600 13px Arial'}}>Local design QA · Illustrative fixture · Not for sale</p><ProductDetail product={product} preview /></>;
+  return <JourneyPreview product={product} />;
 }

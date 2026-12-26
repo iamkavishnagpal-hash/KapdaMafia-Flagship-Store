@@ -19,3 +19,5 @@
 .wrap a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.back{transition:none}}
+
+@media(max-width:480px){.info{flex-direction:column;gap:4px}}
