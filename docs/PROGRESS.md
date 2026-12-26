@@ -1,8 +1,8 @@
 # Current checkpoint
 
-W1 modern editorial journey, catalog search, published-category filters, local recently viewed history, checkout summary and tracking presentation are implemented. W2 guarded COD migrations passed isolated PostgreSQL 17.9 tests, including concurrent reservation and idempotency checks. Staging verification remains pending.
+W1 modern editorial journey, catalog search, published-category filters, local recently viewed history, checkout summary, cart restoration and tracking presentation are implemented. W2 guarded COD migrations passed isolated PostgreSQL 17.9 tests, including concurrent reservation and idempotency checks. Staging verification remains pending.
 
-Scoped TypeScript, eleven commerce unit tests and browser walkthroughs at eight widths passed. A separate isolated browser fixture verified the real catalog, product, wishlist, bag, disabled checkout, recently viewed and tracking UI, including 48 actual-route viewport checks. Fixtures are never published.
+Scoped TypeScript, twelve commerce unit tests and browser walkthroughs at eight widths passed. A separate isolated browser fixture verified the real catalog, product, wishlist, bag, disabled checkout, recently viewed and tracking UI, including 48 actual-route viewport checks. Fixtures are never published.
 
 A test-key-only Razorpay adapter and signature validators have unit coverage. No provider calls or live payments were made.
 

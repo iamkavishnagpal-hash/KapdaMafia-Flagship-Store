@@ -46,6 +46,8 @@ async function main() {
     await page.getByRole('button',{name:'Add to bag'}).click();
     await page.getByRole('link',{name:/View bag/}).click();
     await page.getByRole('heading',{name:'Your bag'}).waitFor();
+    await page.reload({waitUntil:'networkidle'});
+    await page.getByRole('heading',{name:'QA garment'}).waitFor();
     await page.getByRole('link',{name:'Continue to checkout'}).click();
     await page.getByText(/Checkout is currently unavailable/).waitFor();
     const summary=page.getByRole('complementary',{name:'Order summary'});
