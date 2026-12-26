@@ -1,3 +1,4 @@
+import { shippingForPin } from '@/lib/commerce/shipping-coverage';
 import { NextResponse } from 'next/server';
 import { checkoutConfig, hash, readBody, rpc, sameOrigin } from '@/lib/commerce/checkout-server';
 import { parseCheckoutInput } from '@/lib/commerce/checkout-input';
@@ -18,10 +19,12 @@ export async function POST(request: Request) {
   const input = parseCheckoutInput(body);
   if (!input) return reply({ error: 'Invalid request' }, 400);
   const { items, address } = input;
-  const requestHash = hash(JSON.stringify({ items, address, location: config.location, shipping: config.shipping, expected: input.expectedPaise }));
+  const shipping = shippingForPin(config.serviceablePins, config.shipping, address.pincode);
+  if (shipping === null) return reply({ error: 'PIN_NOT_SERVICEABLE' }, 422);
+  const requestHash = hash(JSON.stringify({ items, address, location: config.location, shipping, expected: input.expectedPaise }));
   const result = await rpc('commerce_checkout_cod_v1', {
     p_key: input.key, p_request_hash: requestHash, p_tracking_hash: hash(input.trackingToken),
-    p_location: config.location, p_items: items, p_address: address, p_shipping: config.shipping,
+    p_location: config.location, p_items: items, p_address: address, p_shipping: shipping,
     p_minutes: config.minutes, p_expected: input.expectedPaise
   });
   if (!result.ok) {

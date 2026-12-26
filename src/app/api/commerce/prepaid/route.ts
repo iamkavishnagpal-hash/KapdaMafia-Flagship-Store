@@ -1,3 +1,4 @@
+import { shippingForPin } from '@/lib/commerce/shipping-coverage';
 import { NextResponse } from 'next/server';
 import { hash, readBody, record, rpc, sameOrigin } from '@/lib/commerce/checkout-server';
 import { parseCheckoutInput } from '@/lib/commerce/checkout-input';
@@ -13,11 +14,13 @@ export async function POST(request: Request) {
   try { body = await readBody(request); } catch { return reply({ error: 'Invalid request' }, 400); }
   const input = parseCheckoutInput(body);
   if (!input) return reply({ error: 'Invalid request' }, 400);
+  const shipping = shippingForPin(config.serviceablePins, config.shipping, input.address.pincode);
+  if (shipping === null) return reply({ error: 'PIN_NOT_SERVICEABLE' }, 422);
   const requestHash = 'razorpay:' + hash(JSON.stringify({ items: input.items, address: input.address,
-    location: config.location, shipping: config.shipping, expected: input.expectedPaise }));
+    location: config.location, shipping, expected: input.expectedPaise }));
   const reserve = await rpc('commerce_prepaid_reserve_v1', { p_key: input.key, p_request_hash: requestHash,
     p_tracking_hash: hash(input.trackingToken), p_location: config.location, p_items: input.items,
-    p_address: input.address, p_shipping: config.shipping, p_minutes: config.minutes, p_expected: input.expectedPaise });
+    p_address: input.address, p_shipping: shipping, p_minutes: config.minutes, p_expected: input.expectedPaise });
   if (!reserve.ok) {
     const conflict = /STOCK_UNAVAILABLE|PRICE_CHANGED|IDEMPOTENCY_CONFLICT/.exec(reserve.error)?.[0];
     return reply({ error: conflict || 'Prepaid checkout unavailable' }, conflict ? 409 : 503);
