@@ -4,6 +4,7 @@ import { hash, readBody, record, rpc, sameOrigin } from '@/lib/commerce/checkout
 import { parseCheckoutInput } from '@/lib/commerce/checkout-input';
 import { createRazorpayOrder } from '@/lib/commerce/razorpay-provider';
 import { razorpayConfig } from '@/lib/commerce/razorpay-lifecycle';
+import { prepareOrderNotice } from '@/lib/commerce/order-notice';
 const reply = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 export async function POST(request: Request) {
@@ -16,13 +17,17 @@ export async function POST(request: Request) {
     return reply({ error: 'PAYMENT_MODE_CHANGED' }, 409);
   const input = parseCheckoutInput(body);
   if (!input) return reply({ error: 'Invalid request' }, 400);
+  const notice = prepareOrderNotice(body);
+  if (!notice.ok) return reply({ error: 'Order email unavailable or invalid' }, notice.status);
+  if (config.mode === 'test' && 'ciphertext' in notice) return reply({ error: 'Email is unavailable for test payments' }, 400);
   const shipping = shippingForPin(config.serviceablePins, config.shipping, input.address.pincode);
   if (shipping === null) return reply({ error: 'PIN_NOT_SERVICEABLE' }, 422);
   const requestHash = (config.mode === 'live' ? 'razorpay:live:' : 'razorpay:') + hash(JSON.stringify({ items: input.items, address: input.address,
-    location: config.location, shipping, expected: input.expectedPaise }));
-  const reserve = await rpc('commerce_prepaid_reserve_v2', { p_key: input.key, p_request_hash: requestHash,
+    location: config.location, shipping, expected: input.expectedPaise, ...('fingerprint' in notice ? { notice: notice.fingerprint } : {}) }));
+  const reserve = await rpc('ciphertext' in notice ? 'commerce_checkout_notice_prepaid_v1' : 'commerce_prepaid_reserve_v2', { p_key: input.key, p_request_hash: requestHash,
     p_tracking_hash: hash(input.trackingToken), p_location: config.location, p_items: input.items,
-    p_address: input.address, p_shipping: shipping, p_minutes: config.minutes, p_expected: input.expectedPaise, p_mode: config.mode });
+    p_address: input.address, p_shipping: shipping, p_minutes: config.minutes, p_expected: input.expectedPaise, p_mode: config.mode,
+    ...('ciphertext' in notice ? { p_cipher: notice.ciphertext } : {}) });
   if (!reserve.ok) {
     const conflict = /STOCK_UNAVAILABLE|PRICE_CHANGED|IDEMPOTENCY_CONFLICT/.exec(reserve.error)?.[0];
     return reply({ error: conflict || 'Prepaid checkout unavailable' }, conflict ? 409 : 503);
