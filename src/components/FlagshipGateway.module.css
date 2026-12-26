@@ -1,119 +1,119 @@
-.dialog{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#141311;color:#f3eee5;overflow:auto}
-.dialog::backdrop{background:#141311}
-.scene{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;padding:76px clamp(16px,4vw,72px) 44px;box-sizing:border-box;background:linear-gradient(180deg,#24211e 0%,#141311 55%,#201d19 100%)}
-.sceneHeader{position:absolute;top:0;left:0;right:0;padding:16px clamp(16px,4vw,72px);display:flex;align-items:center;justify-content:space-between;gap:12px;font:700 clamp(10px,1.1vw,14px)/1.3 Arial,sans-serif;letter-spacing:.12em}
-.times{color:#c39b62;margin:0 4px}
-.sceneHeader button{color:inherit;border:1px solid #777064;background:#1a1916;padding:10px 14px;min-height:44px;font:600 13px Arial,sans-serif;cursor:pointer;white-space:nowrap}
-.architecture{position:relative;width:min(100%,1400px);height:min(70dvh,760px);min-height:250px;border:clamp(8px,1.3vw,24px) solid #302b25;border-top-width:clamp(16px,2vw,32px);box-shadow:0 18px 36px #0008,inset 0 0 12px #000;overflow:hidden;background:#161411}
-.foyer,.glass,.shutter{position:absolute;inset:0}
-.foyer{background:linear-gradient(180deg,#28241e 0%,#141311 75%,#342c23 76%,#1c1916 100%);display:flex;align-items:center;padding:clamp(10px,3vw,46px);box-sizing:border-box}
-.bays{width:100%;height:100%;display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1.3vw,22px);perspective:1000px}
-.bay{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(10px,2vw,32px);padding:clamp(12px,3.5vw,56px);border:clamp(3px,.5vw,8px) solid #39332b;border-top-color:#514537;border-bottom-color:#201d19;background:linear-gradient(180deg,#29241e 0%,#171613 48%,#211e19 79%,#393025 80%,#24201b 100%);color:#f5ead5;text-decoration:none;box-shadow:inset 0 8px 20px #0008;transition:border-color .2s}
-.bay:nth-child(2){background:linear-gradient(180deg,#242522 0%,#151713 48%,#1b1e19 79%,#35352c 80%,#23241e 100%)}
-.bay:hover,.bay:focus-visible{border-color:#a78352}
-.bayNumber{font:600 clamp(9px,1vw,13px)/1.4 Arial,sans-serif;letter-spacing:.16em;color:#c5b69e}
-.sign{font:800 clamp(28px,6.2vw,108px)/.9 Arial,Helvetica,sans-serif;letter-spacing:-.065em;color:#e2bd7c;text-shadow:0 2px 0 #6a4b2b}
-.entry{font:600 clamp(12px,1.3vw,18px)/1.3 Arial,sans-serif;border-bottom:1px solid #a78352;padding:8px 0;min-height:24px}
-.glass{display:flex;z-index:2;pointer-events:none}
-.glass i{width:50%;height:100%;border:4px solid #554b3d;box-sizing:border-box;background:linear-gradient(115deg,#b9c6c51c 0%,#dce3de0a 28%,#ffffff18 29%,#ffffff05 42%,#0002 100%);transition:transform .65s cubic-bezier(.65,0,.25,1)}
-.glass i:first-child{border-right-width:2px}.glass i:last-child{border-left-width:2px}
-.scene[data-phase=foyer] .glass i:first-child{transform:translateX(-102%)}
-.scene[data-phase=foyer] .glass i:last-child{transform:translateX(102%)}
-.shutter{z-index:3;overflow:hidden;transition:transform 1.05s cubic-bezier(.65,0,.18,1);transform:translateY(0);will-change:transform}
-.shutter img{width:100%;height:100%;display:block;object-fit:cover}
-.scene[data-phase=doors] .shutter,.scene[data-phase=foyer] .shutter{transform:translateY(-101%)}
-.lintel{position:absolute;z-index:4;left:0;right:0;top:0;height:5px;background:#443a2c;box-shadow:0 3px 5px #0009;pointer-events:none}
-.caption{margin:18px 0 0;font:500 clamp(13px,1.3vw,18px)/1.4 Arial,sans-serif;letter-spacing:.04em;color:#c9bba5}
-.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-.scene a:focus-visible,.scene button:focus-visible{outline:3px solid #e2bd7c;outline-offset:3px}
-@media(max-width:600px){.scene{padding:68px 12px 24px}.architecture{height:65dvh;min-height:300px}.shutter img{object-fit:cover;object-position:center;background:#171512}.foyer{padding:8px}.bay{padding:12px 8px;gap:12px}.sign{font-size:clamp(24px,8vw,48px)}.bayNumber{letter-spacing:.04em}.entry{font-size:12px}.sceneHeader{letter-spacing:.04em}}
-@media(prefers-reduced-motion:reduce){.shutter,.glass i,.bay{transition:none;will-change:auto}}
-
-/* The fixed surround stays in place as the shutter and glass move independently. */
-.foyer:before{content:"";position:absolute;inset:0 0 auto;height:8%;background:linear-gradient(#3b3329,#181612);border-bottom:1px solid #514537;pointer-events:none}
-.foyer:after{content:"";position:absolute;bottom:0;left:0;right:0;height:7%;background:linear-gradient(#40362a,#211c17);pointer-events:none}
-.bays{position:relative;z-index:1}
-.scene[data-phase=foyer] .bays{animation:enterFoyer .6s ease-out both}
-@keyframes enterFoyer{from{transform:scale(.98);opacity:.8}to{transform:scale(1);opacity:1}}
-.scene[data-instant=true] .bays{animation:none}
-.scene[data-instant=true] .shutter,.scene[data-instant=true] .glass i{transition:none}
-@media(max-width:600px){
- .bays{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
- .bay{padding:12px 16px;gap:8px}
- .sign{font-size:clamp(30px,10vw,58px)}
- .entry{padding:4px 0}
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #101010;
+  color: #f4f3ef;
 }
-@media(prefers-reduced-motion:reduce){.scene[data-phase=foyer] .bays{animation:none}}
-
-/* The supplied photograph stays intact around the moving shutter aperture. */
-.architecture{width:min(100%,124.44dvh,1400px);height:auto;min-height:0;aspect-ratio:16/9;border:0;background:#161411}
-.shutter{clip-path:inset(5% 14% 13% 14%)}
-.shutter img{object-fit:fill;background:none}
-.surround{position:absolute;inset:0;z-index:4;pointer-events:none;background:url('/media/flagship-shutter.jpg') center/100% 100% no-repeat;clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,14% 5%,14% 87%,86% 87%,86% 5%,14% 5%)}
-.foyer{padding:10% 16% 15%}
-.glass{inset:5% 14% 13%}
-@media(max-width:600px){
- .architecture{width:100%;height:auto;min-height:0;aspect-ratio:16/9}
- .scene[data-phase=foyer] .architecture{height:65dvh;min-height:300px;aspect-ratio:auto}
- .scene[data-phase=foyer] .surround{display:none}
- .scene[data-phase=foyer] .foyer{padding:8px}
+.dialog::backdrop { background: #101010; }
+.scene, .architecture, .foyer, .visual {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-
-.foyer{inset:5% 14% 13%;padding:clamp(8px,1.2vw,20px)}
-.sign{font-size:clamp(24px,4vw,70px)}
-@media(max-width:600px){
- .scene[data-phase=foyer] .foyer{inset:0;padding:8px}
- .sign{font-size:clamp(30px,10vw,58px)}
+.scene { isolation: isolate; }
+.visual { display: block; pointer-events: none; }
+.shutter {
+  transform: translateY(0);
+  transition: transform 1s cubic-bezier(.65, 0, .18, 1);
 }
-
-/* The approved shutter photograph remains fixed outside the moving aperture.
-   Glass opens after the shutter has cleared the entrance. */
-.scene[data-phase=doors] .glass i:first-child,
-.scene[data-phase=foyer] .glass i:first-child{transform:translateX(-102%)}
-.scene[data-phase=doors] .glass i:last-child,
-.scene[data-phase=foyer] .glass i:last-child{transform:translateX(102%)}
-.scene[data-phase=doors] .glass i{transition:transform .65s cubic-bezier(.65,0,.25,1) 1.05s}
-.scene[data-instant=true] .glass i{transition:none}
-@media(prefers-reduced-motion:reduce){.scene[data-phase=doors] .glass i{transition:none}}
-
-
-/* Conceptual foyer artwork, separate from the approved shutter photograph. */
-.scene[data-phase=foyer] .foyer{
-  inset:0;padding:0;background:#171410 url('/media/flagship-foyer.webp') center/cover no-repeat;
+.scene[data-phase=doors] .shutter { transform: translateY(-510px); }
+.door {
+  transform-box: fill-box;
+  transition: transform .6s cubic-bezier(.65, 0, .25, 1) 1s;
 }
-.scene[data-phase=foyer] .foyer:before,
-.scene[data-phase=foyer] .foyer:after,
-.scene[data-phase=foyer] .surround,
-.scene[data-phase=foyer] .glass{display:none}
-.scene[data-phase=foyer] .bays{gap:0;animation:none}
-.scene[data-phase=foyer] .bay,
-.scene[data-phase=foyer] .bay:nth-child(2){
-  min-width:0;justify-content:flex-end;align-items:center;padding:clamp(12px,2vw,28px);
-  background:transparent;border:2px solid transparent;box-shadow:none;
+.scene[data-phase=doors] .doorLeft { transform: translateX(-105%); }
+.scene[data-phase=doors] .doorRight { transform: translateX(105%); }
+.foyer {
+  background: #171410 url('/media/flagship-foyer.webp') center / cover no-repeat;
 }
-.scene[data-phase=foyer] .bay:hover,
-.scene[data-phase=foyer] .bay:focus-visible{border-color:#b68c55}
-.scene[data-phase=foyer] .sign,
-.scene[data-phase=foyer] .bayNumber{
-  position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;
+.scene[data-concept=false] .foyer { background: #171410; }
+.bayTitle { color: #e2bd7c; font: 800 clamp(24px, 4vw, 72px)/1 Arial, sans-serif; letter-spacing: -.05em; margin-bottom: 16px; }
+.scene[data-concept=true] .bayTitle { display: none; }
+.scene[data-concept=false] .bay { justify-content: center; border: 1px solid #51483c; background: linear-gradient(#29241e, #171410); }
+.conceptLabel { position: absolute; bottom: 8px; left: 12px; color: #fff; background: #171410e8; padding: 4px 7px; font: 10px Arial, sans-serif; pointer-events: none; }
+.scene:not([data-phase=foyer]) .bays { visibility: hidden; }
+.scene[data-phase=foyer] .visual { display: none; }
+.bellaReaction { position: absolute; z-index: 1; bottom: 18%; width: clamp(90px, 13vw, 240px); pointer-events: none; }
+.bellaReaction[data-world=clothing] { left: 22%; }
+.bellaReaction[data-world=shoes] { right: 22%; }
+.bellaReaction > span:last-child { display: block; color: #fff; background: #171410; text-align: center; font: 10px Arial, sans-serif; }
+.bays {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
 }
-.scene[data-phase=foyer] .entry{
-  align-self:center;background:#16110de8;color:#fff2db;border:1px solid #a08052;
-  padding:12px 18px;min-height:44px;box-sizing:border-box;
+.bay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 0 16px max(7dvh, env(safe-area-inset-bottom));
+  color: #f4f3ef;
+  text-decoration: none;
+  border: 2px solid transparent;
+  transition: border-color .18s;
 }
-@media(max-width:600px){
-  .scene[data-phase=foyer] .foyer{background:#171410}
-  .scene[data-phase=foyer] .bay[data-world=clothing],
-  .scene[data-phase=foyer] .bay[data-world=shoes]{
-    background-image:linear-gradient(0deg,#100c08b3,transparent 35%),url('/media/flagship-foyer.webp');
-    background-size:100% 100%,200% auto;background-repeat:no-repeat;
-  }
-  .scene[data-phase=foyer] .bay[data-world=clothing]{background-position:center,left 35%}
-  .scene[data-phase=foyer] .bay[data-world=shoes]{background-position:center,right 35%}
+.bay:hover, .bay:focus-visible { border-color: #c59b62; }
+.entry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid #b7976a;
+  background: #171410ed;
+  color: #fff2db;
+  font: 700 13px/1.3 Arial, sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
 }
-
-/* Reveal the same foyer behind the glass before the camera enters it. */
-.scene:not([data-phase=foyer]) .foyer{
-  inset:0;padding:0;background:#171410 url('/media/flagship-foyer.webp') center/cover no-repeat;
+.controls {
+  position: absolute;
+  z-index: 2;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
 }
-.scene:not([data-phase=foyer]) .foyer .bays{visibility:hidden}
+.controls button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #b7976a;
+  background: #171410ed;
+  color: #fff2db;
+  font: 600 14px Arial, sans-serif;
+  cursor: pointer;
+}
+.bay:focus-visible, .controls button:focus-visible { outline: 3px solid #e2bd7c; outline-offset: -4px; }
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.scene[data-instant=true] .shutter, .scene[data-instant=true] .door { transition: none; }
+@media (max-width: 700px) {
+  .bellaReaction { width: 72px; }
+  .bellaReaction[data-world=clothing] { bottom: 56%; }
+  .bellaReaction[data-world=shoes] { bottom: 12%; }
+  .bays { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+  .bay { padding: 0 12px 5%; background-image: linear-gradient(0deg, #100c0870, transparent 40%), url('/media/flagship-foyer.webp'); background-repeat: no-repeat; background-size: 100% 100%, 200% auto; }
+  .bay[data-world=clothing] { background-position: center, left 35%; }
+  .bay[data-world=shoes] { background-position: center, right 35%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shutter, .door, .bay { transition: none; }
+}

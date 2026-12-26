@@ -7,5 +7,5 @@ export default async function StorePage({ params }: { params: Promise<{ world: s
   const { world } = await params;
   if (world !== 'clothing' && world !== 'shoes') notFound();
   const home = await readStorefrontHome(world);
-  return <EditorialHome world={world} {...home} />;
+  return <EditorialHome world={world} {...home} showroomConcept={process.env.NODE_ENV === 'development' || process.env.VERCEL_ENV === 'preview'} />;
 }

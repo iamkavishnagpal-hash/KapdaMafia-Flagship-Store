@@ -71,6 +71,9 @@
 .page[data-world=shoes] .posterWords span+span{-webkit-text-stroke-color:#e8d7b7}
 .page[data-world=shoes] .posterFoot{border-color:#8d7959}
 .page[data-world=shoes] .heroImage{object-fit:contain;background:#292720}
+.conceptArt{position:absolute;inset:0;background-image:url('/media/flagship-foyer.webp');background-size:200% auto;background-repeat:no-repeat;background-position:left center}
+.page[data-world=shoes] .conceptArt{background-position:right center;filter:sepia(.08) saturate(.85)}
+.conceptArt span{position:absolute;bottom:14px;right:14px;background:#171410e8;color:#f4f3ef;padding:6px 9px;font:600 11px Arial,sans-serif}
 .social{max-width:1920px;margin:auto;padding:clamp(32px,4vw,72px) clamp(24px,5.5vw,104px) 64px;border-top:1px solid var(--border)}
 .socialGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,32px)}
 .socialItem{min-width:0}
@@ -83,3 +86,8 @@
 @media(max-width:760px){.socialGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.socialGrid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.socialImage img{transition:none}}
+
+.bellaNote{display:flex;align-items:center;gap:18px;max-width:1920px;margin:auto;padding:20px clamp(24px,5.5vw,104px);border-top:1px solid var(--border)}
+.bellaNote>span{width:70px;flex:none}
+.bellaNote p{margin:4px 0}
+.bellaNote button{min-height:44px;padding:0 12px;border:1px solid var(--border);background:transparent;color:var(--ink);cursor:pointer}

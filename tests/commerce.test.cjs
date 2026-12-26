@@ -193,7 +193,7 @@ test('checkout remains disabled without approved published legal policies', () =
   } finally { for(const k of keys) if(before[k]===undefined) delete process.env[k]; else process.env[k]=before[k]; }
 });
 test('test refund adapter binds idempotency, receipt and provider amount', async () => {
-  const { submitRazorpayTestRefund, fetchRazorpayTestRefund } = load('src/lib/commerce/razorpay-refund-test.ts');
+  const { submitRazorpayTestRefund, fetchRazorpayTestRefund } = load('src/lib/commerce/razorpay-refunds.ts');
   const claim = { refundId:'00000000-0000-4000-8000-000000000001', paymentId:'pay_QA', amount:10000, currency:'INR' };
   const credentials = { keyId:'rzp_test_QA', secret:'test-secret' };
   const provider = { id:'rfnd_QA', payment_id:'pay_QA', amount:10000, currency:'INR', receipt:claim.refundId, status:'pending' };

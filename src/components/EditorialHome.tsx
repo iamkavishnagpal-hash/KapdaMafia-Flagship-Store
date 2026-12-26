@@ -5,10 +5,12 @@ import { categoryLabel } from '@/lib/commerce/catalog-categories';
 import styles from './EditorialHome.module.css';
 import CatalogCard from './CatalogCard';
 import SocialFeatures from './SocialFeatures';
+import AskBellaButton from './AskBellaButton';
+import BellaPortrait from './BellaPortrait';
 import type { SocialFeature } from '@/lib/commerce/social-features';
 
 // Only the server's approved catalog supplies product imagery and prices.
-export default function EditorialHome({ products, unavailable, campaign, social = [], world = 'clothing' }: { products: Product[]; unavailable: boolean; campaign?: HomeCampaign | null; social?: SocialFeature[]; world?: 'clothing' | 'shoes' }) {
+export default function EditorialHome({ products, unavailable, campaign, social = [], world = 'clothing', showroomConcept = false }: { products: Product[]; unavailable: boolean; campaign?: HomeCampaign | null; social?: SocialFeature[]; world?: 'clothing' | 'shoes'; showroomConcept?: boolean }) {
   const collectionUrl = world === 'shoes' ? '/collection?world=shoes' : '/collection?world=clothing';
   const productUrl = (slug: string) => '/product/' + slug + (world === 'shoes' ? '?world=shoes' : '');
   const productHero = products.find(p => p.variants.some(v => v.images.some(i => i.view === 'hero')));
@@ -32,6 +34,10 @@ export default function EditorialHome({ products, unavailable, campaign, social 
           ) : hero ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={hero.url} alt={hero.alt} fetchPriority="high" className={styles.heroImage} />
+          ) : showroomConcept ? (
+            <div className={styles.conceptArt} role="img" aria-label={world === 'shoes' ? 'Footwear showroom concept artwork' : 'Clothing showroom concept artwork'}>
+              <span>Showroom concept</span>
+            </div>
           ) : (
             <div className={styles.poster} aria-hidden="true">
               <div className={styles.posterWords}><span>{world === 'shoes' ? 'SHOES' : 'KAPDA'}</span><span>MAFIA</span></div>
@@ -71,6 +77,10 @@ export default function EditorialHome({ products, unavailable, campaign, social 
         })}</div>}
       </section>}
       <SocialFeatures features={social} world={world} />
+    {showroomConcept && <aside className={styles.bellaNote}>
+        <BellaPortrait /><div><p className={styles.eyebrow}>THE LITTLE BOSS / BELLA</p>
+          <p>Need a hand finding your fit?</p><AskBellaButton /></div>
+      </aside>}
     </div>
   );
 }

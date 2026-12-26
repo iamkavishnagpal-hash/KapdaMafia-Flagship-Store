@@ -6,6 +6,7 @@ import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/lib/commerce/wishlist';
 import styles from './ProductDetail.module.css';
 import ProductGallery from './ProductGallery';
+import AskBellaButton from './AskBellaButton';
 import SizeGuide from './SizeGuide';
 import FootwearSizeGuide from './FootwearSizeGuide';
 import { RecordProductView } from './RecentlyViewed';
@@ -36,6 +37,7 @@ export default function ProductDetail({ product, preview = false, onPreviewAdd, 
   return <div className={styles.wrap}>
     {!preview && <RecordProductView id={product.id} />}
     <nav aria-label="Breadcrumb" className={styles.crumb}><Link href={product.storeWorld === 'shoes' ? '/store/shoes' : '/store/clothing'}>Home</Link> / <Link href={'/collection?world=' + (product.storeWorld === 'shoes' ? 'shoes' : 'clothing')}>Collection</Link> / {product.name}</nav>
+    {!preview && <p><AskBellaButton>Ask Bella about sizing</AskBellaButton></p>}
     <div className={styles.layout}>
       <ProductGallery images={variant.images} index={imageIndex} onIndex={setImageIndex} />
       <section className={styles.details}>

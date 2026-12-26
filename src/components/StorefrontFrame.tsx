@@ -11,11 +11,11 @@ import WorldSelectorModal from '@/components/WorldSelectorModal';
 import JourneyShell from '@/components/JourneyShell';
 import FlagshipGateway from '@/components/FlagshipGateway';
 
-export function StorefrontFrame({ children }: { children: React.ReactNode }) {
+export function StorefrontFrame({ children, bellaConcept = false }: { children: React.ReactNode; bellaConcept?: boolean }) {
   const pathname = usePathname();
   if (pathname === '/design-preview') return <>{children}</>;
-  const isJourney = pathname === '/store' || pathname === '/gateway' || pathname?.startsWith('/store/') || pathname === '/' || pathname === '/collection' || pathname === '/shop' || pathname?.startsWith('/product/') || ['/cart', '/checkout', '/track-order', '/wishlist', '/account', '/lookbook', '/ai-fit', '/try-on', '/returns', '/support', '/privacy', '/terms', '/design-preview'].includes(pathname || '');
-  if (isJourney) return <JourneyShell>{children}{pathname === '/' && <FlagshipGateway />}</JourneyShell>;
+  const isJourney = pathname === '/store' || pathname === '/gateway' || pathname?.startsWith('/store/') || pathname === '/' || pathname === '/collection' || pathname === '/shop' || pathname?.startsWith('/product/') || ['/cart', '/checkout', '/track-order', '/wishlist', '/account', '/lookbook', '/ai-fit', '/try-on', '/returns', '/support', '/privacy', '/terms', '/design-preview', '/bella'].includes(pathname || '');
+  if (isJourney) return <JourneyShell>{children}{pathname === '/' && <FlagshipGateway bellaConcept={bellaConcept} />}</JourneyShell>;
   const isOsRoute = pathname?.startsWith('/os');
 
   // If inside the OS Command Centre, bypass storefront chrome entirely

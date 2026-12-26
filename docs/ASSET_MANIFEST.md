@@ -1,0 +1,9 @@
+# Asset manifest
+
+| File | Source and rights | Size | Use and approval |
+| --- | --- | --- | --- |
+| public/media/flagship-shutter.jpg | Owner-supplied shutter artwork | 1024 × 576 | Approved entrance direction. Confirm underlying artwork rights before public launch. |
+| public/media/flagship-foyer.webp | Existing conceptual showroom artwork | 1600 × 900 | Development and preview only. Concept, not verified physical-store photography. |
+| public/assets/bella/character/concept-sitting.webp | Generated character concept | 872 × 900, 157,224 bytes | Development and preview only. Commercial approval and real Bella references required. |
+
+See ASSET_REGISTER.md for the existing crest and product-media provenance. Real storefront photography, product imagery and Bella reference poses remain outstanding. No generated products are published.

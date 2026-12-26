@@ -60,3 +60,12 @@ Seventeen commerce unit tests passed. Scoped TypeScript and ESLint passed.
 The isolated browser fixture covered front/back controls, account and checkout
 flows and responsive routes. Owner-approved legal text is required before
 checkout can be enabled.
+
+
+## Cinematic entrance and Bella checkpoint
+
+- Local Chromium passed 12 viewport widths from 320 to 2560 pixels, store selection, direct links, reduced motion, asset fallback, games and bag review. Screenshots are in artifacts/visual-qa/bella-master.
+- The isolated Bella API fixture passed search, stock, budget, origin and invalid inference output checks. Its provider and catalogue are test doubles.
+- Scoped TypeScript and ESLint passed. 27 Node tests passed after correcting a stale refund test import.
+- The full webpack production build failed in this environment because Google Fonts DNS was unavailable for the independently owned OS layout. Production build verification remains open.
+- Real AI inference, migration 023 on staging, real device and Safari testing, full accessibility and load testing remain open. No live payment, database migration or production release was initiated.

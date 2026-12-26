@@ -52,6 +52,7 @@ export default function JourneyNav({ theme, onToggleTheme }: { theme: 'light' | 
             <Link href="/gateway" onClick={close}>Flagship entrance ↗</Link>
           </div>
         </details>
+        <Link href="/bella" onClick={close}>Bella’s World</Link>
         <Link href="/wishlist" onClick={close}>Wishlist</Link>
         <Link href="/account" onClick={close}>Account</Link>
         <Link href="/track-order" aria-current={path === '/track-order' ? 'page' : undefined} onClick={close}>Track order</Link>

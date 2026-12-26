@@ -10,3 +10,7 @@
   .footer strong{grid-column:1/-1;margin-bottom:12px}
   .footer a{display:flex;align-items:center;min-height:44px}
 }
+
+@media(max-width:600px){
+  .shell:has(nav[aria-label="Quick shopping navigation"]){padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+}
