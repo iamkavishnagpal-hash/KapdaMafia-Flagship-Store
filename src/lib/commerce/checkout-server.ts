@@ -1,18 +1,22 @@
 import { createHash } from 'node:crypto';
+import { approvedServiceablePins } from './shipping-coverage';
 export const hash = (text: string) => createHash('sha256').update(text).digest('hex');
 export const uuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 export const token = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{64}$/i.test(v);
 export const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 export function checkoutConfig() {
   const location = process.env.COMMERCE_WEBSITE_LOCATION_ID;
-  const shipping = Number(process.env.COMMERCE_SHIPPING_PAISE ?? NaN);
-  const minutes = Number(process.env.COMMERCE_RESERVATION_MINUTES ?? NaN);
+  const shippingRaw = process.env.COMMERCE_SHIPPING_PAISE || '';
+  const minutesRaw = process.env.COMMERCE_RESERVATION_MINUTES || '';
+  const shipping = /^(0|[1-9][0-9]*)$/.test(shippingRaw) ? Number(shippingRaw) : NaN;
+  const minutes = /^[1-9][0-9]*$/.test(minutesRaw) ? Number(minutesRaw) : NaN;
+  const serviceablePins = approvedServiceablePins(process.env.COMMERCE_SERVICEABLE_PINCODES, process.env.COMMERCE_SHIPPING_APPROVED);
   if (process.env.COMMERCE_CHECKOUT_ENABLED !== 'true' || process.env.COMMERCE_TAX_INCLUSIVE_APPROVED !== 'true' ||
     process.env.COMMERCE_LEGAL_POLICIES_APPROVED !== 'true' || !process.env.COMMERCE_PRIVACY_POLICY?.trim() ||
     !process.env.COMMERCE_TERMS_OF_SALE?.trim() ||
-    !uuid(location) || !Number.isSafeInteger(shipping) || shipping < 0 || shipping > 10000000 ||
+    !serviceablePins || !uuid(location) || !Number.isSafeInteger(shipping) || shipping < 0 || shipping > 10000000 ||
     !Number.isInteger(minutes) || minutes < 5 || minutes > 1440 || !rpcConfig()) return null;
-  return { location, shipping, minutes };
+  return { location, shipping, minutes, serviceablePins };
 }
 function rpcConfig() {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;

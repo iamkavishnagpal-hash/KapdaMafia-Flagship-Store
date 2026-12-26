@@ -5,7 +5,17 @@ const Module = require('node:module');
 const ts = require('typescript');
 function load(file) {
   const js = ts.transpileModule(fs.readFileSync(file,'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-  const mod = new Module(file, module); mod.filename = file; mod.paths = module.paths; mod._compile(js,file); return mod.exports;
+  const mod = new Module(file, module); mod.filename = file; mod.paths = module.paths;
+  const originalRequire = mod.require.bind(mod);
+  mod.require = id => {
+    if (id.startsWith('.')) {
+      const path = require('node:path');
+      const target = path.resolve(path.dirname(file), id + '.ts');
+      if (fs.existsSync(target)) return load(target);
+    }
+    return originalRequire(id);
+  };
+  mod._compile(js,file); return mod.exports;
 }
 const { parsePublishedCatalog } = load('src/lib/commerce/published-catalog.ts');
 const { hash, uuid, token, sameOrigin } = load('src/lib/commerce/checkout-server.ts');
@@ -165,16 +175,19 @@ test('checkout remains disabled without approved published legal policies', () =
   const { checkoutConfig } = load('src/lib/commerce/checkout-server.ts');
   const keys=['COMMERCE_CHECKOUT_ENABLED','COMMERCE_TAX_INCLUSIVE_APPROVED','COMMERCE_LEGAL_POLICIES_APPROVED',
     'COMMERCE_PRIVACY_POLICY','COMMERCE_TERMS_OF_SALE','COMMERCE_WEBSITE_LOCATION_ID','COMMERCE_SHIPPING_PAISE',
-    'COMMERCE_RESERVATION_MINUTES','NEXT_PUBLIC_SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY'];
+    'COMMERCE_RESERVATION_MINUTES','COMMERCE_SHIPPING_APPROVED','COMMERCE_SERVICEABLE_PINCODES','NEXT_PUBLIC_SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY'];
   const before=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
   try {
     Object.assign(process.env,{COMMERCE_CHECKOUT_ENABLED:'true',COMMERCE_TAX_INCLUSIVE_APPROVED:'true',
       COMMERCE_LEGAL_POLICIES_APPROVED:'false',COMMERCE_PRIVACY_POLICY:'approved fixture',COMMERCE_TERMS_OF_SALE:'approved fixture',
       COMMERCE_WEBSITE_LOCATION_ID:'00000000-0000-4000-8000-000000000001',COMMERCE_SHIPPING_PAISE:'0',
-      COMMERCE_RESERVATION_MINUTES:'10',NEXT_PUBLIC_SUPABASE_URL:'https://example.com',SUPABASE_SERVICE_ROLE_KEY:'test-only'});
+      COMMERCE_RESERVATION_MINUTES:'10',COMMERCE_SHIPPING_APPROVED:'true',COMMERCE_SERVICEABLE_PINCODES:'110001',NEXT_PUBLIC_SUPABASE_URL:'https://example.com',SUPABASE_SERVICE_ROLE_KEY:'test-only'});
     assert.equal(checkoutConfig(),null);
     process.env.COMMERCE_LEGAL_POLICIES_APPROVED='true';
     assert.ok(checkoutConfig());
+    process.env.COMMERCE_SHIPPING_PAISE='';
+    assert.equal(checkoutConfig(),null);
+    process.env.COMMERCE_SHIPPING_PAISE='0';
     process.env.COMMERCE_TERMS_OF_SALE='';
     assert.equal(checkoutConfig(),null);
   } finally { for(const k of keys) if(before[k]===undefined) delete process.env[k]; else process.env[k]=before[k]; }
@@ -238,4 +251,14 @@ test('product SEO uses canonical URLs, real variant availability and safe JSON-L
   const encoded=safeJsonLd(data);
   assert.equal(encoded.includes('<'),false);
   assert.deepEqual(JSON.parse(encoded),data);
+});
+test('shipping coverage requires approval and rejects unsupported or malformed PIN codes', () => {
+  const { approvedServiceablePins, shippingForPin } = load('src/lib/commerce/shipping-coverage.ts');
+  assert.equal(approvedServiceablePins('110001','false'),null);
+  assert.equal(approvedServiceablePins('110001,abc','true'),null);
+  const pins=approvedServiceablePins('110001, 121001','true');
+  assert.equal(shippingForPin(pins,0,'110001'),0);
+  assert.equal(shippingForPin(pins,9900,'121001'),9900);
+  assert.equal(shippingForPin(pins,9900,'999999'),null);
+  assert.equal(shippingForPin(pins,9900,'11000'),null);
 });

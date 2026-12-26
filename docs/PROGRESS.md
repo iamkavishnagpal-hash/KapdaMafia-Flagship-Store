@@ -21,3 +21,5 @@ Curated social features now link approved product media to owner-reviewed Instag
 The physical store visit page now uses an explicitly approved profile for directions, hours, photography and service enquiries.
 
 Published product metadata, structured data, canonical URLs and sitemap/robots routes are implemented. Preview indexing is disabled.
+
+Checkout now requires owner-approved PIN coverage and checks shipping availability before submission. Both payment paths revalidate coverage server-side.

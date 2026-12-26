@@ -91,6 +91,7 @@ async function main() {
     await prepaid.route('https://example.com/**',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"/>'}));
     await prepaid.route('https://checkout.razorpay.com/**',route=>route.fulfill({contentType:'application/javascript',body:
       "window.Razorpay=class {constructor(o){this.o=o} on(){} open(){this.o.handler({razorpay_payment_id:'pay_QA',razorpay_signature:'test-signature'})}};"}));
+    await prepaid.route('**/api/commerce/shipping-quote',route=>route.fulfill({json:{shippingPaise:0}}));
     await prepaid.route('**/api/commerce/checkout',route=>route.fulfill({json:{enabled:true,shippingPaise:0,methods:['cod','razorpay-test']}}));
     let prepaidInput, callbackInput;
     await prepaid.route('**/api/commerce/prepaid',route=>{
@@ -200,6 +201,8 @@ async function main() {
     await summary.getByText('QA garment',{exact:true}).waitFor();
     await summary.getByText('Size M · Qty 1').waitFor();
     await summary.getByRole('link',{name:'Edit bag'}).waitFor();
+    await page.route('**/api/commerce/shipping-quote',route=>route.request().postDataJSON().pincode==='999999'
+      ? route.fulfill({status:422,json:{error:'PIN_NOT_SERVICEABLE'}}) : route.fulfill({json:{shippingPaise:10000}}));
     const submitted=[];
     await page.route('**/api/commerce/checkout',async route=>{
       if(route.request().method()==='GET') return route.fulfill({json:{enabled:true,shippingPaise:10000,methods:['cod']}});
@@ -215,6 +218,11 @@ async function main() {
     await page.getByLabel('City',{exact:true}).fill('Test city');
     await page.getByLabel('State',{exact:true}).fill('Test state');
     await page.getByLabel('PIN code').fill('110001');
+    await page.getByLabel('PIN code').fill('999999');
+    await page.getByText('Delivery is unavailable for this PIN code.').waitFor();
+    assert.equal(await page.getByRole('button',{name:'Place order'}).isDisabled(),true);
+    await page.getByLabel('PIN code').fill('110001');
+    await page.getByText('Delivery available.').waitFor();
     if(audit) await audit(page,'checkout enabled mobile',auditResults);
     await page.screenshot({path:'artifacts/journey-qa/checkout-fixture-mobile.png',fullPage:true});
     await page.setViewportSize({width:1440,height:900});

@@ -88,3 +88,14 @@ Verify address, hours, map URL and the rights to COMMERCE_STORE_IMAGE_URL and
 COMMERCE_STORE_IMAGE_ALT before enabling it. Pickup and local delivery
 enquiries appear only with their respective approval flags. These flags do
 not enable checkout fulfillment options.
+
+## Shipping serviceability
+
+Checkout requires COMMERCE_SHIPPING_APPROVED=true, an explicit comma-separated
+COMMERCE_SERVICEABLE_PINCODES list and a numeric COMMERCE_SHIPPING_PAISE.
+The owner must verify coverage and the flat fee before enabling checkout.
+Both COD and test prepaid revalidate the PIN and fee server-side. The browser
+checks availability before enabling submission. This configuration does not
+connect a carrier or validate the full street address. Refresh coverage when
+carrier serviceability changes. Zone-specific pricing requires a future
+approved shipping contract.

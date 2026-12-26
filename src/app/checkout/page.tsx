@@ -28,6 +28,32 @@ export default function CheckoutPage() {
   const [recoveryError, setRecoveryError] = useState(false);
   const [recovered, setRecovered] = useState(false);
   const [method, setMethod] = useState<Method>('cod');
+  const [pin, setPin] = useState('');
+  const [quote, setQuote] = useState<{ pin: string; shippingPaise: number } | null>(null);
+  const [quoteMessage, setQuoteMessage] = useState('');
+  const [quoteAttempt, setQuoteAttempt] = useState(0);
+  function changePin(value: string) {
+    setPin(value); setQuote(null);
+    setQuoteMessage(/^[1-9][0-9]{5}$/.test(value) ? 'Checking delivery availability…' : '');
+  }
+  useEffect(() => {
+    if (!config?.enabled || !/^[1-9][0-9]{5}$/.test(pin)) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        try {
+          const response = await fetch('/api/commerce/shipping-quote', { method: 'POST',
+            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pincode: pin }), signal: controller.signal });
+          const data = await response.json();
+          if (controller.signal.aborted) return;
+          if (response.status === 422) { setQuoteMessage('Delivery is unavailable for this PIN code.'); return; }
+          if (!response.ok || !Number.isSafeInteger(data.shippingPaise) || data.shippingPaise < 0) throw Error('Quote unavailable');
+          setQuote({ pin, shippingPaise: data.shippingPaise }); setQuoteMessage('Delivery available.');
+        } catch { if (!controller.signal.aborted) setQuoteMessage('Delivery availability could not be checked. Try entering the PIN again.'); }
+      })();
+    }, 200);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [pin, config?.enabled, quoteAttempt]);
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
   const [paymentPending, setPaymentPending] = useState(false);
@@ -94,6 +120,7 @@ export default function CheckoutPage() {
   function applySavedAddress(id: string) {
     const address = addresses.find(a => a.id === id)?.address;
     if (!address || !formRef.current) return;
+    if (typeof address.pincode === 'string') changePin(address.pincode);
     for (const field of ['name','phone','line1','city','state','pincode']) {
       const input = formRef.current.elements.namedItem(field);
       if (input instanceof HTMLInputElement && typeof address[field] === 'string') input.value = address[field];
@@ -102,6 +129,8 @@ export default function CheckoutPage() {
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!config?.enabled || busy || checking || recoveryError || !items.length) return;
+    const formPin = String(new FormData(event.currentTarget).get('pincode') || '').trim();
+    if (!quote || quote.pin !== formPin) { setError('Check delivery availability for your PIN code first.'); return; }
     if (saved && !sameCheckoutItems(saved.items, items)) {
       setError('Your bag differs from the interrupted checkout. Restore the original items or check the previous order again.'); return;
     }
@@ -112,7 +141,7 @@ export default function CheckoutPage() {
       for (const key of ['name','phone','line1','city','state','pincode']) address[key] = String(form.get(key) || '').trim();
       pending.current = { method: saved?.method || method, key: saved?.key || crypto.randomUUID(), trackingToken: saved?.trackingToken || newToken(),
         items: items.map(i => ({ variantId: i.variantId!, quantity: i.quantity })), address,
-        expectedPaise: saved?.expectedPaise ?? subtotal + (config.shippingPaise || 0) };
+        expectedPaise: saved?.expectedPaise ?? subtotal + quote.shippingPaise };
       if (!saveCheckoutRecovery(pending.current)) {
         pending.current = null; setError('Browser session storage is required to safely submit an order.'); return;
       }
@@ -131,6 +160,11 @@ export default function CheckoutPage() {
         if (result.error === 'IDEMPOTENCY_CONFLICT') {
           setRecoveryError(true);
           setError('Check the previous order before continuing.'); return;
+        }
+        if (result.error === 'PIN_NOT_SERVICEABLE') {
+          pending.current = null; setLocked(false); setSaved(null); clearCheckoutRecovery();
+          setQuote(null); setQuoteMessage('Delivery is unavailable for this PIN code.');
+          setError('Delivery coverage changed. Check your PIN code before trying again.'); return;
         }
         if (result.error === 'STOCK_UNAVAILABLE' || result.error === 'PRICE_CHANGED') {
           pending.current = null; setLocked(false); setSaved(null); clearCheckoutRecovery();
@@ -193,8 +227,11 @@ export default function CheckoutPage() {
         <Link className={styles.secondary} href="/account">Sign in to use saved addresses ↗</Link>)}
       <fieldset disabled={locked}>
         {([['name','Full name','name'],['phone','Phone number','tel'],['line1','Street address','street-address'],['city','City','address-level2'],['state','State','address-level1'],['pincode','PIN code','postal-code']] as const).map(([key,label,auto]) =>
-          <label key={key}>{label}<input name={key} autoComplete={auto} required maxLength={200} inputMode={key === 'pincode' ? 'numeric' : key === 'phone' ? 'tel' : 'text'} pattern={key === 'pincode' ? '[1-9][0-9]{5}' : undefined} /></label>)}
+          <label key={key}>{label}<input name={key} autoComplete={auto} required maxLength={key === 'pincode' ? 6 : 200} onChange={key === 'pincode' ? e => changePin(e.target.value) : undefined} inputMode={key === 'pincode' ? 'numeric' : key === 'phone' ? 'tel' : 'text'} pattern={key === 'pincode' ? '[1-9][0-9]{5}' : undefined} /></label>)}
       </fieldset>
+      {quoteMessage && <p role="status">{quoteMessage}</p>}
+      {!quote && /^[1-9][0-9]{5}$/.test(pin) && <button type="button" className={styles.secondary}
+        onClick={() => { setQuoteMessage('Checking delivery availability…'); setQuoteAttempt(n => n + 1); }}>Check PIN again</button>}
       <h2>Payment</h2>
       <div className={styles.paymentMethod}><strong>Cash on delivery</strong><span>Pay when your order is delivered.</span></div>
       {config.methods?.includes('razorpay-test') && <fieldset disabled={locked || !!saved}><legend>Payment method</legend>
@@ -204,7 +241,7 @@ export default function CheckoutPage() {
       {error && <div role="alert"><p>{error}</p><Link className={styles.secondary} href="/cart">Review bag</Link></div>}
       {saved && <button type="button" className={styles.secondary} disabled={busy} onClick={() => void checkRecovery(saved)}>Check previous order</button>}
       <p>Review the <Link href="/terms" target="_blank" rel="noopener noreferrer">terms of sale</Link> and <Link href="/privacy" target="_blank" rel="noopener noreferrer">privacy policy</Link>.</p>
-      <button className={styles.button} disabled={busy || !!saved && !sameCheckoutItems(saved.items, items)} type="submit">{busy ? 'Submitting…' : locked ? 'Retry same order' : method === 'razorpay-test' ? 'Continue to test payment' : 'Place order'}</button>
-    </form><OrderSummary items={items} shippingPaise={config.shippingPaise} /></div>}
+      <button className={styles.button} disabled={busy || !quote || !!saved && !sameCheckoutItems(saved.items, items)} type="submit">{busy ? 'Submitting…' : locked ? 'Retry same order' : method === 'razorpay-test' ? 'Continue to test payment' : 'Place order'}</button>
+    </form><OrderSummary items={items} shippingPaise={quote?.shippingPaise} /></div>}
   </div>;
 }
