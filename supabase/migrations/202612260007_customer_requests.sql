@@ -76,8 +76,8 @@ begin
   insert into commerce.customer_requests(order_id,order_item_id,request_key,kind,quantity,reason)
     values(p_order,p_item,p_key,p_kind,p_quantity,p_reason) returning id into request_id;
   insert into commerce.event_outbox(type,aggregate_id,aggregate_version,correlation_id,payload)
-    values('customer_request.created',request_id,1,p_order,
-      jsonb_build_object('requestId',request_id,'orderId',p_order,'kind',p_kind));
+    values('return.updated',request_id,1,p_order,
+      jsonb_build_object('returnId',request_id,'orderId',p_order,'status','requested'));
   return jsonb_build_object('requestId',request_id,'status','requested');
 end $$;
 revoke all on function public.commerce_request_options_v1(uuid,text) from public;

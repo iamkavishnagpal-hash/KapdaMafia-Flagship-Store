@@ -25,7 +25,7 @@ async function main() {
     };
     const db = await connect();
     const migrations = fs.readdirSync(path.join(root, 'supabase/migrations')).filter(f => /^20261226.*\.sql$/.test(f)).sort();
-    if (migrations.length !== 10) throw Error('Review migration set before running');
+    if (migrations.length !== 11) throw Error('Review migration set before running');
     for (const file of migrations) {
       await db.query(read('supabase/migrations/' + file));
       console.log('PASS migration', file);
@@ -41,6 +41,8 @@ async function main() {
     console.log('PASS prepaid lifecycle SQL assertions');
     await db.query(read('supabase/tests/customer_accounts.sql'));
     console.log('PASS customer account SQL assertions');
+    await db.query(read('supabase/tests/staff_fulfillment.sql'));
+    console.log('PASS staff fulfillment SQL assertions');
 
     const p = randomUUID(), v = randomUUID(), l = randomUUID(), actor = randomUUID();
     await db.query('INSERT INTO commerce.products(id,slug,title,description,category,world,fit) VALUES($1,$2,$3,$4,$5,$6,$7)', [p,'concurrency-test','Test fixture','Isolated test','tees','clothing','OVERSIZED']);
