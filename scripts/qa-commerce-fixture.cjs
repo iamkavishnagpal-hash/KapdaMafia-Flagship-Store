@@ -175,6 +175,8 @@ async function main() {
     await prepaid.getByLabel('City',{exact:true}).fill('Test city');
     await prepaid.getByLabel('State',{exact:true}).fill('Test state');
     await prepaid.getByLabel('PIN code').fill('110001');
+    await prepaid.getByRole('button',{name:'Review order'}).click();
+    await prepaid.getByRole('heading',{name:'Review your order'}).waitFor();
     await prepaid.getByRole('button',{name:'Continue to test payment'}).click();
     await prepaid.getByRole('heading',{name:'Order received'}).waitFor();
     assert.equal(prepaidInput.method,'razorpay-test');
@@ -216,12 +218,14 @@ async function main() {
       await buy.getByLabel('PIN code').fill('110001');
     }
     await fillBuy();
+    await buy.getByRole('button',{name:'Review order'}).click();
     await buy.getByRole('button',{name:'Place order'}).click();
     await buy.getByRole('alert').getByText(/Connection interrupted/).waitFor();
     assert.equal(await buy.evaluate(()=>JSON.parse(sessionStorage.getItem('km_checkout_recovery')).mode),'buy');
     await buy.reload();
     await buy.getByText(/Resume the interrupted checkout/).waitFor();
     await fillBuy();
+    await buy.getByRole('button',{name:'Review order'}).click();
     await buy.getByRole('button',{name:'Place order'}).click();
     await buy.getByRole('heading',{name:'Order received'}).waitFor();
     assert.deepEqual(buyRequests[0],buyRequests[1]);
@@ -373,13 +377,18 @@ async function main() {
     await page.getByLabel('PIN code').fill('110001');
     await page.getByLabel('PIN code').fill('999999');
     await page.getByText('Delivery is unavailable for this PIN code.').waitFor();
-    assert.equal(await page.getByRole('button',{name:'Place order'}).isDisabled(),true);
+    assert.equal(await page.getByRole('button',{name:'Review order'}).isDisabled(),true);
     await page.getByLabel('PIN code').fill('110001');
     await page.getByText('Delivery available.').waitFor();
     if(audit) await audit(page,'checkout enabled mobile',auditResults);
     await page.screenshot({path:path.join(artifactDir,'checkout-fixture-mobile.png'),fullPage:true});
     await page.setViewportSize({width:1440,height:900});
     await page.screenshot({path:path.join(artifactDir,'checkout-fixture-desktop.png'),fullPage:true});
+    await page.getByRole('button',{name:'Review order'}).click();
+    await page.getByRole('heading',{name:'Review your order'}).waitFor();
+    await page.getByRole('button',{name:'Edit delivery or payment'}).click();
+    assert.equal(await page.getByLabel('Full name').inputValue(),'QA Customer');
+    await page.getByRole('button',{name:'Review order'}).click();
     await page.getByRole('button',{name:'Place order'}).click();
     await page.getByRole('alert').getByText(/Pricing changed/).waitFor();
     await page.getByRole('button',{name:'Place order'}).click();
@@ -397,6 +406,7 @@ async function main() {
     await page.getByLabel('City',{exact:true}).fill('Test city');
     await page.getByLabel('State',{exact:true}).fill('Test state');
     await page.getByLabel('PIN code').fill('110001');
+    await page.getByRole('button',{name:'Review order'}).click();
     await page.getByRole('button',{name:'Place order'}).click();
     await page.getByRole('heading',{name:'Order received'}).waitFor();
     assert.equal(submitted.length,3);

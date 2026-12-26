@@ -2,6 +2,8 @@
 
 ## Shopping journey verification
 
+- PASS — checkout review, edit and resubmission, including COD, simulated payment and interrupted checkout recovery. Mobile review screenshot: `artifacts/visual-qa/bella-master/order-review-mobile.jpg`.
+
 - PASS — save, reload, failed availability check and successful restore of a saved cart variant in Chromium.
 
 - PASS — product-card wishlist persistence, size-explicit quick add and bag navigation in the isolated Chromium fixture.

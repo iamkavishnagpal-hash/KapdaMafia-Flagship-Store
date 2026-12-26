@@ -54,6 +54,9 @@ if (!['localhost','127.0.0.1'].includes(new URL(base).hostname)) throw Error('Lo
     await page.getByLabel('PIN code').fill('110001');
     await page.getByText('Delivery available.').waitFor();
     await page.screenshot({path:'artifacts/visual-qa/bella-master/checkout-fixture-mobile.jpg',quality:75});
+    await page.getByRole('button',{name:'Review order'}).click();
+    await page.getByRole('heading',{name:'Review your order'}).waitFor();
+    await page.screenshot({path:'artifacts/visual-qa/bella-master/order-review-mobile.jpg',quality:75,fullPage:true});
     await page.getByRole('button',{name:'Place order'}).click();
     await page.getByRole('button',{name:'Retry same order'}).click();
     await page.getByText('A piece is no longer available. Please update your bag.').waitFor();

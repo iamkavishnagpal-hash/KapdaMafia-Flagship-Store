@@ -20,6 +20,14 @@ export default function CheckoutPage() {
   const { clothingItems, shoeItems, clearCart } = useCart();
   const [buyMode, setBuyMode] = useState(false);
   const [buyItem, setBuyItem] = useState<CartItem | null>(null);
+  const [review, setReview] = useState<Record<string,string> | null>(null);
+  const reviewHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (review) {
+      reviewHeading.current?.focus({ preventScroll: true });
+      reviewHeading.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }, [review]);
   const [config, setConfig] = useState<Config | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -143,6 +151,12 @@ export default function CheckoutPage() {
     if (saved && !sameCheckoutItems(saved.items, items)) {
       setError('Your bag differs from the interrupted checkout. Restore the original items or check the previous order again.'); return;
     }
+    if (!review && !locked) {
+      const form = new FormData(event.currentTarget);
+      const details: Record<string,string> = {};
+      for (const key of ['name','phone','line1','city','state','pincode','notificationEmail']) details[key] = String(form.get(key) || '').trim();
+      setError(''); setReview(details); return;
+    }
     if (!pending.current) {
       if (items.some(i => !i.variantId)) { setError('Remove older bag items and select them again from the collection.'); return; }
       const form = new FormData(event.currentTarget);
@@ -237,6 +251,7 @@ export default function CheckoutPage() {
     !items.length ? <section className={styles.panel}><h2>{buyMode ? 'Selection unavailable' : 'Your bag is empty'}</h2><Link className={styles.button} href="/collection">Explore collection ↗</Link></section> :
     <div className={styles.columns + " " + styles.checkoutColumns}><form ref={formRef} onSubmit={submit} className={styles.form}>
       {saved && <p role="status">Resume the interrupted checkout using the same delivery details and order email, if supplied.</p>}
+      <div className={styles.formFields} hidden={!!review}>
       <h2>Delivery details</h2>
       {config.accountEnabled && !locked && (addresses.length ? <label>Saved address
         <select defaultValue="" onChange={e => applySavedAddress(e.target.value)}><option value="">Enter a new address</option>
@@ -265,10 +280,25 @@ export default function CheckoutPage() {
               </label>)}
         </fieldset> :
         <div className={styles.paymentMethod}><strong>Cash on delivery</strong><span>Pay when your order is delivered.</span></div>}
+      </div>
+      {review && <section className={styles.review} aria-labelledby="review-order-title">
+        <h2 ref={reviewHeading} tabIndex={-1} id="review-order-title">Review your order</h2>
+        <h3>Deliver to</h3><p>{review.name}<br />{review.line1}<br />{review.city}, {review.state} {review.pincode}<br />{review.phone}</p>
+        {review.notificationEmail && <p>Order email · {review.notificationEmail}</p>}
+        <h3>Payment</h3><p>{(saved?.method || method) === 'cod' ? 'Cash on delivery' :
+          (saved?.method || method) === 'razorpay-test' ? 'Razorpay test payment' : 'Pay online'}</p>
+        <div className={styles.mobileReview}>
+          <h3>Items and total</h3>
+          <ul>{items.map(item => <li key={item.id}>{item.name} · Size {item.size} · Qty {item.quantity}</li>)}</ul>
+          <p>Shipping · {quote ? '₹' + (quote.shippingPaise / 100).toLocaleString('en-IN') : 'To be confirmed'}</p>
+          {quote && <strong>Estimated total · ₹{((subtotal + quote.shippingPaise) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</strong>}
+        </div>
+        {!locked && <button type="button" className={styles.secondary} onClick={() => { setReview(null); setError(''); }}>Edit delivery or payment</button>}
+      </section>}
       {error && <div ref={errorRef} tabIndex={-1} role="alert" className={styles.checkoutError}><p>{error}</p><Link className={styles.secondary} href="/cart">Review bag</Link></div>}
       {saved && <button type="button" className={styles.secondary} disabled={busy} onClick={() => void checkRecovery(saved)}>Check previous order</button>}
       <p>Review the <Link href="/terms" target="_blank" rel="noopener noreferrer">terms of sale</Link> and <Link href="/privacy" target="_blank" rel="noopener noreferrer">privacy policy</Link>.</p>
-      <button className={styles.button} disabled={busy || recoveryError || !quote || !!saved && !sameCheckoutItems(saved.items, items)} type="submit">{busy ? 'Submitting…' : locked ? 'Retry same order' : method === 'razorpay-test' ? 'Continue to test payment' : method === 'razorpay-live' ? 'Continue to payment' : 'Place order'}</button>
+      <button className={styles.button} disabled={busy || recoveryError || !quote || !!saved && !sameCheckoutItems(saved.items, items)} type="submit">{busy ? 'Submitting…' : locked ? 'Retry same order' : !review ? 'Review order' : method === 'razorpay-test' ? 'Continue to test payment' : method === 'razorpay-live' ? 'Continue to payment' : 'Place order'}</button>
     </form><OrderSummary items={items} shippingPaise={quote?.shippingPaise} buyMode={buyMode} /></div>}
   </div>;
 }

@@ -64,6 +64,20 @@
 
 @media(min-width:761px){.columns>aside{position:sticky;top:94px;align-self:start}}
 .form h2{margin:0}
+.formFields:not([hidden]){display:flex;flex-direction:column;gap:18px}
+.formFields[hidden]{display:none}
+.review{border:1px solid var(--border);background:var(--surface);padding:clamp(20px,3vw,36px)}
+.review h3{font:700 15px/1.4 Arial,sans-serif;margin:22px 0 4px}
+.review p{font-size:15px;margin:0}
+.review button{margin-top:18px;min-height:44px;background:transparent;border:0;padding:0}
+.review h2:focus{outline:2px solid var(--red);outline-offset:4px}
+.review h2{scroll-margin-top:100px}
+.mobileReview{display:none}
+@media(max-width:760px){
+ .mobileReview{display:block;border-top:1px solid var(--border);margin-top:18px}
+ .mobileReview ul{padding-left:18px;font-size:14px;line-height:1.6}
+ .mobileReview strong{display:block;margin-top:8px;font-size:16px}
+}
 .form fieldset{margin:0}
 .form .button{background:#781a2a;color:#fff}
 

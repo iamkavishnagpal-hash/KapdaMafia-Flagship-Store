@@ -2,6 +2,8 @@
 
 ## Shopping journey checkpoint
 
+Checkout includes an explicit review of delivery and payment details before submission. Customers can return to edit the form; the mobile review also lists selected items, shipping and the estimated total.
+
 Cart Save for Later retains variant and quantity in browser storage. Moving an item back checks the published catalogue for current price and availability, and preserves the saved item if the check fails. Saved-for-later items remain local to the browser.
 
 Product cards now support shared wishlist actions and quick add when exactly one in-stock variant is available. The quick action identifies its colour and size and respects the available quantity.
