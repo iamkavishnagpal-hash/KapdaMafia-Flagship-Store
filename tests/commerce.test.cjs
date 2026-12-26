@@ -159,3 +159,23 @@ test('captured payment lookup verifies provider association and rejects live key
     await assert.rejects(fetchRazorpayTestPayment('pay_QA',creds,async()=>Response.json({...payment,...change})),/PAYMENT_NOT_CAPTURED/);
   }
 });
+
+
+test('checkout remains disabled without approved published legal policies', () => {
+  const { checkoutConfig } = load('src/lib/commerce/checkout-server.ts');
+  const keys=['COMMERCE_CHECKOUT_ENABLED','COMMERCE_TAX_INCLUSIVE_APPROVED','COMMERCE_LEGAL_POLICIES_APPROVED',
+    'COMMERCE_PRIVACY_POLICY','COMMERCE_TERMS_OF_SALE','COMMERCE_WEBSITE_LOCATION_ID','COMMERCE_SHIPPING_PAISE',
+    'COMMERCE_RESERVATION_MINUTES','NEXT_PUBLIC_SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY'];
+  const before=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
+  try {
+    Object.assign(process.env,{COMMERCE_CHECKOUT_ENABLED:'true',COMMERCE_TAX_INCLUSIVE_APPROVED:'true',
+      COMMERCE_LEGAL_POLICIES_APPROVED:'false',COMMERCE_PRIVACY_POLICY:'approved fixture',COMMERCE_TERMS_OF_SALE:'approved fixture',
+      COMMERCE_WEBSITE_LOCATION_ID:'00000000-0000-4000-8000-000000000001',COMMERCE_SHIPPING_PAISE:'0',
+      COMMERCE_RESERVATION_MINUTES:'10',NEXT_PUBLIC_SUPABASE_URL:'https://example.com',SUPABASE_SERVICE_ROLE_KEY:'test-only'});
+    assert.equal(checkoutConfig(),null);
+    process.env.COMMERCE_LEGAL_POLICIES_APPROVED='true';
+    assert.ok(checkoutConfig());
+    process.env.COMMERCE_TERMS_OF_SALE='';
+    assert.equal(checkoutConfig(),null);
+  } finally { for(const k of keys) if(before[k]===undefined) delete process.env[k]; else process.env[k]=before[k]; }
+});

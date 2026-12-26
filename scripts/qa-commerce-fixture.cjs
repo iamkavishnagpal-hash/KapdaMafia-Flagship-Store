@@ -8,7 +8,8 @@ const auditResults=[];
 const fixture = [{
   id:'qa-product',slug:'qa-piece',name:'QA garment',description:'Isolated browser test fixture',tagline:'',
   category:'tees',fit:'OVERSIZED',storeWorld:'clothing',
-  media:[{id:'qa-image',url:'https://example.com/qa-garment.svg',alt:'Test garment',view:'front',provenance:'OWNED'}],
+  media:[{id:'qa-image',url:'https://example.com/qa-garment.svg',alt:'Test garment',view:'front',provenance:'OWNED'},
+    {id:'qa-back',url:'https://example.com/qa-back.svg',alt:'Test back',view:'back',provenance:'OWNED'}],
   variants:[{id:'00000000-0000-4000-8000-000000000011',size:'M',color:'Black',colorHex:'#000000',pricePaise:150000,available:2}]
 }, {
   id:'qa-shoes',slug:'qa-shoes',name:'QA sneaker',description:'Isolated browser test fixture',tagline:'',
@@ -160,6 +161,10 @@ async function main() {
     await page.getByRole('button',{name:'Apply filters'}).click();
     await page.waitForURL('**/collection?**available=1');
     assert.ok(page.url().includes('world=clothing'));
+    const back=page.getByRole('button',{name:'Back view of QA garment'});
+    await back.click();
+    assert.equal(await back.getAttribute('aria-pressed'),'true');
+    await back.click();
     await page.getByRole('link',{name:/QA garment/}).click();
     await page.getByRole('heading',{name:'QA garment'}).waitFor();
     await page.getByRole('button',{name:'M',exact:true}).click();

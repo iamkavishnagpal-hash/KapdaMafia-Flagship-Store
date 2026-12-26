@@ -1,0 +1,17 @@
+.card{position:relative;min-width:0;color:var(--ink)}
+.link{display:block;color:inherit;text-decoration:none}
+.photo{position:relative;aspect-ratio:3/4;overflow:hidden;background:var(--surface)}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .25s}
+.card[data-world=shoes] .photo img{object-fit:contain}
+.reverse{opacity:0}
+.card[data-back=true] .reverse{opacity:1}
+.card[data-back=true] .front{opacity:0}
+@media(hover:hover) and (pointer:fine){.card:not([data-back=true]) .link:hover .reverse{opacity:1}}
+.info{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:12px;font:600 15px/1.35 Arial,sans-serif}
+.info h2,.info h3{font:inherit;margin:0;overflow-wrap:anywhere}
+.info span{white-space:nowrap;font-weight:400}
+.meta{color:var(--muted);font:14px/1.4 Arial,sans-serif;margin:4px 0 0}
+.view{position:absolute;right:8px;top:8px;min-height:36px;padding:6px 10px;border:1px solid var(--border);background:var(--paper);color:var(--ink);font:600 12px Arial,sans-serif;cursor:pointer}
+.link:focus-visible,.view:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+@media(max-width:480px){.info{flex-direction:column;gap:2px}.view{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.photo img{transition:none}}

@@ -203,6 +203,7 @@ export default function CheckoutPage() {
       </fieldset>}
       {error && <div role="alert"><p>{error}</p><Link className={styles.secondary} href="/cart">Review bag</Link></div>}
       {saved && <button type="button" className={styles.secondary} disabled={busy} onClick={() => void checkRecovery(saved)}>Check previous order</button>}
+      <p>Review the <Link href="/terms" target="_blank" rel="noopener noreferrer">terms of sale</Link> and <Link href="/privacy" target="_blank" rel="noopener noreferrer">privacy policy</Link>.</p>
       <button className={styles.button} disabled={busy || !!saved && !sameCheckoutItems(saved.items, items)} type="submit">{busy ? 'Submitting…' : locked ? 'Retry same order' : method === 'razorpay-test' ? 'Continue to test payment' : 'Place order'}</button>
     </form><OrderSummary items={items} shippingPaise={config.shippingPaise} /></div>}
   </div>;

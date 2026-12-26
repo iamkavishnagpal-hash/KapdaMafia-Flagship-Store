@@ -68,3 +68,17 @@ Set `COMMERCE_PUBLIC_ORIGIN` to the HTTPS site origin. Cookies are HttpOnly,
 SameSite=Lax and Secure on HTTPS. Configure edge rate limits for login,
 registration and account mutations before enabling. Guests can shop without
 an account. Linking an order requires its private tracking reference.
+
+## Public support
+
+Set the COMMERCE_SUPPORT_* and COMMERCE_STORE_* values only after the owner
+verifies them. WhatsApp opens a customer-controlled conversation. No automated
+messaging service is implied. The support page hides unconfigured details.
+
+
+## Legal publication gate
+
+Provide owner-approved text in COMMERCE_PRIVACY_POLICY and
+COMMERCE_TERMS_OF_SALE, then set COMMERCE_LEGAL_POLICIES_APPROVED=true.
+Checkout remains unavailable until these values and the other checkout
+configuration are present. The public policy routes render the approved text.

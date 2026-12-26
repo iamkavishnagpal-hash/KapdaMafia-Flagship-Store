@@ -52,6 +52,7 @@ export default function ProductDetail({ product, preview = false, onPreviewAdd, 
         {atLimit && <p role="status" className={styles.sizeHint}>This size has reached the bag limit of {MAX_CART_QUANTITY}.</p>}
         {!size && <p className={styles.sizeHint}>Select a size to add this piece to your bag.</p>}
         {added && <p role="status">{preview ? 'Design interaction verified.' : <>Added to your bag. <Link href="/cart">View bag ↗</Link></>}</p>}
+        {!preview && <Link className={styles.save} href={'/support?topic=product&product=' + product.slug}>Ask about this piece ↗</Link>}
         <div className={styles.spec}><h2>Fit & care</h2><p>Fit · {product.fit}</p>{product.gsm && <p>Fabric weight · {product.gsm} GSM</p>}{[...product.fabricDetails, ...product.careInstructions].map((d,i) => <p key={i}>{d}</p>)}</div>
       </section>
     </div>

@@ -1,2 +1,9 @@
-import { SiteHeader } from '@/components/site-header';
-export default function Page(){return <main><SiteHeader/><section className="mx-auto max-w-5xl px-4 pb-24 pt-28 sm:px-6"><p className="text-xs uppercase tracking-[.3em] text-mafia-red">Kapda Mafia</p><h1 className="font-display text-5xl uppercase md:text-7xl">try-on</h1><div className="mt-8 border border-white/10 bg-mafia-charcoal p-6 text-white/65">Production-ready flow shell with loading, empty, error and integration states documented in BUILD_SPEC.md.</div></section></main>}
+import Link from 'next/link';
+import styles from '@/components/Journey.module.css';
+export default function TryOnPage() {
+  return <div className={styles.wrap}><p className={styles.kicker}>KAPDA MAFIA / FIT</p><h1>Virtual try-on</h1>
+    <section className={styles.panel}><h2>Try-on is currently unavailable</h2>
+      <p>Use the size guidance on each product while virtual try-on is not configured. No photo upload is required.</p>
+      <Link className={styles.button} href="/ai-fit">Size guidance ↗</Link>
+    </section></div>;
+}

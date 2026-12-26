@@ -8,6 +8,8 @@ export function checkoutConfig() {
   const shipping = Number(process.env.COMMERCE_SHIPPING_PAISE ?? NaN);
   const minutes = Number(process.env.COMMERCE_RESERVATION_MINUTES ?? NaN);
   if (process.env.COMMERCE_CHECKOUT_ENABLED !== 'true' || process.env.COMMERCE_TAX_INCLUSIVE_APPROVED !== 'true' ||
+    process.env.COMMERCE_LEGAL_POLICIES_APPROVED !== 'true' || !process.env.COMMERCE_PRIVACY_POLICY?.trim() ||
+    !process.env.COMMERCE_TERMS_OF_SALE?.trim() ||
     !uuid(location) || !Number.isSafeInteger(shipping) || shipping < 0 || shipping > 10000000 ||
     !Number.isInteger(minutes) || minutes < 5 || minutes > 1440 || !rpcConfig()) return null;
   return { location, shipping, minutes };

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { readPublishedCatalog } from '@/lib/commerce/published-catalog';
 import styles from '@/components/Collection.module.css';
 import RecentlyViewed from '@/components/RecentlyViewed';
+import CatalogCard from '@/components/CatalogCard';
 import { matchesCatalogQuery, normalizeCatalogQuery } from '@/lib/commerce/catalog-search';
 import { catalogFilterValues, catalogFilterOptions, matchesCatalogFilters } from '@/lib/commerce/catalog-filters';
 import { catalogCategories } from '@/lib/commerce/catalog-categories';
@@ -62,14 +63,8 @@ export default async function CollectionPage({ searchParams }: { searchParams: P
       </form>
     </details>
     <p className={styles.resultCount}>{products.length} {products.length === 1 ? 'piece' : 'pieces'}</p>
-    {products.length ? <div className={styles.grid}>{products.map(p => {
-      const images = p.variants.flatMap(v => v.images);
-      const front = images.find(i => i.view === 'front') || images[0];
-      const back = images.find(i => i.view === 'back');
-      return <Link key={p.id} href={'/product/' + p.slug + (world === 'shoes' ? '?world=shoes' : '')} className={styles.card}>
-        <div className={styles.photo}>{front && <img src={front.url} alt={front.alt} loading="lazy" />}{back && <img className={styles.back} src={back.url} alt="" loading="lazy" />}</div>
-        <div className={styles.info}><h2>{p.name}</h2><span>₹{p.price.toLocaleString('en-IN')}</span></div></Link>;
-    })}</div> : <div className={styles.empty}><h2>{catalog.status === 'unavailable' ? 'Collection temporarily unavailable' : query || Object.values(filters).some(Boolean) ? 'No matching pieces' : 'No pieces to show yet'}</h2><p>{query || Object.values(filters).some(Boolean) ? 'Try a different search or clear your filters.' : 'Please check back for the latest published collection.'}</p>
+    {products.length ? <div className={styles.grid}>{products.map(p =>
+      <CatalogCard key={p.id} product={p} />)}</div> : <div className={styles.empty}><h2>{catalog.status === 'unavailable' ? 'Collection temporarily unavailable' : query || Object.values(filters).some(Boolean) ? 'No matching pieces' : 'No pieces to show yet'}</h2><p>{query || Object.values(filters).some(Boolean) ? 'Try a different search or clear your filters.' : 'Please check back for the latest published collection.'}</p>
       {(query || Object.values(filters).some(Boolean)) && <Link href={world === 'shoes' || world === 'clothing' ? '/collection?world=' + world : '/collection'}>Clear search and filters</Link>}</div>}
     <RecentlyViewed products={catalog.products.map(p => ({ id: p.id, slug: p.slug, name: p.name, price: p.price,
       image: p.variants[0]?.images.find(i => i.view === 'front') || p.variants[0]?.images[0] }))} />
