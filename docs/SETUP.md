@@ -6,3 +6,9 @@ For local design QA only, set ENABLE_LOCAL_DESIGN_PREVIEW=true and open /design-
 Run node --test tests/commerce.test.cjs and node scripts/qa-journey.cjs. The browser script uses installed Chrome on Windows or CHROME_PATH. It writes screenshots to artifacts/journey-qa.
 
 Configure NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY on the server for catalog access. Never expose the service key to the browser. Checkout additionally requires COMMERCE_WEBSITE_LOCATION_ID, COMMERCE_SHIPPING_PAISE, COMMERCE_RESERVATION_MINUTES, COMMERCE_PUBLIC_ORIGIN, COMMERCE_TAX_INCLUSIVE_APPROVED=true and COMMERCE_CHECKOUT_ENABLED=true. Leave checkout disabled until release gates are met.
+
+## Isolated commerce database tests
+
+Use a disposable local PostgreSQL instance with a user permitted to create databases. The runner creates and drops a uniquely named test database on loopback. It never accepts a remote host. Install the test client outside the project with `npm install --prefix <temporary-directory> --no-save --ignore-scripts pg@8`, then set NODE_PATH to that directory's node_modules, KM_DISPOSABLE_PG=1 and KM_TEST_PG_PORT to the local port. Run `node scripts/test-commerce-postgres.cjs`. KM_TEST_PG_USER defaults to postgres. Supply PGPASSWORD through the environment if required.
+
+Run `node scripts/qa-commerce-fixture.cjs` for the isolated browser fixture. It starts a loopback catalog stub and disables checkout. It requires Chrome or CHROME_PATH.

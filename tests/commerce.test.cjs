@@ -54,3 +54,11 @@ test('catalog search matches all terms across approved product fields', () => {
   assert.equal(matchesCatalogQuery(product, 'black denim'), false);
   assert.equal(matchesCatalogQuery(product, ''), true);
 });
+
+test('recent views are bounded, deduplicated and tolerate invalid storage', () => {
+  const { parseRecent, addRecent } = load('src/lib/commerce/recent-items.ts');
+  assert.deepEqual(parseRecent('{bad'), []);
+  assert.deepEqual(parseRecent('["a",null,"a","b"]'), ['a','b']);
+  assert.deepEqual(addRecent(['b','a'], 'a'), ['a','b']);
+  assert.equal(parseRecent(JSON.stringify(Array.from({length: 20}, (_, i) => String(i)))).length, 8);
+});
