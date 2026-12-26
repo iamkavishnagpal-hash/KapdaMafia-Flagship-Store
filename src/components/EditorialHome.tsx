@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import type { Product } from '@/types/ecommerce';
+import { categoryLabel } from '@/lib/commerce/catalog-categories';
 import styles from './EditorialHome.module.css';
 
 // Only the server's approved catalog supplies product imagery and prices.
 export default function EditorialHome({ products, unavailable }: { products: Product[]; unavailable: boolean }) {
   const campaign = products.find(p => p.variants.some(v => v.images.some(i => i.view === 'hero')));
   const hero = campaign?.variants.flatMap(v => v.images).find(i => i.view === 'hero');
+  const categoryPieces = Array.from(new Map(products.map(p => [p.category, p])).entries());
   return (
     <div className={styles.page}>
       <section className={styles.hero} aria-labelledby="hero-title">
@@ -50,6 +52,20 @@ export default function EditorialHome({ products, unavailable }: { products: Pro
           <p>{unavailable ? 'Please check back shortly.' : 'Approved pieces will appear here when the collection is published.'}</p></div>
         </div>}
       </section>
+      {categoryPieces.length > 0 && <section className={styles.categories} aria-labelledby="category-title">
+        <div className={styles.heading}><div><p className={styles.eyebrow}><span className={styles.line} /> DISCOVER</p>
+          <h2 id="category-title">Shop by category</h2></div></div>
+        <div className={styles.categoryGrid}>{categoryPieces.map(([category, product]) => {
+          const image = product.variants.flatMap(v => v.images).find(i => i.view === 'front') || product.variants[0]?.images[0];
+          return <Link key={category} href={'/collection?category=' + encodeURIComponent(category)} className={styles.categoryCard}>
+            <div className={styles.categoryImage}>{image && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={image.url} alt="" loading="lazy" />
+            )}</div>
+            <div><h3>{categoryLabel(category)}</h3><span aria-hidden="true">↗</span></div>
+          </Link>;
+        })}</div>
+      </section>}
     </div>
   );
 }
