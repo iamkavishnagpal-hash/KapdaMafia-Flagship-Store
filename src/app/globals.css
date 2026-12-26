@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 :root {
+  --font-raleway: Arial, sans-serif;
+  --font-instrument-sans: Arial, sans-serif;
+  --font-playfair: Georgia, serif;
+  --font-spline-mono: monospace;
   --font-primary: var(--font-raleway), var(--font-instrument-sans), sans-serif;
   --font-display: var(--font-playfair), serif;
   --font-headline: var(--font-playfair), serif;
