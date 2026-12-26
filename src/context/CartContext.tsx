@@ -1,6 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import { MAX_CART_QUANTITY, parseStoredCart } from '@/lib/commerce/cart-storage';
 
 export interface CartItem {
   id: string;
@@ -38,53 +39,32 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children, currentWorld }: { children: React.ReactNode; currentWorld: 'clothing' | 'shoes' }) {
-  const [clothingItems, setClothingItems] = useState<CartItem[]>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-      const savedClothing = localStorage.getItem('km_cart_clothing');
-      if (savedClothing) return JSON.parse(savedClothing);
-    } catch {
-      // fallback
-    }
-    return [];
-  });
-
-  const [shoeItems, setShoeItems] = useState<CartItem[]>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-      const savedShoes = localStorage.getItem('km_cart_shoes');
-      if (savedShoes) return JSON.parse(savedShoes);
-    } catch {
-      // fallback
-    }
-    return [];
-  });
-
+  const [clothingItems, setClothingItems] = useState<CartItem[]>([]);
+  const [shoeItems, setShoeItems] = useState<CartItem[]>([]);
+  const [ready, setReady] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const isMountedRef = useRef(false);
 
   useEffect(() => {
-    isMountedRef.current = true;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        setClothingItems(parseStoredCart(localStorage.getItem('km_cart_clothing'), 'clothing'));
+        setShoeItems(parseStoredCart(localStorage.getItem('km_cart_shoes'), 'shoes'));
+      } catch {}
+      setReady(true);
+    });
+    return () => { cancelled = true; };
   }, []);
 
-  // Save changes to localStorage
   useEffect(() => {
-    if (!isMountedRef.current) return;
-    try {
-      localStorage.setItem('km_cart_clothing', JSON.stringify(clothingItems));
-    } catch {
-      // ignore
-    }
-  }, [clothingItems]);
-
+    if (!ready) return;
+    try { localStorage.setItem('km_cart_clothing', JSON.stringify(clothingItems)); } catch {}
+  }, [clothingItems, ready]);
   useEffect(() => {
-    if (!isMountedRef.current) return;
-    try {
-      localStorage.setItem('km_cart_shoes', JSON.stringify(shoeItems));
-    } catch {
-      // ignore
-    }
-  }, [shoeItems]);
+    if (!ready) return;
+    try { localStorage.setItem('km_cart_shoes', JSON.stringify(shoeItems)); } catch {}
+  }, [shoeItems, ready]);
 
   const activeItems = currentWorld === 'shoes' ? shoeItems : clothingItems;
 
@@ -95,9 +75,8 @@ export function CartProvider({ children, currentWorld }: { children: React.React
     updater(prev => {
       const existingIdx = prev.findIndex(p => item.variantId ? p.variantId === item.variantId : p.productId === item.productId && p.size === item.size);
       if (existingIdx > -1) {
-        const next = [...prev];
-        next[existingIdx].quantity += 1;
-        return next;
+        return prev.map((entry, index) => index === existingIdx
+          ? { ...entry, quantity: Math.min(MAX_CART_QUANTITY, entry.quantity + 1) } : entry);
       }
       const newItem: CartItem = {
         ...item,
@@ -119,7 +98,7 @@ export function CartProvider({ children, currentWorld }: { children: React.React
     const update = (prev: CartItem[]) => prev.flatMap(item => {
       if (item.id !== id) return [item];
       const quantity = item.quantity + delta;
-      return quantity > 0 ? [{ ...item, quantity }] : [];
+      return quantity > 0 ? [{ ...item, quantity: Math.min(MAX_CART_QUANTITY, quantity) }] : [];
     });
     setClothingItems(update);
     setShoeItems(update);

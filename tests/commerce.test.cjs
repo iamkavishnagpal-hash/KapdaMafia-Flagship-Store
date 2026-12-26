@@ -102,3 +102,12 @@ test('request bodies are bounded by bytes even without a content length', async 
   await assert.rejects(readBody(new Request('https://store.example',{method:'POST',body:JSON.stringify('₹'.repeat(6000))})));
   await assert.rejects(readBody(new Request('https://store.example',{method:'POST',body:'{}',headers:{'content-length':'16001'}})));
 });
+
+test('stored cart rejects malformed and excessive quantities', () => {
+  const { parseStoredCart, MAX_CART_QUANTITY } = load('src/lib/commerce/cart-storage.ts');
+  const item={id:'a',productId:'p',variantId:'v',name:'Fixture',price:100,image:'/fixture.jpg',size:'M',quantity:1,category:'tees',storeWorld:'clothing'};
+  assert.deepEqual(parseStoredCart(JSON.stringify([item,item,{...item,id:'b',quantity:MAX_CART_QUANTITY+1}]),'clothing'),[item]);
+  assert.deepEqual(parseStoredCart(JSON.stringify([item]),'shoes'),[]);
+  assert.deepEqual(parseStoredCart('{}','clothing'),[]);
+  assert.deepEqual(parseStoredCart('{bad','clothing'),[]);
+});

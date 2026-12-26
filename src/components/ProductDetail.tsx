@@ -9,8 +9,9 @@ import ProductGallery from './ProductGallery';
 import SizeGuide from './SizeGuide';
 import { RecordProductView } from './RecentlyViewed';
 import type { Measurement } from '@/lib/commerce/size-guide';
+import { MAX_CART_QUANTITY } from '@/lib/commerce/cart-storage';
 export default function ProductDetail({ product, preview = false, onPreviewAdd, previewGuide }: { product: Product; preview?: boolean; onPreviewAdd?: (size: string, price: number) => void; previewGuide?: Measurement[] }) {
-  const { addToCart } = useCart();
+  const { addToCart, clothingItems, shoeItems } = useCart();
   const { ids, toggle } = useWishlist();
   const [colorIndex, setColorIndex] = useState(0);
   const [size, setSize] = useState('');
@@ -21,6 +22,9 @@ export default function ProductDetail({ product, preview = false, onPreviewAdd, 
   const selected = variant.sizes.find(s => s.size === size);
   const image = variant.images[imageIndex] || variant.images[0];
   const price = selected?.price ?? product.price;
+  const atLimit = !!selected?.variantId && [...clothingItems, ...shoeItems].some(
+    item => item.variantId === selected.variantId && item.quantity >= MAX_CART_QUANTITY
+  );
   const add = () => {
     if (!selected?.variantId || selected.stock < 1) return;
     if (preview) { setAdded(true); onPreviewAdd?.(size, price); return; }
@@ -43,7 +47,8 @@ export default function ProductDetail({ product, preview = false, onPreviewAdd, 
             previewMeasurements={preview ? previewGuide : undefined} onSelect={s => { setSize(s); setAdded(false); }} />
           <div className={styles.options}>{variant.sizes.map(s => <button key={s.variantId || s.size} disabled={s.stock < 1} aria-pressed={size === s.size} onClick={() => { setSize(s.size); setAdded(false); }}>{s.size}{s.stock < 1 && <span className={styles.srOnly}> — out of stock</span>}</button>)}</div></fieldset>
         <button className={styles.save} aria-pressed={preview ? previewSaved : ids.includes(product.id)} onClick={() => preview ? setPreviewSaved(!previewSaved) : toggle(product.id)}>{(preview ? previewSaved : ids.includes(product.id)) ? 'Saved to wishlist' : 'Save to wishlist'}</button>
-        <button className={styles.add} disabled={!selected?.variantId || selected.stock < 1} onClick={add}>Add to bag</button>
+        <button className={styles.add} disabled={!selected?.variantId || selected.stock < 1 || atLimit} onClick={add}>Add to bag</button>
+        {atLimit && <p role="status" className={styles.sizeHint}>This size has reached the bag limit of {MAX_CART_QUANTITY}.</p>}
         {!size && <p className={styles.sizeHint}>Select a size to add this piece to your bag.</p>}
         {added && <p role="status">{preview ? 'Design interaction verified.' : <>Added to your bag. <Link href="/cart">View bag ↗</Link></>}</p>}
         <div className={styles.spec}><h2>Fit & care</h2><p>Fit · {product.fit}</p>{product.gsm && <p>Fabric weight · {product.gsm} GSM</p>}{[...product.fabricDetails, ...product.careInstructions].map((d,i) => <p key={i}>{d}</p>)}</div>
