@@ -2,7 +2,7 @@
 
 Collection refinements now use published variant sizes, colours, fit and stock. Filter combinations match the same variant. Fifteen commerce unit tests and the isolated browser journey passed, including filter application and 48 viewport checks.
 
-Private customer return and exchange request boundary implemented with owner-approved policy and delivery evidence gates, idempotency and an outbox event. Seven migrations and SQL assertions passed in isolated PGlite. Next implement staff review and fulfillment/refund coordination with approved OS contracts. Staging review and policy approval remain required.
+Private customer return and exchange request boundary implemented with owner-approved policy and delivery evidence gates, idempotency and an outbox event. Seven migrations and SQL assertions passed in isolated PGlite. Checkout refresh recovery now reuses the private idempotency reference without storing address data. Eight migrations passed isolated PGlite SQL assertions; browser tests covered interrupted and recovered checkout. Next implement staff review and fulfillment/refund coordination with approved OS contracts. Staging review and policy approval remain required.
 
 W1 owner-curated campaign projection, modern editorial journey, catalog search, published-category filters, local recently viewed history, checkout summary, cart restoration and tracking presentation are implemented. W2 guarded COD and editorial migrations passed isolated PostgreSQL 17.9 tests, including concurrent reservation and idempotency checks. The opt-in expiry worker and migration also passed isolated tests. Staging verification remains pending.
 

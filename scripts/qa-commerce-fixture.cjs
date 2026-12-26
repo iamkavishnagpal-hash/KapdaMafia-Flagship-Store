@@ -9,12 +9,12 @@ const fixture = [{
   id:'qa-product',slug:'qa-piece',name:'QA garment',description:'Isolated browser test fixture',tagline:'',
   category:'tees',fit:'OVERSIZED',storeWorld:'clothing',
   media:[{id:'qa-image',url:'https://example.com/qa-garment.svg',alt:'Test garment',view:'front',provenance:'OWNED'}],
-  variants:[{id:'qa-variant',size:'M',color:'Black',colorHex:'#000000',pricePaise:150000,available:2}]
+  variants:[{id:'00000000-0000-4000-8000-000000000011',size:'M',color:'Black',colorHex:'#000000',pricePaise:150000,available:2}]
 }, {
   id:'qa-shoes',slug:'qa-shoes',name:'QA sneaker',description:'Isolated browser test fixture',tagline:'',
   category:'sneakers',fit:'REGULAR',storeWorld:'shoes',
   media:[{id:'qa-shoes-image',url:'https://example.com/qa-shoes.svg',alt:'Test sneaker',view:'front',provenance:'OWNED'}],
-  variants:[{id:'qa-shoes-variant',size:'9',color:'Black',colorHex:'#000000',pricePaise:250000,available:2}]
+  variants:[{id:'00000000-0000-4000-8000-000000000012',size:'9',color:'Black',colorHex:'#000000',pricePaise:250000,available:2}]
 }];
 let campaignEnabled = false;
 const server = http.createServer((req,res) => {
@@ -126,11 +126,32 @@ async function main() {
     await page.getByRole('alert').getByText(/Pricing changed/).waitFor();
     await page.getByRole('button',{name:'Place order'}).click();
     await page.getByRole('alert').getByText(/Connection interrupted/).waitFor();
-    await page.getByRole('button',{name:'Retry same order'}).click();
+    await page.route('**/api/commerce/checkout/recover',route=>route.fulfill({json:{data:null}}));
+    await page.reload({waitUntil:'networkidle'});
+    await page.getByText(/Resume the interrupted checkout/).waitFor();
+    await page.getByLabel('Full name').fill('QA Customer');
+    await page.getByLabel('Phone number').fill('9876543210');
+    await page.getByLabel('Street address').fill('Test address');
+    await page.getByLabel('City',{exact:true}).fill('Test city');
+    await page.getByLabel('State',{exact:true}).fill('Test state');
+    await page.getByLabel('PIN code').fill('110001');
+    await page.getByRole('button',{name:'Place order'}).click();
     await page.getByRole('heading',{name:'Order received'}).waitFor();
     assert.equal(submitted.length,3);
     assert.deepEqual(submitted[1],submitted[2]);
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem('km_checkout_recovery')),null);
     assert.equal(submitted[2].expectedPaise,160000);
+    await page.evaluate(entry=>sessionStorage.setItem('km_checkout_recovery',JSON.stringify({
+      key:entry.key,trackingToken:entry.trackingToken,items:entry.items,expectedPaise:entry.expectedPaise
+    })),submitted[1]);
+    await page.unroute('**/api/commerce/checkout/recover');
+    await page.route('**/api/commerce/checkout/recover',route=>route.fulfill({json:{data:{
+      orderId:'00000000-0000-4000-8000-000000000001',status:'pending'}}}));
+    await page.goto(base+'/checkout');
+    await page.getByText(/previous checkout was recovered/).waitFor();
+    await page.getByRole('button',{name:'Keep current bag'}).click();
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem('km_checkout_recovery')),null);
+    assert.equal(submitted.length,3);
     await page.goto(base+'/collection');
     await page.getByRole('heading',{name:'Recently viewed'}).waitFor();
     await page.getByRole('button',{name:'Clear history'}).click();
