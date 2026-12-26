@@ -35,6 +35,9 @@ begin
   again:=public.commerce_refund_prepare_v1(actor,key_id,oid,ver,approval,payload);
   if r<>again then raise exception 'Duplicate intent'; end if;
   fid:=(r->>'refundId')::uuid;
+  if public.commerce_refund_payment_mode_v1(fid) is distinct from 'test' then raise exception 'Refund mode missing'; end if;
+  update commerce.payment_attempts set mode='live' where order_id=oid;
+  if public.commerce_refund_payment_mode_v1(fid) is distinct from 'live' then raise exception 'Refund mode mismatch'; end if;
   perform public.commerce_refund_claim_v1(fid);
   begin
     perform public.commerce_refund_claim_v1(fid); raise exception 'Duplicate claim accepted';

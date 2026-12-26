@@ -19,8 +19,9 @@ function loadCheckout(): Promise<CheckoutConstructor> {
   return loading;
 }
 
-export async function openRazorpayTestCheckout(keyId: string, orderId: string, amount: number): Promise<PaymentResult | null> {
-  if (!/^rzp_test_[A-Za-z0-9]+$/.test(keyId) || !/^order_[A-Za-z0-9]+$/.test(orderId)) throw Error('Test payment required');
+export async function openRazorpayCheckout(keyId: string, orderId: string, amount: number, mode: 'test' | 'live'): Promise<PaymentResult | null> {
+  const validKey = mode === 'test' ? /^rzp_test_[A-Za-z0-9]+$/.test(keyId) : mode === 'live' && /^rzp_live_[A-Za-z0-9]+$/.test(keyId);
+  if (!validKey || !/^order_[A-Za-z0-9]+$/.test(orderId) || !Number.isSafeInteger(amount) || amount < 1) throw Error('Invalid payment session');
   const Checkout = await loadCheckout();
   return new Promise(resolve => {
     const instance = new Checkout({ key: keyId, order_id: orderId, amount, currency: 'INR', name: 'KAPDA MAFIA',
@@ -28,4 +29,8 @@ export async function openRazorpayTestCheckout(keyId: string, orderId: string, a
     instance.on('payment.failed', () => resolve(null));
     instance.open();
   });
+}
+
+export function openRazorpayTestCheckout(keyId: string, orderId: string, amount: number) {
+  return openRazorpayCheckout(keyId, orderId, amount, 'test');
 }

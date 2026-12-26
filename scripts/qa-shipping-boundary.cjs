@@ -4,7 +4,9 @@ const net = require('node:net');
 const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
 
 async function main() {
-  const port = 33222, origin = 'http://127.0.0.1:' + port;
+  const port = Number(process.env.KM_QA_PORT || 33222);
+  if (!Number.isInteger(port) || port < 1024 || port > 65535) throw Error('Invalid local QA port');
+  const origin = 'http://127.0.0.1:' + port;
   await new Promise((resolve,reject) => {
     const probe = net.createServer();
     probe.once('error',reject); probe.listen(port,'127.0.0.1',()=>probe.close(resolve));
@@ -33,9 +35,13 @@ async function main() {
       headers:{origin:requestOrigin,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
     const quote = await post('/api/commerce/shipping-quote',{pincode:'110001'});
     assert.equal(quote.status,200); assert.equal((await quote.json()).shippingPaise,9900);
+    const config = await (await fetch(origin+'/api/commerce/checkout')).json();
+    assert.deepEqual(config.methods,['cod','razorpay-test']);
+    const wrongMode = await post('/api/commerce/prepaid',{method:'razorpay-live'});
+    assert.equal(wrongMode.status,409); assert.equal((await wrongMode.json()).error,'PAYMENT_MODE_CHANGED');
     assert.equal((await post('/api/commerce/shipping-quote',{pincode:'999999'})).status,422);
     assert.equal((await post('/api/commerce/shipping-quote',{pincode:'110001'},'https://other.example')).status,403);
-    const input = {key:'00000000-0000-4000-8000-000000000003',trackingToken:'a'.repeat(64),
+    const input = {method:'razorpay-test',key:'00000000-0000-4000-8000-000000000003',trackingToken:'a'.repeat(64),
       items:[{variantId:'00000000-0000-4000-8000-000000000004',quantity:1}],
       address:{name:'QA',phone:'9876543210',line1:'QA',city:'QA',state:'QA',pincode:'999999'},expectedPaise:10000};
     for (const path of ['/api/commerce/checkout','/api/commerce/prepaid']) {
@@ -45,8 +51,12 @@ async function main() {
     console.log('PASS shipping quote, origin and COD/prepaid serviceability boundaries');
   } finally {
     if (process.platform==='win32') {
-      try { execFileSync('taskkill',['/PID',String(child.pid),'/T','/F'],{stdio:'ignore'}); } catch {}
+      try { execFileSync('taskkill',['/PID',String(child.pid),'/T','/F'],{stdio:'ignore',timeout:10000}); }
+      catch { child.kill(); }
     } else child.kill();
+    child.stdout.destroy();
+    child.stderr.destroy();
+    child.unref();
   }
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
