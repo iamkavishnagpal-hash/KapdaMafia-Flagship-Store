@@ -1,6 +1,9 @@
 'use client';
 import { Suspense, useEffect, useState } from 'react';
 import JourneyNav from './JourneyNav';
+import BellaHost from './BellaHost';
+import AskBellaButton from './AskBellaButton';
+import JourneyMobileNav from './JourneyMobileNav';
 import Link from 'next/link';
 import styles from './JourneyShell.module.css';
 export default function JourneyShell({ children }: { children: React.ReactNode }) {
@@ -16,6 +19,8 @@ export default function JourneyShell({ children }: { children: React.ReactNode }
   return <div className={styles.shell} data-theme={theme}>
     <Suspense fallback={null}><JourneyNav theme={theme} onToggleTheme={toggle} /></Suspense>
     <main>{children}</main>
-    <footer className={styles.footer}><strong>KAPDA MAFIA × SHOES MAFIA</strong><Link href="/account">Account ↗</Link><Link href="/gateway">Stores ↗</Link><Link href="/wishlist">Wishlist ↗</Link><Link href="/lookbook">Lookbook ↗</Link><Link href="/returns">Returns ↗</Link><Link href="/store">Visit store ↗</Link><Link href="/support">Support ↗</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></footer>
+    <BellaHost />
+    <JourneyMobileNav />
+    <footer className={styles.footer}><strong>KAPDA MAFIA × SHOES MAFIA</strong><AskBellaButton /><Link href="/bella">Bella’s World ↗</Link><Link href="/account">Account ↗</Link><Link href="/gateway">Stores ↗</Link><Link href="/wishlist">Wishlist ↗</Link><Link href="/lookbook">Lookbook ↗</Link><Link href="/returns">Returns ↗</Link><Link href="/store">Visit store ↗</Link><Link href="/support">Support ↗</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></footer>
   </div>;
 }

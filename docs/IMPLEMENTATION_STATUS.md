@@ -1,0 +1,16 @@
+# Implementation status
+
+Branch checkpoint for the customer storefront. Mafia OS remains independently owned.
+
+| Area | Status |
+| --- | --- |
+| Gateway | Working locally. Full-viewport shutter, sliding glass layers, store selection and session bypass. |
+| Storefronts | Distinct concept showroom artwork in development and Vercel previews. Production uses approved campaign media or typographic fallback. |
+| Bella | Preview-only character concept and selection reactions. Bella’s World, optional games and bag review implemented. Actual Bella photos and approved animation frames required. |
+| Search and outfits | Catalogue-backed bounded suggestions. Outfit selection uses available tees, cargos and sneakers. Sizes selected on product pages. |
+| Inference | Configuration required. Optional OpenAI-compatible self-hosted endpoint with validated filter output and database request budgets. Model benchmarking and deployment remain open. |
+| Commerce | Existing shared checkout, inventory and order boundaries preserved. Provider, business data and staging acceptance remain launch gates. |
+
+Next checkpoint — apply migration 023 to an authorized staging database, configure and benchmark an approved inference service, verify real product data and device accessibility, then review the preview. No production database changes or releases were made.
+
+Rollback — revert the feature commit on its branch. The additive budget table and RPC can remain unused. Remove them only through a reviewed migration after confirming no callers.

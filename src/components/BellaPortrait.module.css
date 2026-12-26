@@ -1,0 +1,18 @@
+.portrait { display: inline-block; line-height: 0; pointer-events: none; }
+.portrait img { display: block; width: 100%; height: auto; }
+.portrait[data-pose=clothing-reaction] { animation: clothingJump .48s cubic-bezier(.3,.05,.5,1) both; }
+.portrait[data-pose=footwear-reaction] { animation: shoePeek .45s ease-out both; }
+@keyframes clothingJump {
+  0% { transform: translate(-18%, 30%) scale(.96); }
+  45% { transform: translate(0, -12%) scale(1); }
+  75% { transform: translate(0, 2%) scale(1.01,.98); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes shoePeek {
+  from { transform: translateY(45%); }
+  75% { transform: translateY(-3%); }
+  to { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait[data-pose=clothing-reaction], .portrait[data-pose=footwear-reaction] { animation: none; }
+}
