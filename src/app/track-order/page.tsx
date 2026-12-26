@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import styles from '@/components/Journey.module.css';
+import OrderProgress from '@/components/OrderProgress';
 type Tracking = { orderId: string; status: string; createdAt: string; total: number; items: { title: string; quantity: number }[] };
 export default function TrackOrderPage() {
   const [orderId, setOrderId] = useState('');
@@ -33,7 +34,7 @@ export default function TrackOrderPage() {
       {error && <p role="alert">{error}</p>}<button className={styles.button} disabled={busy}>{busy ? 'Searching…' : 'Find order'}</button>
       {trackingToken && <button type="button" className={styles.secondary} onClick={() => setTrackingToken('')}>Clear private reference</button>}
       {trackingToken && <details><summary>View private reference to save securely</summary><p className={styles.secret}>{trackingToken}</p></details>}
-    </form>{data && <aside className={styles.panel} role="status"><h2>{data.status}</h2><p>Order {data.orderId}</p>
+    </form>{data && <aside className={styles.panel} role="status"><h2>Order status</h2><OrderProgress status={data.status} /><p>Order {data.orderId}</p>
       <p>Placed {new Date(data.createdAt).toLocaleDateString('en-IN')}</p>
       {data.items.map((i,n) => <p key={n}>{i.title} × {i.quantity}</p>)}<strong>₹{(data.total / 100).toLocaleString('en-IN')}</strong>
     </aside>}</div><Link className={styles.secondary} href="/collection">Return to collection</Link>
