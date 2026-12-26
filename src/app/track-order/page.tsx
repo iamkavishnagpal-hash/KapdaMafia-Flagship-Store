@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import styles from '@/components/Journey.module.css';
+import JourneyHeader from '@/components/JourneyHeader';
 import OrderProgress from '@/components/OrderProgress';
 type Tracking = { orderId: string; status: string; createdAt: string; total: number; items: { title: string; quantity: number }[] };
 export default function TrackOrderPage() {
@@ -26,7 +27,7 @@ export default function TrackOrderPage() {
       setData(result.data);
     } catch { setError('Unable to connect. Please try again.'); } finally { setBusy(false); }
   }
-  return <div className={styles.wrap}><p className={styles.kicker}>KAPDA MAFIA / ORDERS</p><h1>Track your order</h1>
+  return <div className={styles.wrap}><JourneyHeader stage="tracking" title="Track your order" />
     <div className={styles.columns}><form className={styles.form} onSubmit={search}><h2>Order reference</h2>
       <p>Enter the order ID and private tracking reference supplied at checkout.</p>
       <label>Order ID<input required value={orderId} onChange={e => setOrderId(e.target.value)} /></label>

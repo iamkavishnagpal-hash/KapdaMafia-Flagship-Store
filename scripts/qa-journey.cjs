@@ -20,9 +20,21 @@ let log=''; child.stdout.on('data',x=>log+=x);child.stderr.on('data',x=>log+=x);
    const r=await page.goto(base+route,{waitUntil:'domcontentloaded',timeout:90000});
    if(!r || !r.ok())throw Error(route+' HTTP '+r?.status());
    await page.getByRole('heading',{name:new RegExp(title,'i')}).first().waitFor();
+   if(route==='/checkout') await page.getByText(/Checkout is currently unavailable|Delivery details|Your bag is empty/).first().waitFor();
+   if(['/cart','/checkout','/track-order'].includes(route)) {
+    const current=page.getByRole('navigation',{name:'Shopping journey'}).locator('[aria-current=step]');
+    if(await current.count()!==1) throw Error('Missing journey step: '+route);
+   }
    await page.screenshot({path:path.join(dir,(route==='/'?'home':route.slice(1))+'.png'),fullPage:true});
    console.log('PASS',route);
   }
+  await page.goto(base+'/collection');
+  await page.getByRole('searchbox',{name:'Search collection'}).fill('black tees');
+  await page.getByRole('button',{name:'Search',exact:true}).click();
+  await page.waitForURL('**/collection?q=black+tees');
+  await page.getByRole('heading',{name:'No matching pieces'}).waitFor();
+  await page.getByRole('link',{name:'Clear search and filters'}).click();
+  console.log('PASS catalog search and clear');
   await page.goto(base+'/design-preview',{waitUntil:'domcontentloaded',timeout:90000});
   await page.waitForLoadState('networkidle',{timeout:90000});
   await page.screenshot({path:path.join(dir,'walkthrough-home.png'),fullPage:true});

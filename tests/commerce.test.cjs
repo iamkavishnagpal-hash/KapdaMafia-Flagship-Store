@@ -44,3 +44,13 @@ test('size suggestions use approved garment width without mutating the chart', (
   assert.equal(suggestSize(chart, NaN),undefined);
   assert.equal(chart[0].size,'M');
 });
+
+test('catalog search matches all terms across approved product fields', () => {
+  const { normalizeCatalogQuery, matchesCatalogQuery } = load('src/lib/commerce/catalog-search.ts');
+  const [product] = parsePublishedCatalog([fixture()]);
+  assert.equal(normalizeCatalogQuery('  black   tees '), 'black tees');
+  assert.equal(normalizeCatalogQuery('x'.repeat(200)).length, 100);
+  assert.equal(matchesCatalogQuery(product, 'BLACK oversized tees'), true);
+  assert.equal(matchesCatalogQuery(product, 'black denim'), false);
+  assert.equal(matchesCatalogQuery(product, ''), true);
+});
