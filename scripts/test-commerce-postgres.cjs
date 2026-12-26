@@ -25,7 +25,7 @@ async function main() {
     };
     const db = await connect();
     const migrations = fs.readdirSync(path.join(root, 'supabase/migrations')).filter(f => /^20261226.*\.sql$/.test(f)).sort();
-    if (migrations.length !== 17) throw Error('Review migration set before running');
+    if (migrations.length !== 18) throw Error('Review migration set before running');
     for (const file of migrations) {
       await db.query(read('supabase/migrations/' + file));
       console.log('PASS migration', file);
@@ -60,6 +60,7 @@ async function main() {
     await db.query(read('supabase/tests/color_media.sql'));
     await db.query(read('supabase/tests/catalog_categories.sql'));
     await db.query(read('supabase/tests/collection_pages.sql'));
+    await db.query(read('supabase/tests/storefront_home.sql'));
     console.log('PASS colour media SQL assertions');
 
     const p = randomUUID(), v = randomUUID(), l = randomUUID(), actor = randomUUID();

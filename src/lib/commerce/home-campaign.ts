@@ -13,14 +13,14 @@ export function parseHomeCampaign(value: unknown): HomeCampaign | null {
   return v as HomeCampaign;
 }
 
-export async function readHomeCampaign(): Promise<HomeCampaign | null> {
+export async function readHomeCampaign(world: 'clothing' | 'shoes' = 'clothing'): Promise<HomeCampaign | null> {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!base || !key) return null;
   try {
-    const response = await fetch(base.replace(/\/$/, '') + '/rest/v1/rpc/commerce_home_campaign_v1', {
+    const response = await fetch(base.replace(/\/$/, '') + '/rest/v1/rpc/commerce_home_campaign_world_v1', {
       method: 'POST', headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: '{}', cache: 'no-store', signal: AbortSignal.timeout(8000)
+      body: JSON.stringify({ p_world: world }), cache: 'no-store', signal: AbortSignal.timeout(8000)
     });
     return response.ok ? parseHomeCampaign(await response.json()) : null;
   } catch { return null; }
