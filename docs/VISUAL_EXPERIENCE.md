@@ -7,8 +7,8 @@ the gateway. Direct shopping links bypass it.
 
 ## Current visual checkpoint
 
-The gateway uses the existing shutter artwork at
-`public/media/kapda-mafia-shutter.jpg`. The foyer currently uses architectural
+The gateway uses the owner-supplied shutter image at
+`public/media/flagship-shutter.jpg`. The foyer currently uses architectural
 CSS and typographic signage as a lightweight fallback. The signs and SM mark
 are interface typography, not approved brand logo files. No product or showroom
 photography has been invented. Replace the fallback with owner-approved layered
