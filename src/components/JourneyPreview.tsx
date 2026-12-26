@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { Product } from '@/types/ecommerce';
 import EditorialHome from './EditorialHome';
 import ProductDetail from './ProductDetail';
+import OrderProgress from './OrderProgress';
 import collection from './Collection.module.css';
 import journey from './Journey.module.css';
 import styles from './JourneyPreview.module.css';
@@ -62,7 +63,7 @@ export default function JourneyPreview({ product }: { product: Product }) {
     {step === 'Tracking' && <section className={journey.wrap}><p className={journey.kicker}>KAPDA MAFIA / ORDERS</p><h1>Track your order</h1>
       <div className={journey.columns}><div className={journey.form}><h2>Order reference</h2><p>Secure tracking uses your order ID and private reference.</p>
         <label>Order ID<input disabled placeholder="Preview field" /></label><label>Private tracking reference<input disabled placeholder="Preview field" /></label>
-      </div><aside className={journey.panel}><h2>Order status preview</h2><p>Pending → Processing → Dispatched → Delivered</p><p>Actual status appears from the secure order service.</p></aside></div>
+      </div><aside className={journey.panel}><h2>Order status preview</h2><OrderProgress status="processing" /><p>Illustrative status. Actual status comes from the secure order service.</p></aside></div>
     </section>}
   </div>;
 }
