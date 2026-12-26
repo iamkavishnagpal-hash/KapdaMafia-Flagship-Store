@@ -26,7 +26,7 @@ export default function RecentlyViewed() {
     const ids = parseRecent(raw);
     if (!ids.length) return;
     const controller = new AbortController();
-    fetch('/api/commerce/recent?ids=' + encodeURIComponent(ids.join(',')), { signal: controller.signal })
+    fetch('/api/commerce/catalog-items?ids=' + encodeURIComponent(ids.join(',')), { signal: controller.signal })
       .then(response => response.ok ? response.json() : null)
       .then(data => {
         if (!data || !Array.isArray(data.products)) return;
