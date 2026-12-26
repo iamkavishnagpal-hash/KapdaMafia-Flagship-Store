@@ -4,7 +4,7 @@
 .content{font:15px/1.5 Arial,sans-serif}
 .close{display:block;margin-left:auto;min-height:36px}
 .kicker{font:600 11px Arial,sans-serif;letter-spacing:.2em;color:var(--red)}
-.content h2{font:400 42px/1.1 Georgia,serif;letter-spacing:-.04em;margin:12px 0}
+.content h2{font:700 42px/1.1 Arial,Helvetica,sans-serif;letter-spacing:-.04em;margin:12px 0}
 .content p{color:var(--muted)}
 .content table{width:100%;border-collapse:collapse;margin:18px 0}
 .content th,.content td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--border)}
