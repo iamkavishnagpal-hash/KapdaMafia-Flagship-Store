@@ -262,3 +262,15 @@ test('shipping coverage requires approval and rejects unsupported or malformed P
   assert.equal(shippingForPin(pins,9900,'999999'),null);
   assert.equal(shippingForPin(pins,9900,'11000'),null);
 });
+test('catalog galleries never show another colour front or back', () => {
+  const row=fixture();
+  row.variants.push({...row.variants[0],id:'blue',color:'Blue',colorHex:'#0000ff'});
+  row.media=[{...row.media[0],colorName:'Black'},
+    {...row.media[0],id:'blue-front',url:'https://example.com/blue.jpg',colorName:'Blue'},
+    {...row.media[0],id:'generic-back',view:'back'}];
+  const [product]=parsePublishedCatalog([row]);
+  assert.deepEqual(product.variants[0].images.map(i=>i.id),['m']);
+  assert.deepEqual(product.variants[1].images.map(i=>i.id),['blue-front']);
+  row.media.pop();row.media.pop();
+  assert.throws(()=>parsePublishedCatalog([row]));
+});

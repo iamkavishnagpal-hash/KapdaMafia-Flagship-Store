@@ -15,11 +15,13 @@ export function parsePublishedCatalog(value: unknown): Product[] {
       !isText(row.name) || !isText(row.description) || !isText(row.tagline) || !isText(row.category) || !categories.has(row.category) ||
       !isText(row.fit) || !fits.has(row.fit) || (row.storeWorld !== 'clothing' && row.storeWorld !== 'shoes') ||
       !Array.isArray(row.variants) || !row.variants.length || !Array.isArray(row.media) || !row.media.length) throw new Error('Invalid product');
-    const images: ProductMedia[] = row.media.map(m => {
+    const images: (ProductMedia & { colorName?: string })[] = row.media.map(m => {
       if (!isRecord(m) || !isText(m.id) || !isText(m.url) || !isText(m.alt) || !isText(m.view) || !views.has(m.view) ||
+        (m.colorName != null && (!isText(m.colorName) || !m.colorName.trim())) ||
         (m.provenance !== 'OWNED' && m.provenance !== 'LICENSED') || new URL(m.url).protocol !== 'https:') throw new Error('Invalid media');
-      return { id: m.id, url: m.url, alt: m.alt, view: m.view as ProductMedia['view'], provenance: m.provenance, type: 'image' };
+      return { id: m.id, url: m.url, alt: m.alt, view: m.view as ProductMedia['view'], provenance: m.provenance, type: 'image', ...(isText(m.colorName) ? { colorName: m.colorName } : {}) };
     });
+    const colors = new Set(row.variants.map(v => isRecord(v) && isText(v.color) ? v.color : ''));
     const grouped = new Map<string, Product['variants'][number]>();
     const prices: number[] = [];
     for (const v of row.variants) {
@@ -29,7 +31,10 @@ export function parsePublishedCatalog(value: unknown): Product[] {
       prices.push(price);
       let group = grouped.get(v.color);
       if (!group) {
-        group = { id: v.id, colorName: v.color, colorHex: v.colorHex, sizes: [], images };
+        const colorImages = images.filter(image => image.colorName === v.color ||
+          (!image.colorName && (colors.size === 1 || !['front','back'].includes(image.view))));
+        if (!colorImages.some(image => image.view === 'front')) throw new Error('Missing colour front media');
+        group = { id: v.id, colorName: v.color, colorHex: v.colorHex, sizes: [], images: colorImages };
         grouped.set(v.color, group);
       }
       group.sizes.push({ size: v.size, stock: Number(v.available), variantId: v.id, price });
