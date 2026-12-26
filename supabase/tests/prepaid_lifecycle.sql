@@ -32,7 +32,7 @@ begin
   if (select on_hand from commerce.inventory_balances where variant_id=v and location_id=l) <> 3 or
      (select reserved from commerce.inventory_balances where variant_id=v and location_id=l) <> 0 then raise exception 'Inventory mismatch'; end if;
   if (select count(*) from commerce.inventory_ledger where reference_id=oid) <> 1 then raise exception 'Duplicate ledger'; end if;
-  if (select count(*) from commerce.event_outbox where aggregate_id=oid and type='payment.captured') <> 1 then raise exception 'Duplicate capture event'; end if;
+  if (select count(*) from commerce.event_outbox where aggregate_id=oid and type='payment.confirmed') <> 1 then raise exception 'Duplicate capture event'; end if;
   r:=public.commerce_prepaid_reserve_v1(gen_random_uuid(),'razorpay:late','late-tracking',l,
     jsonb_build_array(jsonb_build_object('variantId',v,'quantity',1)),'{}',0,10,10000);
   oid:=(r->>'orderId')::uuid;

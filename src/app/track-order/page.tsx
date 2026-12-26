@@ -41,6 +41,9 @@ export default function TrackOrderPage() {
       <p className={styles.orderReference}>Order {data.orderId}</p>
       <p>Placed {new Date(data.createdAt).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}</p>
       <OrderProgress status={data.status} />
+      {data.shipment && <div className={styles.trackingItems}><h3>Shipment</h3><p>Reference: {data.shipment.reference}</p>
+        {data.shipment.deliveredAt && <p>Delivered {new Date(data.shipment.deliveredAt).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}</p>}
+      </div>}
       <div className={styles.trackingItems}><h3>Order details</h3>
       {data.items.map((i,n) => <p key={n}>{i.title} × {i.quantity}</p>)}<strong>Total ₹{(data.total / 100).toLocaleString('en-IN')}</strong></div>
     </aside>}</div>{data && <CustomerRequest key={data.orderId} orderId={orderId.trim()} trackingToken={trackingToken.trim()} />}<Link className={styles.secondary} href="/collection">Return to collection</Link>

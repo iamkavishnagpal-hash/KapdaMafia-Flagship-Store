@@ -90,11 +90,14 @@ begin
     if not found then raise exception 'RESERVATION_INVARIANT'; end if;
     insert into commerce.inventory_ledger(variant_id,location_id,signed_quantity,reason,reference_id,actor_id)
       values(i.variant_id,o.location_id,-i.quantity,'payment captured',oid,p_actor);
+    insert into commerce.event_outbox(type,aggregate_id,aggregate_version,correlation_id,payload)
+      values('inventory.committed',i.variant_id,1,oid,jsonb_build_object('variantId',i.variant_id,
+        'locationId',o.location_id,'quantity',i.quantity,'reservationId',oid));
   end loop;
   update commerce.payment_attempts set provider_payment_id=p_payment,state='captured' where order_id=oid;
   update commerce.orders set status='paid',version=version+1 where id=oid;
   insert into commerce.event_outbox(type,aggregate_id,aggregate_version,correlation_id,payload)
-    values('payment.captured',oid,1,oid,jsonb_build_object('orderId',oid,'paymentId',p_payment,'amountPaise',p_amount));
+    values('payment.confirmed',oid,1,oid,jsonb_build_object('orderId',oid,'paymentId',p_payment));
   insert into commerce.event_outbox(type,aggregate_id,aggregate_version,correlation_id,payload)
     values('order.status_changed',oid,o.version+1,oid,jsonb_build_object('orderId',oid,'status','paid'));
   return 'captured';

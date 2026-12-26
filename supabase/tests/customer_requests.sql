@@ -41,7 +41,7 @@ begin
   exception when others then if sqlerrm <> 'QUANTITY_UNAVAILABLE' then raise; end if; end;
   update commerce.delivery_evidence set delivered_at=now()-interval '8 days' where commerce.delivery_evidence.order_id=v_order;
   if jsonb_array_length(public.commerce_request_options_v1(v_order,'tracking')->'kinds') <> 0 then raise exception 'Expired policy exposed'; end if;
-  if (select count(*) from commerce.event_outbox where type='customer_request.created' and correlation_id=v_order) <> 1 then
+  if (select count(*) from commerce.event_outbox where type='return.updated' and correlation_id=v_order) <> 1 then
     raise exception 'Duplicate request event';
   end if;
 end $$;
