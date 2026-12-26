@@ -223,3 +223,19 @@ test('OS preview boundary permits local development only', () => {
   assert.equal(allowLocalOsPreview('production','localhost'),false);
   assert.equal(allowLocalOsPreview('production','kapdamafia.vercel.app'),false);
 });
+test('product SEO uses canonical URLs, real variant availability and safe JSON-LD', () => {
+  const { siteOrigin, productCanonical, productStructuredData, safeJsonLd } = load('src/lib/commerce/seo.ts');
+  assert.equal(siteOrigin('http://evil.test'),'https://kapdamafia.vercel.app');
+  assert.equal(siteOrigin('https://shop.example'),'https://shop.example');
+  assert.equal(siteOrigin('https://user@shop.example'),'https://kapdamafia.vercel.app');
+  const product = {slug:'qa-shoes',storeWorld:'shoes',name:'QA shoe',description:'</script><script>alert(1)</script>',
+    price:100,variants:[{colorName:'Black',images:[{url:'https://example.com/qa.jpg'}],
+      sizes:[{size:'9',stock:0,price:100},{size:'10',stock:2,price:120}]}]};
+  const data=productStructuredData(product,'https://shop.example');
+  assert.equal(productCanonical(product,'https://shop.example'),'https://shop.example/product/qa-shoes?world=shoes');
+  assert.equal(data.offers[0].availability,'https://schema.org/OutOfStock');
+  assert.equal(data.offers[1].price,120);
+  const encoded=safeJsonLd(data);
+  assert.equal(encoded.includes('<'),false);
+  assert.deepEqual(JSON.parse(encoded),data);
+});

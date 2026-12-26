@@ -19,3 +19,5 @@ Refund intent, approval and reconciliation boundaries and a disabled-by-default 
 Curated social features now link approved product media to owner-reviewed Instagram reels per storefront. See commerce/SOCIAL_FEATURES.md.
 
 The physical store visit page now uses an explicitly approved profile for directions, hours, photography and service enquiries.
+
+Published product metadata, structured data, canonical URLs and sitemap/robots routes are implemented. Preview indexing is disabled.

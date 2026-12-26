@@ -76,6 +76,10 @@ async function main() {
     await gateway.goto(base+'/product/qa-shoes');
     await gateway.waitForURL('**/product/qa-shoes?world=shoes');
     await gateway.getByRole('heading',{name:'QA sneaker'}).waitFor();
+    const structured=JSON.parse(await gateway.locator('script[type="application/ld+json"]').textContent());
+    assert.equal(structured.name,'QA sneaker');
+    assert.ok(structured.url.endsWith('/product/qa-shoes?world=shoes'));
+    assert.equal(structured.offers[0].availability,'https://schema.org/InStock');
     await gateway.getByRole('button',{name:'9',exact:true}).click();
     await gateway.getByRole('button',{name:'Add to bag'}).click();
     await gateway.getByRole('link',{name:'Stores',exact:true}).click();

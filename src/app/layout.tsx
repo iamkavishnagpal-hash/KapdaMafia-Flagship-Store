@@ -1,14 +1,16 @@
 import './globals.css';
 import type { Metadata } from 'next';
+import { previewEnvironment, siteOrigin } from '@/lib/commerce/seo';
 import { StorefrontFrame } from '@/components/StorefrontFrame';
 import { AppProviders } from '@/components/AppProviders';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://kapdamafia.vercel.app'),
-  title: 'KAPDA MAFIA | Menswear',
-  description: 'Explore the Kapda Mafia menswear collection.',
+  metadataBase: new URL(siteOrigin()),
+  title: 'KAPDA MAFIA × SHOES MAFIA',
+  ...(previewEnvironment() ? { robots: { index: false, follow: false } } : {}),
+  description: 'Explore Kapda Mafia menswear and Shoes Mafia footwear.',
   icons: { icon: '/brand/kapda-mafia-crest.jpg' },
-  openGraph: { title: 'KAPDA MAFIA', description: 'The Kapda Mafia menswear collection.', siteName: 'KAPDA MAFIA', locale: 'en_IN', type: 'website' }
+  openGraph: { title: 'KAPDA MAFIA × SHOES MAFIA', description: 'Kapda Mafia menswear and Shoes Mafia footwear.', siteName: 'KAPDA MAFIA × SHOES MAFIA', locale: 'en_IN', type: 'website' }
 };
 
 export default function RootLayout({
