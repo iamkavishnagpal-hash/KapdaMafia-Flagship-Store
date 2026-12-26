@@ -13,3 +13,7 @@
 
 - Enabled checkout UI was exercised with intercepted test responses for price changes, interrupted requests, identical idempotent retries and confirmation. No real order or payment was submitted. Desktop and mobile fixture screenshots are generated in artifacts/journey-qa.
 - Owner-curated campaign publication, approval invalidation and rendered campaign navigation passed isolated SQL and browser checks.
+
+## Automated accessibility audit
+
+Run `KM_AXE_AUDIT=1` with `node scripts/qa-commerce-fixture.cjs` using the installed axe-core package. The audit covers the six actual routes in light and dark themes at 390 and 1440 pixels, plus enabled checkout and tracking-result states. Automated checks passed after enlarging the tracking return link. Manual keyboard, screen-reader and real-device testing remain necessary.
