@@ -121,3 +121,15 @@ test('home campaigns require safe approved media and a local product slug', () =
   assert.equal(parseHomeCampaign({...campaign,productSlug:'//other.example'}),null);
   assert.equal(parseHomeCampaign({...campaign,headline:'x'.repeat(61)}),null);
 });
+
+test('expiry worker is opt-in, bounded and validates responses', async () => {
+  const { runExpiryWorker } = require('../scripts/expire-reservations.cjs');
+  assert.deepEqual(await runExpiryWorker({},()=>{throw Error('unexpected');}),{enabled:false,expired:0});
+  const env={COMMERCE_EXPIRY_WORKER_ENABLED:'true',NEXT_PUBLIC_SUPABASE_URL:'https://example.com',
+    SUPABASE_SERVICE_ROLE_KEY:'test-only',COMMERCE_EXPIRY_BATCH:'2',COMMERCE_EXPIRY_MAX_BATCHES:'2'};
+  let calls=0;
+  const result=await runExpiryWorker(env,async()=>{calls++;return Response.json(2);});
+  assert.deepEqual(result,{enabled:true,expired:4}); assert.equal(calls,2);
+  await assert.rejects(runExpiryWorker({...env,COMMERCE_EXPIRY_BATCH:'1001'}));
+  await assert.rejects(runExpiryWorker(env,async()=>Response.json(-1)));
+});

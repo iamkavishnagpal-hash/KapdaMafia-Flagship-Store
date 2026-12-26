@@ -44,7 +44,7 @@ begin
     raise exception 'Expected price rejection';
   exception when others then if sqlerrm <> 'PRICE_CHANGED' then raise; end if; end;
   update commerce.orders set expires_at=now()-interval '1 minute' where id=(result->>'orderId')::uuid;
-  perform commerce.expire_pending_orders_v1(100);
+  perform public.commerce_expire_pending_v1(100);
   if (select reserved from commerce.inventory_balances where variant_id=v and location_id=l) <> 0 then raise exception 'Release failed'; end if;
   update commerce.products set title='Changed' where id=p;
   if (select publication_status from commerce.products where id=p) <> 'draft' then raise exception 'Approval invalidation failed'; end if;

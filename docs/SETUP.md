@@ -16,3 +16,7 @@ Run `node scripts/qa-commerce-fixture.cjs` for the isolated browser fixture. It 
 ## Owner-curated homepage campaigns
 
 After reviewing and applying migration 005 in staging, a trusted administrator can create a draft in `commerce.editorial_campaigns` referencing approved product media. The owner must review the headline, description, image and destination product. The administrator then calls `commerce.publish_editorial_campaign_v1(campaign_id, owner_id)` with the verified owner identity. Editing campaign content returns it to draft. The public projection rechecks product and media approvals and respects the optional schedule. No campaign is seeded.
+
+## Reservation expiry worker
+
+Run `node scripts/expire-reservations.cjs` from a trusted scheduled server environment after migration 006 and operational approval. Set COMMERCE_EXPIRY_WORKER_ENABLED=true, NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY on the server. Optional batch size and batch count are COMMERCE_EXPIRY_BATCH (1–1000) and COMMERCE_EXPIRY_MAX_BATCHES (1–10). The worker retries transient failures at most three times per batch and logs counts only. Schedule and monitor it before enabling checkout. The repository does not activate a scheduler.
