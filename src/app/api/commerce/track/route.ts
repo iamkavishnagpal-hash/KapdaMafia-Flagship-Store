@@ -6,7 +6,7 @@ export async function POST(request: Request) {
   let body: unknown;
   try { body = await readBody(request); } catch { return reply({ error: 'Invalid request' }, 400); }
   if (!record(body) || !uuid(body.orderId) || !token(body.trackingToken)) return reply({ error: 'Invalid reference' }, 400);
-  const result = await rpc('commerce_track_v1', { p_order: body.orderId, p_hash: hash(body.trackingToken) });
+  const result = await rpc('commerce_track_v2', { p_order: body.orderId, p_hash: hash(body.trackingToken) });
   if (!result.ok) return reply({ error: 'Tracking unavailable' }, 503);
   if (!result.data) return reply({ error: 'Order not found' }, 404);
   return reply({ data: result.data });
