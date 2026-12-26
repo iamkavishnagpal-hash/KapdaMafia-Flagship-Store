@@ -7,6 +7,8 @@ import JourneyHeader from '@/components/JourneyHeader';
 import OrderSummary from '@/components/OrderSummary';
 import { openRazorpayCheckout } from '@/lib/commerce/razorpay-browser';
 import { readCheckoutRecovery, saveCheckoutRecovery, clearCheckoutRecovery, sameCheckoutItems, type CheckoutRecovery } from '@/lib/commerce/checkout-recovery';
+import { readBuyNow, clearBuyNow } from '@/lib/commerce/buy-now';
+import type { CartItem } from '@/context/CartContext';
 type Method = 'cod' | 'razorpay-test' | 'razorpay-live';
 type Config = { enabled: boolean; shippingPaise?: number; methods?: Method[]; accountEnabled?: boolean; notificationsEnabled?: boolean };
 type SavedAddress = { id: string; label: string; address: Record<string,string> };
@@ -15,7 +17,9 @@ function newToken() {
   return Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2,'0')).join('');
 }
 export default function CheckoutPage() {
-  const { clothingItems, shoeItems, clothingTotal, shoeTotal, clearCart } = useCart();
+  const { clothingItems, shoeItems, clearCart } = useCart();
+  const [buyMode, setBuyMode] = useState(false);
+  const [buyItem, setBuyItem] = useState<CartItem | null>(null);
   const [config, setConfig] = useState<Config | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -91,13 +95,16 @@ export default function CheckoutPage() {
     queueMicrotask(() => {
       if (cancelled) return;
       const entry = readCheckoutRecovery();
+      const isBuy = entry ? entry.mode === 'buy' : new URLSearchParams(window.location.search).get('buy') === '1';
+      setBuyMode(isBuy);
+      if (isBuy) setBuyItem(readBuyNow());
       if (entry) void checkRecovery(entry);
       else setChecking(false);
     });
     return () => { cancelled = true; };
   }, [checkRecovery]);
-  const items = [...clothingItems, ...shoeItems];
-  const subtotal = Math.round((clothingTotal + shoeTotal) * 100);
+  const items = buyMode ? (buyItem ? [buyItem] : []) : [...clothingItems, ...shoeItems];
+  const subtotal = items.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0);
   useEffect(() => {
     const controller = new AbortController();
     fetch('/api/commerce/checkout', { signal: controller.signal }).then(r => r.json()).then(setConfig).catch(() => { if (!controller.signal.aborted) setConfig({ enabled: false }); });
@@ -145,7 +152,7 @@ export default function CheckoutPage() {
       pending.current = { method: saved?.method || method, key: saved?.key || crypto.randomUUID(), trackingToken: saved?.trackingToken || newToken(),
         items: items.map(i => ({ variantId: i.variantId!, quantity: i.quantity })), address, ...(notificationEmail ? { notificationEmail } : {}),
         expectedPaise: saved?.expectedPaise ?? subtotal + quote.shippingPaise };
-      if (!saveCheckoutRecovery(pending.current)) {
+      if (!saveCheckoutRecovery({ ...pending.current, ...(buyMode ? { mode: 'buy' as const } : {}) })) {
         pending.current = null; setError('Browser session storage is required to safely submit an order.'); return;
       }
       setSaved(pending.current);
@@ -199,15 +206,17 @@ export default function CheckoutPage() {
       try { sessionStorage.setItem('km_last_order', JSON.stringify({ orderId: id, trackingToken: pending.current.trackingToken })); } catch {}
       clearCheckoutRecovery(); setSaved(null);
       setPrivateReference(pending.current.trackingToken);
-      clearCart('clothing'); clearCart('shoes'); setOrderId(id);
+      if (buyMode) clearBuyNow();
+      else { clearCart('clothing'); clearCart('shoes'); }
+      setOrderId(id);
     } catch { setError('Connection interrupted. Retry to check the same request without creating a duplicate.'); }
     finally { setBusy(false); }
   }
   if (orderId) return <div className={styles.wrap}><p className={styles.kicker}>KAPDA MAFIA / ORDER</p><h1>Order received</h1>
     <div className={styles.panel}><h2>Reference</h2><p>{orderId}</p><p>Save this private tracking reference securely.</p><p className={styles.secret}>{privateReference}</p>
       {recovered && saved && <p>Your previous checkout was recovered. Review your bag before placing another order.</p>}
-      {recovered && saved && sameCheckoutItems(saved.items, items) && <button className={styles.secondary} onClick={() => { clearCart('clothing'); clearCart('shoes'); clearCheckoutRecovery(); setSaved(null); }}>Clear purchased bag</button>}
-      {recovered && saved && <button className={styles.secondary} onClick={() => { clearCheckoutRecovery(); setSaved(null); }}>Keep current bag</button>}
+      {recovered && saved && !saved.mode && sameCheckoutItems(saved.items, items) && <button className={styles.secondary} onClick={() => { clearCart('clothing'); clearCart('shoes'); clearCheckoutRecovery(); setSaved(null); }}>Clear purchased bag</button>}
+      {recovered && saved && <button className={styles.secondary} onClick={() => { if (saved.mode === 'buy') clearBuyNow(); clearCheckoutRecovery(); setSaved(null); }}>Keep current bag</button>}
       <Link className={styles.button} href="/track-order">Track order ↗</Link></div></div>;
   return <div className={styles.wrap}><JourneyHeader stage="checkout" title="Checkout" />
     {paymentReview && saved ? <section className={styles.panel}><h2>Order needs review</h2>
@@ -225,7 +234,7 @@ export default function CheckoutPage() {
       <Link className={styles.secondary} href="/cart">Return to bag</Link></section>
       <OrderSummary items={items} />
     </div> :
-    !items.length ? <section className={styles.panel}><h2>Your bag is empty</h2><Link className={styles.button} href="/collection">Explore collection ↗</Link></section> :
+    !items.length ? <section className={styles.panel}><h2>{buyMode ? 'Selection unavailable' : 'Your bag is empty'}</h2><Link className={styles.button} href="/collection">Explore collection ↗</Link></section> :
     <div className={styles.columns + " " + styles.checkoutColumns}><form ref={formRef} onSubmit={submit} className={styles.form}>
       {saved && <p role="status">Resume the interrupted checkout using the same delivery details and order email, if supplied.</p>}
       <h2>Delivery details</h2>
@@ -260,6 +269,6 @@ export default function CheckoutPage() {
       {saved && <button type="button" className={styles.secondary} disabled={busy} onClick={() => void checkRecovery(saved)}>Check previous order</button>}
       <p>Review the <Link href="/terms" target="_blank" rel="noopener noreferrer">terms of sale</Link> and <Link href="/privacy" target="_blank" rel="noopener noreferrer">privacy policy</Link>.</p>
       <button className={styles.button} disabled={busy || recoveryError || !quote || !!saved && !sameCheckoutItems(saved.items, items)} type="submit">{busy ? 'Submitting…' : locked ? 'Retry same order' : method === 'razorpay-test' ? 'Continue to test payment' : method === 'razorpay-live' ? 'Continue to payment' : 'Place order'}</button>
-    </form><OrderSummary items={items} shippingPaise={quote?.shippingPaise} /></div>}
+    </form><OrderSummary items={items} shippingPaise={quote?.shippingPaise} buyMode={buyMode} /></div>}
   </div>;
 }

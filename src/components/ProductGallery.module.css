@@ -1,6 +1,9 @@
 .gallery{min-width:0}
 .photo{position:relative;aspect-ratio:4/5;background:var(--surface);touch-action:pan-y}
 .photo img{width:100%;height:100%;object-fit:contain}
+.unavailable{display:grid;place-items:center;width:100%;height:100%;color:var(--muted);font:14px Arial,sans-serif}
+.thumbs button span{font:12px Arial,sans-serif;color:var(--muted)}
+@media(min-width:761px){.photo{max-height:min(78vh,1000px)}}
 .zoom,.close,.arrows button{background:var(--paper);color:var(--ink);border:1px solid var(--border);cursor:pointer;min-height:42px;padding:8px 12px;font:600 13px Arial,sans-serif}
 .zoom{position:absolute;right:12px;bottom:12px}
 .controls,.thumbs,.arrows{display:flex;align-items:center;gap:10px;flex-wrap:wrap}

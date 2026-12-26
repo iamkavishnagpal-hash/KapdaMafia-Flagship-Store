@@ -2,6 +2,9 @@
 
 ## Shopping journey verification
 
+- PASS — Buy Now isolation and interrupted recovery in the Chromium fixture. The existing bag remained intact and the submitted variant and quantity matched the selection.
+- Product screenshots in `artifacts/visual-qa/journey-full/` use labelled QA illustrations. They do not establish production photography quality.
+
 - PASS — isolated Chromium commerce fixture, including store switching, product discovery, wishlist, bag, checkout retry, tracking privacy reset and 48 route/viewport checks.
 - PASS — `scripts/qa-shopping-journey.cjs` across 320, 390, 768, 1440 and 1920px; checkout retry uses intercepted requests.
 - PASS — 30 Node tests, scoped TypeScript and scoped ESLint. ESLint reported a React version detection warning in the shared dependency environment.

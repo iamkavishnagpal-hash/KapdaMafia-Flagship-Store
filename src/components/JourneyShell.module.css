@@ -17,4 +17,5 @@
 
 @media(max-width:760px){
   .shell:has([data-cart-dock]){padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+  .shell:has([data-product-dock]){padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 }

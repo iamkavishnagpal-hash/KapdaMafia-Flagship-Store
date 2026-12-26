@@ -5,6 +5,8 @@ import { productCanonical, productStructuredData, safeJsonLd, siteOrigin } from 
 import Link from 'next/link';
 import { readPublishedProduct } from '@/lib/commerce/published-catalog';
 import ProductDetail from '@/components/ProductDetail';
+import ProductDiscovery from '@/components/ProductDiscovery';
+import { Suspense } from 'react';
 
 export const dynamic = 'force-dynamic';
 const readProduct = cache(async (slug: string) => {
@@ -34,5 +36,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   if (product.storeWorld !== 'shoes' && world === 'shoes') redirect('/product/' + slug);
   return <><script type="application/ld+json" dangerouslySetInnerHTML={{
     __html: safeJsonLd(productStructuredData(product, siteOrigin()))
-  }} /><ProductDetail product={product} /></>;
+  }} /><ProductDetail product={product} />
+    <Suspense fallback={null}><ProductDiscovery product={product} /></Suspense>
+  </>;
 }

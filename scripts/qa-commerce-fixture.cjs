@@ -180,6 +180,55 @@ async function main() {
     assert.equal(prepaidInput.method,'razorpay-test');
     assert.equal(callbackInput.key,prepaidInput.key);
     await prepaid.close();
+    const buy=await browser.newPage({viewport:{width:390,height:844}});
+    buy.setDefaultNavigationTimeout(120000);
+    await buy.route('https://example.com/**',route=>route.fulfill({contentType:'image/svg+xml',body:
+      '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750"><rect width="600" height="750" fill="#d6d1c7"/><path d="M210 170 L145 192 70 286 148 343 192 285 192 560 408 560 408 285 452 343 530 286 455 192 390 170 Q300 225 210 170Z" fill="#303030" stroke="#191919" stroke-width="4"/><text x="300" y="670" text-anchor="middle" fill="#222" font-family="Arial" font-size="16">QA illustration · not a product photo</text></svg>'}));
+    await buy.route('**/api/commerce/shipping-quote',route=>route.fulfill({json:{shippingPaise:0}}));
+    const buyRequests=[];
+    await buy.route('**/api/commerce/checkout',route=>{
+      if(route.request().method()==='GET') return route.fulfill({json:{enabled:true,methods:['cod']}});
+      buyRequests.push(route.request().postDataJSON());
+      return buyRequests.length===1 ? route.abort('failed') :
+        route.fulfill({status:201,json:{data:{orderId:'00000000-0000-4000-8000-000000000001'}}});
+    });
+    await buy.route('**/api/commerce/checkout/recover',route=>route.fulfill({json:{data:null}}));
+    await buy.goto(base+'/product/qa-piece');
+    await buy.getByRole('heading',{name:'QA garment'}).waitFor();
+    await buy.locator('[aria-label="Product photographs"] img').first().evaluate(img=>img.decode());
+    await buy.screenshot({path:path.join(artifactDir,'product-fixture-mobile.png'),fullPage:true});
+    await buy.setViewportSize({width:1440,height:900});
+    await buy.screenshot({path:path.join(artifactDir,'product-fixture-desktop.png'),fullPage:true});
+    await buy.setViewportSize({width:390,height:844});
+    if (process.env.KM_QA_CAPTURE_ONLY === '1') { await buy.close(); return; }
+    await buy.getByRole('button',{name:'M',exact:true}).click();
+    await buy.getByRole('button',{name:'Add to bag'}).click();
+    await buy.goto(base+'/product/qa-shoes');
+    await buy.getByRole('button',{name:'9',exact:true}).click();
+    await buy.getByRole('button',{name:'Buy now'}).click();
+    await buy.waitForURL('**/checkout?buy=1');
+    async function fillBuy() {
+      await buy.getByLabel('Full name').fill('QA Customer');
+      await buy.getByLabel('Phone number').fill('9876543210');
+      await buy.getByLabel('Street address').fill('Test address');
+      await buy.getByLabel('City',{exact:true}).fill('Test city');
+      await buy.getByLabel('State',{exact:true}).fill('Test state');
+      await buy.getByLabel('PIN code').fill('110001');
+    }
+    await fillBuy();
+    await buy.getByRole('button',{name:'Place order'}).click();
+    await buy.getByRole('alert').getByText(/Connection interrupted/).waitFor();
+    assert.equal(await buy.evaluate(()=>JSON.parse(sessionStorage.getItem('km_checkout_recovery')).mode),'buy');
+    await buy.reload();
+    await buy.getByText(/Resume the interrupted checkout/).waitFor();
+    await fillBuy();
+    await buy.getByRole('button',{name:'Place order'}).click();
+    await buy.getByRole('heading',{name:'Order received'}).waitFor();
+    assert.deepEqual(buyRequests[0],buyRequests[1]);
+    assert.deepEqual(buyRequests[1].items,[{variantId:'00000000-0000-4000-8000-000000000012',quantity:1}]);
+    await buy.goto(base+'/cart');
+    await buy.getByRole('heading',{name:'QA garment'}).waitFor();
+    await buy.close();
     const account=await browser.newPage({viewport:{width:320,height:844}});
     const accountId='00000000-0000-4000-8000-000000000021';
     let signedIn=false;
@@ -304,7 +353,10 @@ async function main() {
     await page.waitForFunction(()=>!!sessionStorage.getItem('km_checkout_recovery'));
     await page.route('**/api/commerce/checkout/recover',route=>route.fulfill({json:{data:null}}));
     await page.reload({waitUntil:'networkidle'});
-    await page.getByText(/Resume the interrupted checkout/).waitFor();
+    await page.getByText(/Resume the interrupted checkout/).waitFor().catch(async error => {
+      console.error('Recovery diagnostic', await page.locator('body').innerText(), await page.evaluate(()=>sessionStorage.getItem('km_checkout_recovery')));
+      throw error;
+    });
     await page.getByLabel('Full name').fill('QA Customer');
     await page.getByLabel('Phone number').fill('9876543210');
     await page.getByLabel('Street address').fill('Test address');

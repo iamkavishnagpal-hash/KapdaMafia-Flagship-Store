@@ -1,4 +1,5 @@
 export type CheckoutRecovery = {
+  mode?: 'buy';
   method?: 'cod' | 'razorpay-test' | 'razorpay-live'; key: string; trackingToken: string; items: { variantId: string; quantity: number }[]; expectedPaise: number;
 };
 const storageKey = 'km_checkout_recovery';
@@ -14,12 +15,13 @@ export function readCheckoutRecovery(): CheckoutRecovery | null {
       !v.items.every(i => i && typeof i.variantId === 'string' && uuid.test(i.variantId) &&
         Number.isInteger(i.quantity) && i.quantity >= 1 && i.quantity <= 20)) return null;
     if (v.method && v.method !== 'cod' && v.method !== 'razorpay-test' && v.method !== 'razorpay-live') return null;
+    if (v.mode && v.mode !== 'buy') return null;
     return v as CheckoutRecovery;
   } catch { return null; }
 }
 export function saveCheckoutRecovery(value: CheckoutRecovery): boolean {
   try {
-    sessionStorage.setItem(storageKey, JSON.stringify({ method: value.method || 'cod', key: value.key, trackingToken: value.trackingToken,
+    sessionStorage.setItem(storageKey, JSON.stringify({ ...(value.mode ? { mode: value.mode } : {}), method: value.method || 'cod', key: value.key, trackingToken: value.trackingToken,
       items: value.items, expectedPaise: value.expectedPaise }));
     return true;
   } catch { return false; }

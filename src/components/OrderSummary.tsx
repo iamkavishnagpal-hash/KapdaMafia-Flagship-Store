@@ -3,11 +3,11 @@ import type { CartItem } from '@/context/CartContext';
 import styles from './OrderSummary.module.css';
 
 const rupees = (value: number) => '₹' + value.toLocaleString('en-IN', { maximumFractionDigits: 2 });
-export default function OrderSummary({ items, shippingPaise }: { items: CartItem[]; shippingPaise?: number }) {
+export default function OrderSummary({ items, shippingPaise, buyMode = false }: { items: CartItem[]; shippingPaise?: number; buyMode?: boolean }) {
   const subtotal = items.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0);
   const count = items.reduce((n, item) => n + item.quantity, 0);
   const content = <>
-    <div className={styles.heading}><h2>Order summary</h2><Link href="/cart">Edit bag</Link></div>
+    <div className={styles.heading}><h2>Order summary</h2><Link href={buyMode ? '/collection' : '/cart'}>{buyMode ? 'Continue shopping' : 'Edit bag'}</Link></div>
     {items.length ? <ul className={styles.items}>{items.map(item => <li key={item.id}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={item.image} alt="" />

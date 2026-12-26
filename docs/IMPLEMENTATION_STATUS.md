@@ -2,6 +2,8 @@
 
 ## Shopping journey checkpoint
 
+Product detail now has a mobile purchase dock, image failure states, catalogue-backed discovery across both stores and Buy Now. Buy Now checks out one selected variant without changing the existing bag; interrupted requests use the shared checkout recovery boundary.
+
 Cart, checkout and tracking now share responsive journey patterns. Cart removal requires confirmation, checkout retries retain the submitted address, and tracking clears private lookup state on reset. Cart hydration uses a stable server snapshot.
 
 **Tested** — isolated Chromium commerce journey, 48 viewport checks, 30 Node tests, scoped TypeScript and ESLint. Screenshots use isolated fixtures. The supplied shutter matches the gateway asset byte for byte.
