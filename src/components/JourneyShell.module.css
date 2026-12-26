@@ -4,3 +4,4 @@
 .footer strong{color:var(--ink)}
 
 .footer a{color:var(--ink);text-decoration:underline}
+.footer{flex-wrap:wrap}

@@ -52,3 +52,11 @@ Ten migrations and isolated SQL assertions passed, including account isolation,
 private order claiming and keyset pagination. Browser fixtures covered sign-in,
 profile editing, wishlist synchronization and sign-out at 320px. Live Auth
 and email delivery remain unverified.
+
+
+## Product discovery and publication gates
+
+Seventeen commerce unit tests passed. Scoped TypeScript and ESLint passed.
+The isolated browser fixture covered front/back controls, account and checkout
+flows and responsive routes. Owner-approved legal text is required before
+checkout can be enabled.

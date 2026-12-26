@@ -3,6 +3,7 @@ import type { Product } from '@/types/ecommerce';
 import type { HomeCampaign } from '@/lib/commerce/home-campaign';
 import { categoryLabel } from '@/lib/commerce/catalog-categories';
 import styles from './EditorialHome.module.css';
+import CatalogCard from './CatalogCard';
 
 // Only the server's approved catalog supplies product imagery and prices.
 export default function EditorialHome({ products, unavailable, campaign, world = 'clothing' }: { products: Product[]; unavailable: boolean; campaign?: HomeCampaign | null; world?: 'clothing' | 'shoes' }) {
@@ -43,16 +44,7 @@ export default function EditorialHome({ products, unavailable, campaign, world =
         </div>
         {products.length ? (
           <div className={styles.grid}>
-            {products.slice(0, 8).map(p => {
-              const image = p.variants.flatMap(v => v.images).find(i => i.view === 'front') ?? p.variants[0]?.images[0];
-              return <Link key={p.id} href={productUrl(p.slug)} className={styles.card}>
-                <div className={styles.cardImage}>{image && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={image.url} alt={image.alt} loading="lazy" />
-                )}</div>
-                <div className={styles.cardInfo}><h3>{p.name}</h3><span>₹{p.price.toLocaleString('en-IN')}</span></div>
-              </Link>;
-            })}
+            {products.slice(0, 8).map(p => <CatalogCard key={p.id} product={p} heading="h3" />)}
           </div>
         ) : <div className={styles.empty}>
           <div><h3>{unavailable ? 'Collection temporarily unavailable' : 'Collection coming soon'}</h3>

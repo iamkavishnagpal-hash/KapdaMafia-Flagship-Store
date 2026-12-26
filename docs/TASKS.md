@@ -12,3 +12,5 @@
 - W3 Razorpay test-only lifecycle — implemented with verified callbacks/webhooks and reconciliation review; provider sandbox credentials and operational verification remain pending.
 
 - W4 customer accounts — opt-in authentication, profile, addresses, order linking and wishlist sync implemented; provider verification remains pending.
+
+- W1 product-card media and approved editorial routes — implemented and browser checked.
