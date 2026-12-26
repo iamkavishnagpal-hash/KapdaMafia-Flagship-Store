@@ -1,5 +1,9 @@
 # Current checkpoint
 
+Collection refinements now use published variant sizes, colours, fit and stock. Filter combinations match the same variant. Fifteen commerce unit tests and the isolated browser journey passed, including filter application and 48 viewport checks.
+
+Next implement the customer return-request boundary against private tracking and owner-configured eligibility. Do not enable customer returns without approved policies and staging migration review.
+
 W1 owner-curated campaign projection, modern editorial journey, catalog search, published-category filters, local recently viewed history, checkout summary, cart restoration and tracking presentation are implemented. W2 guarded COD and editorial migrations passed isolated PostgreSQL 17.9 tests, including concurrent reservation and idempotency checks. The opt-in expiry worker and migration also passed isolated tests. Staging verification remains pending.
 
 Scoped TypeScript, fourteen commerce unit tests and browser walkthroughs at eight widths passed. A separate isolated browser fixture verified the real catalog, product, wishlist, bag, disabled checkout, recently viewed and tracking UI, including 48 actual-route viewport checks. Intercepted checkout tests also cover price changes, retry and confirmation. Fixtures are never published.

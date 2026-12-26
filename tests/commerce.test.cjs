@@ -133,3 +133,16 @@ test('expiry worker is opt-in, bounded and validates responses', async () => {
   await assert.rejects(runExpiryWorker({...env,COMMERCE_EXPIRY_BATCH:'1001'}));
   await assert.rejects(runExpiryWorker(env,async()=>Response.json(-1)));
 });
+
+
+test('catalog refinements match one colour and size combination with available stock', () => {
+  const { catalogFilterValues, catalogFilterOptions, matchesCatalogFilters } = load('src/lib/commerce/catalog-filters.ts');
+  const [product] = parsePublishedCatalog([fixture()]);
+  product.variants.push({ id:'red', colorName:'Red', colorHex:'#ff0000', images:[], sizes:[{size:'L',stock:0}] });
+  assert.deepEqual(catalogFilterValues({size:' M ',available:'yes'}), {size:'M',color:'',fit:'',available:''});
+  assert.deepEqual(catalogFilterOptions([product]).sizes, ['L','M']);
+  assert.equal(matchesCatalogFilters(product,{color:'Black',size:'M',available:'1'}),true);
+  assert.equal(matchesCatalogFilters(product,{color:'Black',size:'L'}),false);
+  assert.equal(matchesCatalogFilters(product,{color:'Red',size:'L',available:'1'}),false);
+  assert.equal(matchesCatalogFilters(product,{fit:'BAGGY'}),false);
+});

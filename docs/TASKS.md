@@ -5,3 +5,6 @@
 - W3 Payment provider, verified webhooks, reconciliation and staff confirmation — requires provider selection and staging credentials.
 - W4 Shipping, fulfillment, returns/refunds, account and accessibility QA — requires approved policies and OS contract coordination.
 - W5 Release verification and owner approval — requires staging evidence and rollback rehearsal.
+
+- W1 discovery refinements — published size, colour, fit and availability filters implemented and browser tested.
+- W4 customer return requests — next, gated by approved policy and private order verification.
