@@ -10,7 +10,7 @@
 
 ## Verification
 
-Scoped ESLint, TypeScript and 31 unit tests passed before the final navigation changes. Gateway browser checks passed on the initial correction; the final visual pass and commerce regression are being rerun. Record final results here after execution.
+Scoped ESLint, TypeScript and 31 unit tests passed. The isolated Chromium commerce regression passed, including checkout retry, tracking response, privacy clearing and 48 viewport checks. Gateway checks passed on the initial correction; final gateway screenshots cover five viewport sizes. Vercel preview for commit 158660c is READY. A local production build compiled but its type-check failed because dependencies are not installed in this worktree; the scoped TypeScript check used the shared dependencies.
 
 ## Remaining launch gates
 
