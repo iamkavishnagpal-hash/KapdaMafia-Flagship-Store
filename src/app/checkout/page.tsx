@@ -46,7 +46,7 @@ export default function CheckoutPage() {
       if (!response.ok) {
         if (response.status === 409 || response.status === 400) { pending.current = null; setLocked(false); }
         setError(result.error === 'STOCK_UNAVAILABLE' ? 'A piece is no longer available. Please update your bag.' :
-          result.error === 'PRICE_CHANGED' ? 'Pricing changed. Please refresh your bag before trying again.' :
+          result.error === 'PRICE_CHANGED' ? 'Pricing changed. Return to your bag, remove the affected piece and add it again from the collection.' :
           'Checkout could not be completed. Please try again.');
         return;
       }
@@ -67,13 +67,13 @@ export default function CheckoutPage() {
       <OrderSummary items={items} />
     </div> :
     !items.length ? <section className={styles.panel}><h2>Your bag is empty</h2><Link className={styles.button} href="/collection">Explore collection ↗</Link></section> :
-    <div className={styles.columns}><form onSubmit={submit} className={styles.form}>
+    <div className={styles.columns + " " + styles.checkoutColumns}><form onSubmit={submit} className={styles.form}>
       <h2>Delivery details</h2><fieldset disabled={locked}>
         {([['name','Full name','name'],['phone','Phone number','tel'],['line1','Street address','street-address'],['city','City','address-level2'],['state','State','address-level1'],['pincode','PIN code','postal-code']] as const).map(([key,label,auto]) =>
           <label key={key}>{label}<input name={key} autoComplete={auto} required maxLength={200} inputMode={key === 'pincode' ? 'numeric' : key === 'phone' ? 'tel' : 'text'} pattern={key === 'pincode' ? '[1-9][0-9]{5}' : undefined} /></label>)}
       </fieldset>
-      <h2>Payment</h2><p>Cash on delivery</p>
-      {error && <p role="alert">{error}</p>}
+      <h2>Payment</h2><div className={styles.paymentMethod}><strong>Cash on delivery</strong><span>Pay when your order is delivered.</span></div>
+      {error && <div role="alert"><p>{error}</p><Link className={styles.secondary} href="/cart">Review bag</Link></div>}
       <button className={styles.button} disabled={busy} type="submit">{busy ? 'Submitting…' : locked ? 'Retry same order' : 'Place order'}</button>
     </form><OrderSummary items={items} shippingPaise={config.shippingPaise} /></div>}
   </div>;
