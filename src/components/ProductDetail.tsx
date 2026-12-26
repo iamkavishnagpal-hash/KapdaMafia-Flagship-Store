@@ -34,11 +34,11 @@ export default function ProductDetail({ product, preview = false, onPreviewAdd, 
   };
   return <div className={styles.wrap}>
     {!preview && <RecordProductView id={product.id} />}
-    <nav aria-label="Breadcrumb" className={styles.crumb}><Link href="/">Home</Link> / <Link href="/collection">Collection</Link> / {product.name}</nav>
+    <nav aria-label="Breadcrumb" className={styles.crumb}><Link href={product.storeWorld === 'shoes' ? '/store/shoes' : '/store/clothing'}>Home</Link> / <Link href={'/collection?world=' + (product.storeWorld === 'shoes' ? 'shoes' : 'clothing')}>Collection</Link> / {product.name}</nav>
     <div className={styles.layout}>
       <ProductGallery images={variant.images} index={imageIndex} onIndex={setImageIndex} />
       <section className={styles.details}>
-        <p className={styles.kicker}>KAPDA MAFIA / {product.category.toUpperCase()}</p>
+        <p className={styles.kicker}>{product.storeWorld === 'shoes' ? 'SHOES MAFIA' : 'KAPDA MAFIA'} / {product.category.toUpperCase()}</p>
         <h1>{product.name}</h1><p className={styles.price}>₹{price.toLocaleString('en-IN')}{!selected && product.variants.some(v => v.sizes.some(s => s.price !== product.price)) ? ' onwards' : ''}</p>
         <p>{product.description}</p>
         <fieldset><legend>Colour · {variant.colorName}</legend><div className={styles.options}>{product.variants.map((v,i) => <button key={v.id} aria-pressed={i === colorIndex} onClick={() => { setColorIndex(i); setSize(''); setImageIndex(0); setAdded(false); }}><span className={styles.swatch} aria-hidden="true" style={{ backgroundColor: /^#[0-9a-f]{6}$/i.test(v.colorHex) ? v.colorHex : undefined }} />{v.colorName}</button>)}</div></fieldset>
