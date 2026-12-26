@@ -360,6 +360,23 @@ async function main() {
     assert.equal(await page.evaluate(()=>sessionStorage.getItem('km_last_order')),null);
     const routes=[['/','Streetwear'],['/collection','Shop the edit'],['/product/qa-piece','QA garment'],
       ['/cart','Your bag'],['/checkout','Checkout'],['/track-order','Track your order']];
+    await page.setViewportSize({width:1440,height:900});
+    await page.goto(base+'/store/clothing');
+    assert.equal(await page.getByRole('button',{name:'Menu'}).isVisible(),false);
+    for (const width of [320,375,390]) {
+      await page.setViewportSize({width,height:844});
+      const brand=await page.getByRole('link',{name:'Kapda Mafia home'}).boundingBox();
+      const bag=await page.getByRole('link',{name:/Bag \(/}).boundingBox();
+      assert.ok(brand && bag && Math.abs((brand.y+brand.height/2)-(bag.y+bag.height/2))<12,'Header wraps at '+width);
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.getByRole('button',{name:'Menu'}).click();
+    await page.locator('summary').filter({hasText:'Stores'}).focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('summary').filter({hasText:'Stores'}).evaluate(el=>el.parentElement.open),false);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.getByRole('button',{name:'Menu'}).getAttribute('aria-expanded'),'false');
     for(const width of [320,360,390,414,768,1024,1280,1440,1920]){
       await page.setViewportSize({width,height:900});
       for(const [url,title] of routes){
