@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { addRecent, parseRecent } from '@/lib/commerce/recent-items';
 import styles from './Collection.module.css';
@@ -19,8 +19,26 @@ export function RecordProductView({ id }: { id: string }) {
   return null;
 }
 type Piece = { id: string; slug: string; name: string; price: number; image?: { url: string; alt: string } };
-export default function RecentlyViewed({ products }: { products: Piece[] }) {
+export default function RecentlyViewed() {
   const raw = useSyncExternalStore(subscribe, snapshot, () => '[]');
+  const [loaded, setLoaded] = useState<{ key: string; products: Piece[] }>({ key: '', products: [] });
+  useEffect(() => {
+    const ids = parseRecent(raw);
+    if (!ids.length) return;
+    const controller = new AbortController();
+    fetch('/api/commerce/recent?ids=' + encodeURIComponent(ids.join(',')), { signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (!data || !Array.isArray(data.products)) return;
+        const products: Piece[] = data.products.map((p: import('@/types/ecommerce').Product) => ({
+          id: p.id, slug: p.slug, name: p.name, price: p.price,
+          image: p.variants[0]?.images.find(i => i.view === 'front') || p.variants[0]?.images[0]
+        }));
+        setLoaded({ key: raw, products });
+      }).catch(() => {});
+    return () => controller.abort();
+  }, [raw]);
+  const products = loaded.key === raw ? loaded.products : [];
   const pieces = parseRecent(raw).flatMap(id => { const p = products.find(product => product.id === id); return p ? [p] : []; });
   if (!pieces.length) return null;
   return <section className={styles.recent} aria-labelledby="recent-title">

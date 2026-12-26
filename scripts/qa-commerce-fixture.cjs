@@ -6,13 +6,13 @@ const audit = process.env.KM_AXE_AUDIT === '1' ? require('./axe-journey.cjs').au
 const auditResults=[];
 
 const fixture = [{
-  id:'qa-product',slug:'qa-piece',name:'QA garment',description:'Isolated browser test fixture',tagline:'',
+  id:'00000000-0000-4000-8000-000000000101',slug:'qa-piece',name:'QA garment',description:'Isolated browser test fixture',tagline:'',
   category:'tees',fit:'OVERSIZED',storeWorld:'clothing',
   media:[{id:'qa-image',url:'https://example.com/qa-garment.svg',alt:'Test garment',view:'front',provenance:'OWNED'},
     {id:'qa-back',url:'https://example.com/qa-back.svg',alt:'Test back',view:'back',provenance:'OWNED'}],
   variants:[{id:'00000000-0000-4000-8000-000000000011',size:'M',color:'Black',colorHex:'#000000',pricePaise:150000,available:2}]
 }, {
-  id:'qa-shoes',slug:'qa-shoes',name:'QA sneaker',description:'Isolated browser test fixture',tagline:'',
+  id:'00000000-0000-4000-8000-000000000102',slug:'qa-shoes',name:'QA sneaker',description:'Isolated browser test fixture',tagline:'',
   category:'sneakers',fit:'REGULAR',storeWorld:'shoes',
   media:[{id:'qa-shoes-image',url:'https://example.com/qa-shoes.svg',alt:'Test sneaker',view:'front',provenance:'OWNED'}],
   variants:[{id:'00000000-0000-4000-8000-000000000012',size:'9',color:'Black',colorHex:'#000000',pricePaise:250000,available:2}]
@@ -20,6 +20,35 @@ const fixture = [{
 let campaignEnabled = false;
 const server = http.createServer((req,res) => {
   res.setHeader('Content-Type','application/json');
+  if (req.url === '/rest/v1/rpc/commerce_recent_v1') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      const { p_ids } = JSON.parse(body);
+      res.end(JSON.stringify(p_ids.flatMap(id => fixture.filter(product => product.id === id))));
+    });
+    return;
+  }
+  if (req.url === '/rest/v1/rpc/commerce_collection_v1') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      const { p_query:q } = JSON.parse(body);
+      const visible = fixture.filter(p => !q.world || p.storeWorld === q.world);
+      const candidates = visible.filter(p => (!q.category || q.category === 'all' || p.category === q.category) &&
+        (!q.q || q.q.toLowerCase().split(/\s+/).every(t => [p.name,p.category,p.fit,p.description,...p.variants.map(v=>v.color)].join(' ').toLowerCase().includes(t))));
+      const filtered = candidates.filter(p => (!q.fit || p.fit === q.fit) && p.variants.some(v =>
+        (!q.size || v.size === q.size) && (!q.color || v.color === q.color) && (!q.available || v.available > 0)));
+      if (q.sort === 'price-low') filtered.sort((a,b)=>a.variants[0].pricePaise-b.variants[0].pricePaise);
+      if (q.sort === 'price-high') filtered.sort((a,b)=>b.variants[0].pricePaise-a.variants[0].pricePaise);
+      const unique = values => [...new Set(values)].sort();
+      const start = (Number(q.page)-1)*24;
+      res.end(JSON.stringify({products:filtered.slice(start,start+24),total:filtered.length,
+        categories:unique(visible.map(p=>p.category)),sizes:unique(candidates.flatMap(p=>p.variants.map(v=>v.size))),
+        colors:unique(candidates.flatMap(p=>p.variants.map(v=>v.color))),fits:unique(candidates.map(p=>p.fit))}));
+    });
+    return;
+  }
   if (req.url === '/rest/v1/rpc/commerce_product_v1') {
     let body = '';
     req.on('data', chunk => { body += chunk; });
