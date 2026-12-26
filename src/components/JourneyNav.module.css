@@ -20,15 +20,17 @@
 .desktopSearch,.mobileSearch{justify-content:center;min-width:32px}
 .actions{gap:12px}
 .actions .bag{border:1px solid #77736e;padding:8px 14px}
-.actions .mobileSearch,.menuButton{display:none}
+.actions .mobileSearch,.actions .menuButton{display:none}
 .header a:focus-visible,.header button:focus-visible,.header summary:focus-visible{outline:2px solid #e1b5ba;outline-offset:3px}
 @media(max-width:900px){
   .inner{min-height:62px;padding:8px 16px;flex-wrap:wrap;gap:0}
-  .brand img,.shoeMark{width:34px;height:34px}
-  .wordmark{font-size:20px}
-  .actions{margin-left:auto;gap:8px}
-  .actions .mobileSearch,.menuButton{display:inline-flex;align-items:center;justify-content:center;min-height:42px}
-  .menuButton{font:600 14px Arial,sans-serif;padding:0 6px}
+  .brand{gap:6px}
+  .brand img,.shoeMark{width:32px;height:32px}
+  .wordmark{font-size:18px}
+  .actions{margin-left:auto;gap:4px}
+  .actions .mobileSearch,.actions .menuButton{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+  .actions .mobileSearch{min-width:44px}
+  .menuButton{font:600 14px Arial,sans-serif;min-width:44px;padding:0 4px}
   .nav{display:none;order:3;width:100%;align-items:stretch;gap:0;padding:8px 0;border-top:1px solid #343230}
   .nav[data-open=true]{display:flex;flex-direction:column}
   .nav a,.nav summary{padding:8px 4px;min-height:44px}
@@ -40,6 +42,7 @@
 @media(max-width:360px){
   .inner{padding:8px 10px}
   .brand{gap:5px}
+  .brand img,.shoeMark{display:none}
   .wordmark{font-size:16px}
   .actions{gap:4px}
 }
