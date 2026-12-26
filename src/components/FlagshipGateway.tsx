@@ -82,14 +82,14 @@ export default function FlagshipGateway({ manual = false }: { manual?: boolean }
       <div className={styles.architecture}>
         <div className={styles.foyer} aria-hidden={phase !== 'foyer'}>
           <div className={styles.bays}>
-            <Link tabIndex={phase === 'foyer' ? 0 : -1} className={styles.bay} href="/store/clothing" onClick={() => enter('clothing')}>
+            <Link tabIndex={phase === 'foyer' ? 0 : -1} className={styles.bay} data-world="clothing" href="/store/clothing" onClick={() => enter('clothing')}>
               <span className={styles.bayNumber}>01 / APPAREL</span>
-              <span className={styles.sign}>KAPDA<br />MAFIA</span>
+              <span className={styles.sign}>KAPDA MAFIA</span>
               <span className={styles.entry}>Enter clothing <span aria-hidden="true">↗</span></span>
             </Link>
-            <Link tabIndex={phase === 'foyer' ? 0 : -1} className={styles.bay} href="/store/shoes" onClick={() => enter('shoes')}>
+            <Link tabIndex={phase === 'foyer' ? 0 : -1} className={styles.bay} data-world="shoes" href="/store/shoes" onClick={() => enter('shoes')}>
               <span className={styles.bayNumber}>02 / FOOTWEAR</span>
-              <span className={styles.sign}>SHOES<br />MAFIA</span>
+              <span className={styles.sign}>SHOES MAFIA</span>
               <span className={styles.entry}>Enter footwear <span aria-hidden="true">↗</span></span>
             </Link>
           </div>

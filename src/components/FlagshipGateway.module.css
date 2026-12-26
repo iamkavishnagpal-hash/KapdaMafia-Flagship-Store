@@ -75,3 +75,45 @@
 .scene[data-phase=doors] .glass i{transition:transform .65s cubic-bezier(.65,0,.25,1) 1.05s}
 .scene[data-instant=true] .glass i{transition:none}
 @media(prefers-reduced-motion:reduce){.scene[data-phase=doors] .glass i{transition:none}}
+
+
+/* Conceptual foyer artwork, separate from the approved shutter photograph. */
+.scene[data-phase=foyer] .foyer{
+  inset:0;padding:0;background:#171410 url('/media/flagship-foyer.webp') center/cover no-repeat;
+}
+.scene[data-phase=foyer] .foyer:before,
+.scene[data-phase=foyer] .foyer:after,
+.scene[data-phase=foyer] .surround,
+.scene[data-phase=foyer] .glass{display:none}
+.scene[data-phase=foyer] .bays{gap:0;animation:none}
+.scene[data-phase=foyer] .bay,
+.scene[data-phase=foyer] .bay:nth-child(2){
+  min-width:0;justify-content:flex-end;align-items:center;padding:clamp(12px,2vw,28px);
+  background:transparent;border:2px solid transparent;box-shadow:none;
+}
+.scene[data-phase=foyer] .bay:hover,
+.scene[data-phase=foyer] .bay:focus-visible{border-color:#b68c55}
+.scene[data-phase=foyer] .sign,
+.scene[data-phase=foyer] .bayNumber{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;
+}
+.scene[data-phase=foyer] .entry{
+  align-self:center;background:#16110de8;color:#fff2db;border:1px solid #a08052;
+  padding:12px 18px;min-height:44px;box-sizing:border-box;
+}
+@media(max-width:600px){
+  .scene[data-phase=foyer] .foyer{background:#171410}
+  .scene[data-phase=foyer] .bay[data-world=clothing],
+  .scene[data-phase=foyer] .bay[data-world=shoes]{
+    background-image:linear-gradient(0deg,#100c08b3,transparent 35%),url('/media/flagship-foyer.webp');
+    background-size:100% 100%,200% auto;background-repeat:no-repeat;
+  }
+  .scene[data-phase=foyer] .bay[data-world=clothing]{background-position:center,left 35%}
+  .scene[data-phase=foyer] .bay[data-world=shoes]{background-position:center,right 35%}
+}
+
+/* Reveal the same foyer behind the glass before the camera enters it. */
+.scene:not([data-phase=foyer]) .foyer{
+  inset:0;padding:0;background:#171410 url('/media/flagship-foyer.webp') center/cover no-repeat;
+}
+.scene:not([data-phase=foyer]) .foyer .bays{visibility:hidden}
