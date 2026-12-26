@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import styles from '@/components/Journey.module.css';
+import JourneyHeader from '@/components/JourneyHeader';
 type Config = { enabled: boolean; shippingPaise?: number };
 type Pending = { key: string; trackingToken: string; items: { variantId: string; quantity: number }[]; address: Record<string,string>; expectedPaise: number };
 function newToken() {
@@ -58,11 +59,10 @@ export default function CheckoutPage() {
   }
   if (orderId) return <div className={styles.wrap}><p className={styles.kicker}>KAPDA MAFIA / ORDER</p><h1>Order received</h1>
     <div className={styles.panel}><h2>Reference</h2><p>{orderId}</p><p>Save this private tracking reference securely.</p><p className={styles.secret}>{privateReference}</p><Link className={styles.button} href="/track-order">Track order ↗</Link></div></div>;
-  return <div className={styles.wrap}><p className={styles.kicker}>KAPDA MAFIA / CHECKOUT</p><h1>Checkout</h1>
+  return <div className={styles.wrap}><JourneyHeader stage="checkout" title="Checkout" />
     {!config ? <p role="status">Checking checkout availability…</p> : !config.enabled ? <div className={styles.columns}>
       <section className={styles.form}><h2>Delivery details</h2><p role="status">Checkout is currently unavailable. Orders cannot be accepted until store services are connected.</p>
-      <fieldset disabled>{['Full name','Phone number','Street address','City','State','PIN code'].map(label => <label key={label}>{label}<input disabled /></label>)}</fieldset>
-      <button className={styles.button} disabled>Place order</button><Link className={styles.secondary} href="/cart">Return to bag</Link></section>
+      <Link className={styles.secondary} href="/cart">Return to bag</Link></section>
       <aside className={styles.panel}><h2>Order summary</h2>{items.length ? items.map(i => <p key={i.id}>{i.name} · {i.size} × {i.quantity}</p>) : <p>Your bag is empty.</p>}<p>Shipping and final total are confirmed when checkout is available.</p></aside>
     </div> :
     !items.length ? <section className={styles.panel}><h2>Your bag is empty</h2><Link className={styles.button} href="/collection">Explore collection ↗</Link></section> :

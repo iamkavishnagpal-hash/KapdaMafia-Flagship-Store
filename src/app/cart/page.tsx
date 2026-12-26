@@ -2,11 +2,12 @@
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import styles from '@/components/Journey.module.css';
+import JourneyHeader from '@/components/JourneyHeader';
 export default function CartPage() {
   const { clothingItems, shoeItems, clothingTotal, shoeTotal, removeFromCart, updateQuantity } = useCart();
   const activeItems = [...clothingItems, ...shoeItems];
   const activeTotal = clothingTotal + shoeTotal;
-  return <div className={styles.wrap}><p className={styles.kicker}>KAPDA MAFIA / BAG</p><h1>Your bag</h1>
+  return <div className={styles.wrap}><JourneyHeader stage="bag" title="Your bag" />
     {!activeItems.length ? <div className={styles.panel}><h2>Your bag is empty</h2><p>Explore the collection to find your next piece.</p><Link className={styles.button} href="/collection">Explore collection ↗</Link></div> :
       <div className={styles.columns}><div>{activeItems.map(item => <article key={item.id} className={styles.item}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
