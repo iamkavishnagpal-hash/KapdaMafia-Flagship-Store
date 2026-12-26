@@ -44,3 +44,24 @@
  .entry{padding:4px 0}
 }
 @media(prefers-reduced-motion:reduce){.scene[data-phase=foyer] .bays{animation:none}}
+
+/* The supplied photograph stays intact around the moving shutter aperture. */
+.architecture{width:min(100%,124.44dvh,1400px);height:auto;min-height:0;aspect-ratio:16/9;border:0;background:#161411}
+.shutter{clip-path:inset(5% 14% 13% 14%)}
+.shutter img{object-fit:fill;background:none}
+.surround{position:absolute;inset:0;z-index:4;pointer-events:none;background:url('/media/flagship-shutter.jpg') center/100% 100% no-repeat;clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,14% 5%,14% 87%,86% 87%,86% 5%,14% 5%)}
+.foyer{padding:10% 16% 15%}
+.glass{inset:5% 14% 13%}
+@media(max-width:600px){
+ .architecture{width:100%;height:auto;min-height:0;aspect-ratio:16/9}
+ .scene[data-phase=foyer] .architecture{height:65dvh;min-height:300px;aspect-ratio:auto}
+ .scene[data-phase=foyer] .surround{display:none}
+ .scene[data-phase=foyer] .foyer{padding:8px}
+}
+
+.foyer{inset:5% 14% 13%;padding:clamp(8px,1.2vw,20px)}
+.sign{font-size:clamp(24px,4vw,70px)}
+@media(max-width:600px){
+ .scene[data-phase=foyer] .foyer{inset:0;padding:8px}
+ .sign{font-size:clamp(30px,10vw,58px)}
+}

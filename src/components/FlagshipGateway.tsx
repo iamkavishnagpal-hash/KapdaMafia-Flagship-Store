@@ -74,7 +74,9 @@ export default function FlagshipGateway({ manual = false }: { manual?: boolean }
     {open && <div className={styles.scene} data-phase={phase} data-instant={instant}>
       <div className={styles.sceneHeader}>
         <span>KAPDA MAFIA <span className={styles.times}>×</span> SHOES MAFIA</span>
-        <button type="button" onClick={dismiss}>{phase === 'foyer' ? 'Close gateway' : 'Skip intro'} <span aria-hidden="true">↗</span></button>
+        {phase === 'foyer'
+          ? <button key="close" type="button" onClick={dismiss}>Close gateway <span aria-hidden="true">↗</span></button>
+          : <button key="skip" type="button" onClick={() => { setInstant(true); setPhase('foyer'); }}>Skip intro <span aria-hidden="true">↗</span></button>}
       </div>
       <h1 id="gateway-title" className={styles.srOnly}>The Mafia Experience</h1>
       <div className={styles.architecture}>
@@ -95,9 +97,9 @@ export default function FlagshipGateway({ manual = false }: { manual?: boolean }
         <div className={styles.glass} aria-hidden="true"><i /><i /></div>
         <div className={styles.shutter} aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/media/kapda-mafia-shutter.jpg" alt="" fetchPriority="high" />
+          <img src="/media/flagship-shutter.jpg" alt="" fetchPriority="high" />
         </div>
-        <div className={styles.lintel} aria-hidden="true" />
+        <div className={styles.surround} aria-hidden="true" />
       </div>
       <p className={styles.caption}>{phase === 'foyer' ? 'Two stores. One destination.' : 'The flagship entrance'}</p>
     </div>}

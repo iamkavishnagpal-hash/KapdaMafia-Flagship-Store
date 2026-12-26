@@ -15,5 +15,5 @@ also reveals the foyer immediately. External referrals, query-string arrivals
 and direct shopping routes bypass the entrance. No audio is played.
 
 The CSS foyer is a fallback pending approved layered showroom imagery. The
-source shutter contains its original frame, so a separately prepared shutter
-mask would improve the mechanical alignment.
+owner-supplied image is at `public/media/flagship-shutter.jpg`. A fixed surround
+mask preserves its frame while the shutter aperture moves independently.
