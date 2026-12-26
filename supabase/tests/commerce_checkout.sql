@@ -7,7 +7,7 @@
 begin;
 do $$
 declare p uuid:=gen_random_uuid(); v uuid:=gen_random_uuid(); l uuid:=gen_random_uuid();
-  actor uuid:=gen_random_uuid(); k uuid:=gen_random_uuid(); items jsonb; result jsonb; repeated jsonb;
+  actor uuid:=gen_random_uuid(); k uuid:=gen_random_uuid(); campaign uuid:=gen_random_uuid(); media uuid; items jsonb; result jsonb; repeated jsonb;
 begin
   insert into commerce.products(id,slug,title,description,category,world,fit)
     values(p,'qa-test-piece','QA fixture','Isolated test','tees','clothing','OVERSIZED');
@@ -18,6 +18,15 @@ begin
   insert into commerce.locations(id,name) values(l,'QA location');
   insert into commerce.inventory_balances(variant_id,location_id,on_hand) values(v,l,5);
   perform commerce.publish_product(p,actor);
+  select id into media from commerce.product_media where product_id=p;
+  insert into commerce.editorial_campaigns(id,hero_media_id,headline,description)
+    values(campaign,media,'QA campaign','Isolated test copy');
+  if public.commerce_home_campaign_v1() is not null then raise exception 'Draft campaign exposed'; end if;
+  perform commerce.publish_editorial_campaign_v1(campaign,actor);
+  if public.commerce_home_campaign_v1()->>'productSlug' <> 'qa-test-piece' then raise exception 'Campaign missing'; end if;
+  update commerce.editorial_campaigns set headline='Changed' where id=campaign;
+  if public.commerce_home_campaign_v1() is not null then raise exception 'Changed campaign exposed'; end if;
+  perform commerce.publish_editorial_campaign_v1(campaign,actor);
   insert into commerce.product_size_guides(product_id,size,chest_width_cm,length_cm,approved_by,approved_at)
     values(p,'M',54,71,actor,now());
   if jsonb_array_length(public.commerce_size_guide_v1(p)) <> 1 then raise exception 'Approved guide missing'; end if;
@@ -39,5 +48,6 @@ begin
   if (select reserved from commerce.inventory_balances where variant_id=v and location_id=l) <> 0 then raise exception 'Release failed'; end if;
   update commerce.products set title='Changed' where id=p;
   if (select publication_status from commerce.products where id=p) <> 'draft' then raise exception 'Approval invalidation failed'; end if;
+  if public.commerce_home_campaign_v1() is not null then raise exception 'Unpublished product campaign exposed'; end if;
 end $$;
 rollback;

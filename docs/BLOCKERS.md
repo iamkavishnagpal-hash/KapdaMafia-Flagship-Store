@@ -4,3 +4,5 @@
 - Approve tax, shipping rates, COD eligibility, reservation expiry and staff confirmation. Configure abuse protection and a scheduled expiry worker before enabling COD.
 - Select and verify prepaid payment, shipping, email and returns/refund integrations. These are not live.
 - Resolve OS-owned Google font build dependencies and generated OS route type errors with Antigravity.
+
+- The shared ChatGPT project link returned HTTP 403 in the browser. The connected Space list and search did not expose the project. Provide an export or accessible shared source to verify additional brand guidance.

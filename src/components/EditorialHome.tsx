@@ -1,28 +1,33 @@
 import Link from 'next/link';
 import type { Product } from '@/types/ecommerce';
+import type { HomeCampaign } from '@/lib/commerce/home-campaign';
 import { categoryLabel } from '@/lib/commerce/catalog-categories';
 import styles from './EditorialHome.module.css';
 
 // Only the server's approved catalog supplies product imagery and prices.
-export default function EditorialHome({ products, unavailable }: { products: Product[]; unavailable: boolean }) {
-  const campaign = products.find(p => p.variants.some(v => v.images.some(i => i.view === 'hero')));
-  const hero = campaign?.variants.flatMap(v => v.images).find(i => i.view === 'hero');
+export default function EditorialHome({ products, unavailable, campaign }: { products: Product[]; unavailable: boolean; campaign?: HomeCampaign | null }) {
+  const productHero = products.find(p => p.variants.some(v => v.images.some(i => i.view === 'hero')));
+  const hero = productHero?.variants.flatMap(v => v.images).find(i => i.view === 'hero');
   const categoryPieces = Array.from(new Map(products.map(p => [p.category, p])).entries());
   return (
     <div className={styles.page}>
       <section className={styles.hero} aria-labelledby="hero-title">
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}><span className={styles.line} /> KAPDA MAFIA / MENSWEAR</p>
-          <h1 id="hero-title">Streetwear<br /><em>essentials.</em></h1>
-          <p className={styles.intro}>Explore the Kapda Mafia collection. Find your next fit, one piece at a time.</p>
-          <Link className={styles.cta} href="/collection">Explore collection <span aria-hidden="true">↗</span></Link>
+          <h1 id="hero-title">{campaign ? campaign.headline : <>Streetwear<br /><em>essentials.</em></>}</h1>
+          <p className={styles.intro}>{campaign ? campaign.description : 'Explore the Kapda Mafia collection. Find your next fit, one piece at a time.'}</p>
+          <Link className={styles.cta} href={campaign ? '/product/' + campaign.productSlug : '/collection'}>
+            {campaign ? 'Explore the piece' : 'Explore collection'} <span aria-hidden="true">↗</span></Link>
         </div>
-        <div className={styles.art} aria-hidden="true">
-          {hero ? (
+        <div className={styles.art}>
+          {campaign ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={campaign.imageUrl} alt={campaign.imageAlt} className={styles.heroImage} />
+          ) : hero ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={hero.url} alt="" className={styles.heroImage} />
           ) : (
-            <div className={styles.poster}>
+            <div className={styles.poster} aria-hidden="true">
               <div className={styles.posterWords}><span>KAPDA</span><span>MAFIA</span></div>
               <div className={styles.posterFoot}><span>MENSWEAR</span><span>KM</span></div>
             </div>
