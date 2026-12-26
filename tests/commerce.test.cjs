@@ -274,3 +274,11 @@ test('catalog galleries never show another colour front or back', () => {
   row.media.pop();row.media.pop();
   assert.throws(()=>parsePublishedCatalog([row]));
 });
+
+test('approved apparel and footwear categories map to the public catalog', () => {
+  for (const category of ['shirts','overshirts','sweatshirts','trousers','shorts','high-tops','low-tops','lifestyle-shoes']) {
+    const row=fixture(); row.category=category;
+    if (['high-tops','low-tops','lifestyle-shoes'].includes(category)) row.storeWorld='shoes';
+    assert.equal(parsePublishedCatalog([row])[0].category,category);
+  }
+});
