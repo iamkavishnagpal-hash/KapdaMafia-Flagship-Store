@@ -56,6 +56,15 @@ async function main() {
     await gateway.goto(base);
     await gateway.getByRole('heading',{name:/Streetwear essentials/}).waitFor();
     assert.equal(await gateway.getByRole('dialog').count(),0);
+    await gateway.goto(base+'/product/qa-shoes');
+    await gateway.waitForURL('**/product/qa-shoes?world=shoes');
+    await gateway.getByRole('heading',{name:'QA sneaker'}).waitFor();
+    await gateway.getByRole('button',{name:'9',exact:true}).click();
+    await gateway.getByRole('button',{name:'Add to bag'}).click();
+    await gateway.getByRole('link',{name:'Stores',exact:true}).click();
+    await gateway.getByRole('link',{name:/Enter clothing/}).click();
+    await gateway.waitForURL('**/store/clothing');
+    await gateway.getByRole('link',{name:'Bag (1)'}).waitFor();
     await gateway.close();
     await page.goto(base+'/collection');
     await page.evaluate(()=>localStorage.setItem('km_preferred_store','clothing'));
