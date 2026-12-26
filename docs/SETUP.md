@@ -20,3 +20,15 @@ After reviewing and applying migration 005 in staging, a trusted administrator c
 ## Reservation expiry worker
 
 Run `node scripts/expire-reservations.cjs` from a trusted scheduled server environment after migration 006 and operational approval. Set COMMERCE_EXPIRY_WORKER_ENABLED=true, NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY on the server. Optional batch size and batch count are COMMERCE_EXPIRY_BATCH (1–1000) and COMMERCE_EXPIRY_MAX_BATCHES (1–10). The worker retries transient failures at most three times per batch and logs counts only. Schedule and monitor it before enabling checkout. The repository does not activate a scheduler.
+
+
+## Customer return and exchange requests
+
+Apply migration 007 only after staging review. Requests remain disabled until
+`COMMERCE_CUSTOMER_REQUESTS_ENABLED=true`. An authorized operations workflow
+must populate approved, enabled rows in `commerce.return_policies` and
+verified delivery records in `commerce.delivery_evidence`. No policy or
+delivery data is seeded. The customer supplies the private tracking reference
+and can request an eligible item. Requests create an outbox event for staff
+review. Approval, exchange fulfillment and refunds require separate authorized
+operations workflows. Configure edge rate limiting before enabling the endpoint.
