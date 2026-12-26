@@ -24,5 +24,10 @@ begin
   end loop;
   if jsonb_array_length(public.commerce_storefront_home_v1('invalid')->'products')<>0
     then raise exception 'Invalid world accepted'; end if;
+  insert into commerce.footwear_size_guides(product_id,size,foot_length_cm,approved_by,approved_at)
+    values(p,'M',26.5,actor,now());
+  if jsonb_array_length(public.commerce_footwear_guide_v1(p))<>1 then raise exception 'Approved guide missing'; end if;
+  update commerce.footwear_size_guides set foot_length_cm=27 where product_id=p;
+  if jsonb_array_length(public.commerce_footwear_guide_v1(p))<>0 then raise exception 'Edited guide retained approval'; end if;
 end $$;
 rollback;
