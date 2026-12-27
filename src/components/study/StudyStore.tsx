@@ -140,7 +140,7 @@ export default function StudyStore({page,slug='new',world:storeWorld}:{page:'hom
     {(links || [['Shop '+label(slug),slug]]).map(([name,id])=><a key={name} href={collectionLink(id)}>{name}</a>)}
   </div>;
   return <div className={styles.store} data-theme={theme}>
-    <div className={styles.ticker}><div>{[...brand.announcement,...brand.announcement].map((x,i)=><span key={i}>{x}　 •　</span>)}</div></div>
+    <div className={styles.ticker}><div>{[...(shoe?['MEN’S FOOTWEAR','SHOES MAFIA']:['INDIAN STREETWEAR','MEN’S CLOTHING']),...(shoe?['MEN’S FOOTWEAR','SHOES MAFIA']:['INDIAN STREETWEAR','MEN’S CLOTHING'])].map((x,i)=><span key={i}>{x}　 •　</span>)}</div></div>
     <header className={styles.header} data-transparent={page==='home'&&!scrolled}>
       <button className={styles.mobile} aria-label="Open menu" onClick={()=>{setMenu('');setPanel('menu');}}><Icon name="menu"/></button>
       <button className={styles.mobile} aria-label="Wishlist" onClick={()=>setPanel('wish')}><Icon name="heart"/></button>
@@ -149,7 +149,7 @@ export default function StudyStore({page,slug='new',world:storeWorld}:{page:'hom
         <a href={collectionLink(m.slug)}>{m.label}</a>
         {'links' in m && <div className={styles.mega}>{menuLinks(m.slug,m.links)}
           <div className={styles.promos}>{[studyCatalog[ m.slug==='bottoms'?7:0 ],studyCatalog[m.slug==='bundles'?18:4]].map(x=>
-            <a key={x.id} href={productLink(x)}><img src={photo(x)} alt="" />{x.name}</a>)}</div>
+            <a key={x.id} href={productLink(x)}><img src={fitAvailable(x)?fitPhoto(x):photo(x)} alt="" />{x.name}</a>)}</div>
         </div>}
       </div>)}</nav>
       <div className={styles.actions}>
@@ -177,7 +177,6 @@ export default function StudyStore({page,slug='new',world:storeWorld}:{page:'hom
       </section>
       <div className={styles.railLinks}>{(shoe?[15,16,17]:[0,1,4,7]).map(i=><a key={i} href={productLink(studyCatalog[i])}>{studyCatalog[i].name} ↗</a>)}
         <a className={styles.mobileWorld} href={'/store/'+(shoe?'clothing':'shoes')+'?study=1'}>{shoe?'Kapda Mafia':'Shoes Mafia'} ↗</a></div>
-      <div className={styles.ticker}><div>{['CLOTHING + FOOTWEAR','EXPLORE THE EDIT','KAPDA MAFIA','CLOTHING + FOOTWEAR','EXPLORE THE EDIT'].map((x,i)=><span key={i}>{x}　 •　</span>)}</div></div>
       <section className={styles.tiles}>{(shoe?['shoes']:['new','pants','hoodies','vests','jackets']).map((c,i)=><a key={c} href={collectionLink(c)}>
         <span>{(shoe?['footwear']:['new in','pants','hoodies','vests','jackets'])[i]}</span>
         

@@ -14,7 +14,18 @@ const nextConfig = {
       { key: 'Content-Security-Policy', value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'" },
       { key: 'Strict-Transport-Security', value: 'max-age=31536000' }
     ];
-    return routes.map(source => ({ source, headers }));
+    const preview = process.env.VERCEL_ENV === 'preview' || (process.env.NODE_ENV === 'development' && process.env.ENABLE_LOCAL_DESIGN_PREVIEW === 'true');
+    const embeddedHeaders = headers.map(h => h.key === 'X-Frame-Options'
+      ? { ...h, value: 'SAMEORIGIN' }
+      : h.key === 'Content-Security-Policy'
+        ? { ...h, value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'" }
+        : h);
+    return [
+      ...routes.map(source => ({ source, headers })),
+      ...(preview ? ['/', '/store/:path*'].map(source => ({
+        source, has: [{ type: 'query', key: 'study', value: '1' }], headers: embeddedHeaders
+      })) : [])
+    ];
   },
   async redirects() {
     return [
