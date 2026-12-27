@@ -5,9 +5,10 @@ import type { Product } from '@/types/ecommerce';
 import { useWishlist } from '@/lib/commerce/wishlist';
 import { useCart } from '@/context/CartContext';
 import { MAX_CART_QUANTITY } from '@/lib/commerce/cart-storage';
+import { CompareToggle } from './CompareControls';
 import styles from './CatalogCard.module.css';
 
-export default function CatalogCard({ product, heading = 'h2', preview = false }: { product: Product; heading?: 'h2' | 'h3'; preview?: boolean }) {
+export default function CatalogCard({ product, heading = 'h2', preview = false, compare = false }: { product: Product; heading?: 'h2' | 'h3'; preview?: boolean; compare?: boolean }) {
   const Heading = heading;
   const [back, setBack] = useState(false);
   const [added, setAdded] = useState(false);
@@ -82,6 +83,7 @@ export default function CatalogCard({ product, heading = 'h2', preview = false }
     </button>}
     {frontReady && reverseReady && <button type="button" className={styles.view} aria-pressed={back}
       aria-label={'Back view of ' + product.name} onClick={() => setBack(v => !v)}>{back ? 'Front view' : 'Back view'}</button>}
+    {compare && !preview && <CompareToggle id={product.id} name={product.name} />}
     {!preview && quick && <div className={styles.quick}>
       {atLimit ? <Link href="/cart">Available quantity in bag</Link> : added ? <span role="status">Added · <Link href="/cart">View bag</Link></span> :
         <button type="button" onClick={quickAdd} aria-label={'Quick add ' + product.name + ', ' + quick.variant.colorName + ', size ' + quick.size.size}>Quick add · {quick.variant.colorName} / {quick.size.size} ↗</button>}

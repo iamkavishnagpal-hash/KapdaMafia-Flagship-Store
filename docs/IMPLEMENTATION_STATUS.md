@@ -57,3 +57,5 @@ Rollback — revert the feature commit on its branch. The additive budget table 
 
 ### Latest storefront checkpoint
 Accessible catalog suggestions use published products; isolated mobile Chromium keyboard and thumbnail checks passed. Featured brand facts are labelled as a subset of the catalog. Organization and published Product JSON-LD are already present. TypeScript and scoped ESLint passed. Production release and real commerce verification remain gated.
+
+Comparison now supports up to three published pieces across stores, with current prices, sizes and materials. Isolated mobile Chromium selection, removal and clearing passed; screenshot uses fixtures. TypeScript and scoped lint passed.

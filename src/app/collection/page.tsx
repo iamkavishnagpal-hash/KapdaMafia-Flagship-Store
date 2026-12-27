@@ -4,6 +4,7 @@ import styles from '@/components/Collection.module.css';
 import RecentlyViewed from '@/components/RecentlyViewed';
 import CatalogCard from '@/components/CatalogCard';
 import CatalogSearchInput from '@/components/CatalogSearchInput';
+import { CompareBar } from '@/components/CompareControls';
 import CollectionRefine from '@/components/CollectionRefine';
 import { normalizeCatalogQuery } from '@/lib/commerce/catalog-search';
 import { catalogFilterValues } from '@/lib/commerce/catalog-filters';
@@ -67,8 +68,9 @@ export default async function CollectionPage({ searchParams }: { searchParams: P
       </form>
     </CollectionRefine>
     <p className={styles.resultCount}>{catalog.total} {catalog.total === 1 ? 'piece' : 'pieces'}</p>
+    <CompareBar />
     {products.length ? <div className={styles.grid}>{products.map(p =>
-      <CatalogCard key={p.id} product={p} />)}</div> : <div className={styles.empty}><h2>{catalog.status === 'unavailable' ? 'Collection temporarily unavailable' : query || Object.values(filters).some(Boolean) ? 'No matching pieces' : 'No pieces to show yet'}</h2><p>{query || Object.values(filters).some(Boolean) ? 'Try a different search or clear your filters.' : 'Please check back for the latest published collection.'}</p>
+      <CatalogCard key={p.id} product={p} compare />)}</div> : <div className={styles.empty}><h2>{catalog.status === 'unavailable' ? 'Collection temporarily unavailable' : query || Object.values(filters).some(Boolean) ? 'No matching pieces' : 'No pieces to show yet'}</h2><p>{query || Object.values(filters).some(Boolean) ? 'Try a different search or clear your filters.' : 'Please check back for the latest published collection.'}</p>
       {(query || Object.values(filters).some(Boolean)) && <Link href={world === 'shoes' || world === 'clothing' ? '/collection?world=' + world : '/collection'}>Clear search and filters</Link>}</div>}
     {(pages > 1 || page > 1) && <nav className={styles.pagination} aria-label="Collection pages">
       {page > 1 && <Link href={href(selected, sort, Math.min(page - 1, Math.max(1,pages)))}>← Previous</Link>}
