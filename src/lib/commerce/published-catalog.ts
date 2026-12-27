@@ -1,3 +1,4 @@
+import { backendOrigin, privateFetch } from './private-fetch';
 import type { CategorySlug, FitType, Product, ProductMedia } from '@/types/ecommerce';
 import { catalogCategories } from './catalog-categories';
 
@@ -50,11 +51,11 @@ export function parsePublishedCatalog(value: unknown): Product[] {
 }
 
 async function readCatalog(slug?: string): Promise<CatalogResult> {
-  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const base = backendOrigin(process.env.NEXT_PUBLIC_SUPABASE_URL);
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!base || !key) return { status: 'unconfigured', products: [] };
   try {
-    const response = await fetch(`${base.replace(/\/$/, '')}/rest/v1/rpc/${slug === undefined ? 'commerce_catalog_v1' : 'commerce_product_v1'}`, {
+    const response = await privateFetch(`${base.replace(/\/$/, '')}/rest/v1/rpc/${slug === undefined ? 'commerce_catalog_v1' : 'commerce_product_v1'}`, {
       method: 'POST', headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(slug === undefined ? {} : { p_slug: slug }), cache: 'no-store', signal: AbortSignal.timeout(8000)
     });

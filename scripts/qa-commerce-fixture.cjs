@@ -112,6 +112,29 @@ async function main() {
     if(!ready) throw Error('Local app did not start: '+log.slice(-1000));
     const executablePath=process.env.CHROME_PATH || (process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':undefined);
     browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
+    if (process.env.KM_QA_SECURITY_ONLY === '1') {
+      const check = await browser.newPage({viewport:{width:390,height:844}});
+      let release;
+      const hydration = new Promise(resolve => { release = resolve; });
+      await check.route(/\/_next\/static\/.*\.js(?:\?|$)/, async route => { await hydration; await route.continue(); });
+      await check.goto(base+'/product/qa-piece',{waitUntil:'commit',timeout:90000});
+      await check.getByRole('button',{name:'M',exact:true}).waitFor({state:'attached',timeout:60000});
+      assert.equal(await check.getByRole('button',{name:'M',exact:true}).isDisabled(),true);
+      release();
+      await check.getByRole('button',{name:'M',exact:true}).click({timeout:60000});
+      assert.equal(await check.getByRole('button',{name:'Buy now'}).isEnabled(),true);
+      await check.unrouteAll({behavior:'wait'});
+      for (const [url, name, size] of [['/product/qa-piece','QA garment','M'],['/product/qa-shoes?world=shoes','QA sneaker','9']]) {
+        await check.goto(base+url,{waitUntil:'domcontentloaded',timeout:90000});
+        await check.getByRole('heading',{name}).waitFor({timeout:60000});
+        await check.getByRole('button',{name:size,exact:true}).click({timeout:60000});
+        await check.getByRole('button',{name:'Buy now'}).waitFor({timeout:60000});
+        assert.equal(await check.getByRole('button',{name:'Buy now'}).isEnabled(),true);
+      }
+      await check.close();
+      console.log('PASS isolated catalog, delayed hydration and product selection');
+      return;
+    }
     const page=await browser.newPage({viewport:{width:390,height:844}});
     page.setDefaultNavigationTimeout(120000);
     page.setDefaultTimeout(60000);
@@ -428,8 +451,9 @@ async function main() {
     if (process.env.KM_QA_CAPTURE_ONLY === '1') { await buy.close(); return; }
     await buy.getByRole('button',{name:'M',exact:true}).click();
     await buy.getByRole('button',{name:'Add to bag'}).click();
-    await buy.goto(base+'/product/qa-shoes');
-    await buy.getByRole('button',{name:'9',exact:true}).click();
+    await buy.goto(base+'/product/qa-shoes?world=shoes',{waitUntil:'domcontentloaded'});
+    await buy.getByRole('heading',{name:'QA sneaker'}).waitFor({timeout:60000});
+    await buy.getByRole('button',{name:'9',exact:true}).click({timeout:60000});
     await buy.getByRole('button',{name:'Buy now'}).click();
     await buy.waitForURL('**/checkout?buy=1');
     async function fillBuy() {
@@ -502,7 +526,7 @@ async function main() {
       }
       return route.fulfill({json:{data:accountData}});
     });
-    await account.goto(base+'/account');
+    await account.goto(base+'/account',{waitUntil:'domcontentloaded',timeout:90000});
     await account.getByLabel('Email').fill('qa@example.com');
     await account.getByLabel('Password').fill('test-password-only');
     await account.getByRole('button',{name:'Sign in'}).click();
@@ -514,7 +538,7 @@ async function main() {
     const synced=account.waitForResponse(r=>r.url().endsWith('/api/account'));
     await account.getByRole('button',{name:'Save to wishlist'}).click();
     await synced;
-    await account.goto(base+'/account');
+    await account.goto(base+'/account',{waitUntil:'domcontentloaded',timeout:90000});
     await account.getByText('1 saved pieces').waitFor();
     const accountWidth=await account.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);
     assert.ok(accountWidth[0]<=accountWidth[1]);

@@ -1,9 +1,9 @@
+import { backendOrigin, privateFetch } from './private-fetch';
 import { requestPermit } from './request-permit';
 import { record } from './checkout-server';
 export function customerAuthConfig() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = backendOrigin(process.env.NEXT_PUBLIC_SUPABASE_URL), key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (process.env.COMMERCE_CUSTOMER_AUTH_ENABLED !== 'true' || !url || !key) return null;
-  try { if (new URL(url).protocol !== 'https:') return null; } catch { return null; }
   try {
     const origin = new URL(process.env.COMMERCE_PUBLIC_ORIGIN || '');
     if (origin.protocol !== 'https:' && !(process.env.NODE_ENV !== 'production' && ['localhost','127.0.0.1'].includes(origin.hostname))) return null;
@@ -14,7 +14,7 @@ export async function authRequest(path: string, body?: unknown, access?: string)
   const config = customerAuthConfig();
   if (!config) return null;
   try {
-    const response = await fetch(config.url + '/auth/v1/' + path, { method: body === undefined ? 'GET' : 'POST',
+    const response = await privateFetch(config.url + '/auth/v1/' + path, { method: body === undefined ? 'GET' : 'POST',
       headers: { apikey: config.key, 'Content-Type': 'application/json', ...(access ? { Authorization: 'Bearer ' + access } : {}) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }), cache: 'no-store', signal: AbortSignal.timeout(10000) });
     if (!response.ok) return null;

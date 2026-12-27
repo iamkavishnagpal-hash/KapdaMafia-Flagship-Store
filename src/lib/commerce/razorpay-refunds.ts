@@ -27,6 +27,7 @@ function parse(data: unknown, claim: RefundClaim, expectedId?: string): Verified
 export async function submitRazorpayRefund(claim: RefundClaim, credentials: ProviderCredentials, request: typeof fetch = fetch) {
   validate(claim, credentials);
   const response = await request('https://api.razorpay.com/v1/payments/' + claim.paymentId + '/refund', {
+    redirect: 'error',
     method: 'POST', headers: { ...headers(credentials), 'X-Refund-Idempotency': claim.refundId },
     body: JSON.stringify({ amount: claim.amount, speed: 'normal', receipt: claim.refundId }),
     signal: AbortSignal.timeout(10000)
@@ -39,6 +40,7 @@ export async function fetchRazorpayRefund(id: string, claim: RefundClaim, creden
   validate(claim, credentials);
   if (!/^rfnd_[A-Za-z0-9]+$/.test(id)) throw Error('INVALID_REFUND_ID');
   const response = await request('https://api.razorpay.com/v1/refunds/' + id, {
+    redirect: 'error',
     headers: headers(credentials), signal: AbortSignal.timeout(10000)
   });
   if (!response.ok) throw Error('REFUND_FETCH_FAILED');

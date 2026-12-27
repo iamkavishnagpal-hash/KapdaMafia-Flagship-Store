@@ -26,6 +26,7 @@ export async function createRazorpayTestOrder(
   if (!Number.isSafeInteger(input.amountPaise) || input.amountPaise < 1 ||
       !/^[A-Za-z0-9_-]{1,40}$/.test(input.receipt)) throw Error('INVALID_ORDER');
   const response = await request('https://api.razorpay.com/v1/orders', {
+    redirect: 'error',
     method: 'POST',
     headers: { Authorization: 'Basic ' + Buffer.from(credentials.keyId + ':' + credentials.secret).toString('base64'),
       'Content-Type': 'application/json' },
@@ -43,6 +44,7 @@ export async function fetchRazorpayTestPayment(id: string, credentials: { keyId:
   if (!/^rzp_test_[A-Za-z0-9]+$/.test(credentials.keyId) || !credentials.secret || !/^pay_[A-Za-z0-9]+$/.test(id))
     throw Error('TEST_PAYMENT_REQUIRED');
   const response = await request('https://api.razorpay.com/v1/payments/' + id, {
+    redirect: 'error',
     headers: { Authorization: 'Basic ' + Buffer.from(credentials.keyId + ':' + credentials.secret).toString('base64') },
     signal: AbortSignal.timeout(10000)
   });

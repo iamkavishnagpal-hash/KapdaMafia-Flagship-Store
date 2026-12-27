@@ -96,3 +96,9 @@ Responsive catalog, editorial and gallery images now request sized derivatives f
 Production build, TypeScript, scoped lint and the isolated commerce journey (48 viewport checks) passed. Chromium touch scrolling at 360/390px and wheel scrolling at 768px passed with 4× CPU throttling, no horizontal overflow, and 17ms p95 frame intervals on the local empty-catalog storefront. These measurements do not cover physical devices or a populated production catalog. Screenshots are in artifacts/visual-qa/mobile-scroll-local/.
 
 After building, run node scripts/qa-mobile-scroll.cjs. Set KM_NEXT_DIST_DIR for a non-default build directory and QA_OUTPUT to capture screenshots. The script starts a loopback server and checks the image optimizer.
+
+### Credential and purchase-control hardening
+
+Commerce database, auth and payment requests reject redirects. Database configuration accepts HTTPS origins, or loopback HTTP in development only. A local redirect-sink test verified no credentials reached the second server for 301/302/307/308. Product purchase controls remain disabled until hydration completes, preventing lost early size selections.
+
+The isolated Chromium commerce journey passed, including 48 viewport checks. A separate delayed-script test verified the size control is disabled before hydration and works afterwards. Payment boundary tests, TypeScript and scoped lint passed. Hosted security testing, provider verification and production capacity remain release gates.

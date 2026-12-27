@@ -1,3 +1,4 @@
+import { backendOrigin, privateFetch } from './private-fetch';
 import { createHash } from 'node:crypto';
 import { approvedServiceablePins } from './shipping-coverage';
 export const hash = (text: string) => createHash('sha256').update(text).digest('hex');
@@ -19,22 +20,16 @@ export function checkoutConfig() {
   return { location, shipping, minutes, serviceablePins };
 }
 function rpcConfig() {
-  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const base = backendOrigin(process.env.NEXT_PUBLIC_SUPABASE_URL);
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!base || !key) return null;
-  try {
-    const url = new URL(base);
-    const localDevelopment = process.env.NODE_ENV === 'development' && url.protocol === 'http:' &&
-      ['localhost','127.0.0.1','[::1]'].includes(url.hostname);
-    if (url.protocol !== 'https:' && !localDevelopment) return null;
-  } catch { return null; }
   return { base: base.replace(/\/$/, ''), key };
 }
 export async function rpc(name: string, args: Record<string, unknown>) {
   const config = rpcConfig();
   if (!config) return { ok: false as const, error: 'UNAVAILABLE' };
   try {
-    const res = await fetch(config.base + '/rest/v1/rpc/' + name, {
+    const res = await privateFetch(config.base + '/rest/v1/rpc/' + name, {
       method: 'POST', headers: { apikey: config.key, Authorization: 'Bearer ' + config.key, 'Content-Type': 'application/json' },
       body: JSON.stringify(args), cache: 'no-store', signal: AbortSignal.timeout(10000)
     });
