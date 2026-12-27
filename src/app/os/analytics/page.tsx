@@ -70,12 +70,12 @@ export default function ReportsAndGlPage() {
 
   return (
     <OsShell
-      title="Daily Close, GST & Trial Balance"
-      subtitle="Double-entry general ledger derived strictly from posted transactions and immutable stock movements."
+      title="Sales, GST & Trial Balance"
+      subtitle="All-time posted sales for this business. Returns and expenses are not deducted from the sales summary."
       actions={
         <button onClick={() => window.print()} className="os-btn-secondary text-xs">
           <Printer className="w-3.5 h-3.5" />
-          <span>Print Daily Close</span>
+          <span>Print Report</span>
         </button>
       }
     >

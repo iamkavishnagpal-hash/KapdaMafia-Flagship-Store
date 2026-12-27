@@ -94,7 +94,7 @@ export default function OverviewPage() {
   return (
     <OsShell
       title="Executive Cockpit"
-      subtitle="Live reconciled financials, double-entry Trial Balance verification, and atomic POS operations."
+      subtitle="All-time posted sales for this business. Sales totals exclude returns and expenses."
       actions={
         <div className="flex items-center gap-2">
           <Link href="/os/inventory" className="os-btn-secondary text-xs">
@@ -211,7 +211,7 @@ export default function OverviewPage() {
               </Link>
               <Link href="/os/analytics" className="os-panel p-5 hover:border-[#5A7360] transition-colors flex items-center justify-between group">
                 <div>
-                  <h3 className="text-sm font-bold text-[#1B221E]">Daily Close &amp; Trial Balance</h3>
+                  <h3 className="text-sm font-bold text-[#1B221E]">Sales &amp; Trial Balance</h3>
                   <p className="text-xs text-[#525E57] mt-1">GST slabs, tenders, and GL account totals</p>
                 </div>
                 <BarChart3 className="w-4 h-4 text-[#839188] group-hover:text-[#5A7360]" />

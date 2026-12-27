@@ -56,7 +56,7 @@ export function CommandPalette({
     { id: 'orders', label: 'Posted Invoices & Expenses', group: 'Navigate', hint: 'GL 5200', icon: <ShoppingBag className="w-4 h-4" />, action: () => router.push('/os/orders') },
     { id: 'returns', label: 'Returns, Credit Notes & Shifts', group: 'Navigate', hint: 'Close', icon: <RotateCcw className="w-4 h-4" />, action: () => router.push('/os/returns') },
     { id: 'customers', label: 'Customers CRM & Purchase Orders', group: 'Navigate', hint: 'GRN / AP', icon: <Users className="w-4 h-4" />, action: () => router.push('/os/customers') },
-    { id: 'analytics', label: 'Daily Close & Trial Balance', group: 'Navigate', hint: 'Dr = Cr', icon: <BarChart3 className="w-4 h-4" />, action: () => router.push('/os/analytics') },
+    { id: 'analytics', label: 'Sales & Trial Balance', group: 'Navigate', hint: 'Dr = Cr', icon: <BarChart3 className="w-4 h-4" />, action: () => router.push('/os/analytics') },
     { id: 'audit', label: 'Security & Audit Logs', group: 'Navigate', hint: 'Events', icon: <ShieldAlert className="w-4 h-4" />, action: () => router.push('/os/audit') },
     { id: 'settings', label: 'Backups & Workspaces', group: 'Navigate', hint: 'SHA-256', icon: <Settings className="w-4 h-4" />, action: () => router.push('/os/settings') },
     {

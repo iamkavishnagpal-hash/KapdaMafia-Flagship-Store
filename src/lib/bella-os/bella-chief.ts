@@ -308,7 +308,7 @@ export async function runBellaChief(session: SessionContext, prompt: string): Pr
   tools.push({
     tool: 'get_daily_briefing',
     status: 'EXECUTED',
-    summary: `Reconciled briefing for ${session.activeBusinessName}.`,
+    summary: `All-time posted sales briefing for ${session.activeBusinessName}; returns and expenses are excluded from sales totals.`,
     data: {
       invoiceCount: report.salesSummary.invoiceCount,
       netSalesPaise: report.salesSummary.netSalesPaise,
@@ -320,7 +320,7 @@ export async function runBellaChief(session: SessionContext, prompt: string): Pr
   await logToolRun(session, 'get_daily_briefing', 'EXECUTED', { invoiceCount: report.salesSummary.invoiceCount });
 
   return {
-    reply: `Morning, boss. Here's ${session.activeBusinessName} straight from the ledger: ${report.salesSummary.invoiceCount} posted invoice${report.salesSummary.invoiceCount === 1 ? '' : 's'}, Net Sales (ex-GST) ${formatInr(report.salesSummary.netSalesPaise)}, Gross Profit ${formatInr(report.salesSummary.grossProfitPaise)}, Output GST ${formatInr(report.salesSummary.taxTotalPaise)}. Stock on hand: ${report.stockValuation.units} units (${lowCount} low-stock alert${lowCount === 1 ? '' : 's'}). Trial Balance is ${report.trialBalance.isBalanced ? 'balanced' : 'FLAGGED'}.`,
+    reply: `Here's ${session.activeBusinessName}'s all-time posted sales: ${report.salesSummary.invoiceCount} invoice${report.salesSummary.invoiceCount === 1 ? '' : 's'}, sales excluding GST ${formatInr(report.salesSummary.netSalesPaise)}, sales less recorded cost ${formatInr(report.salesSummary.grossProfitPaise)}, and output GST ${formatInr(report.salesSummary.taxTotalPaise)}. These sales totals exclude returns and expenses. Stock at the active location: ${report.stockValuation.units} units (${lowCount} low-stock alert${lowCount === 1 ? '' : 's'}). Trial balance is ${report.trialBalance.isBalanced ? 'balanced' : 'FLAGGED'}.`,
     mood: 'happy',
     engine: 'LOCAL_DETERMINISTIC',
     tools,
