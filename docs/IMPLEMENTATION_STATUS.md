@@ -126,3 +126,5 @@ Collection and product pages share store-aware breadcrumbs, including a direct c
 Order confirmation now separates the private receipt from next actions, keeps the tracking secret collapsed by default, and moves focus to the heading on completion. Copy/download and recovery actions remain available. Isolated browser verification covers the receipt and privacy controls.
 
 Verified-purchase reviews now support authenticated delivered-order submission and location-scoped staff moderation with audit records. Isolated PostgreSQL and Chromium review checks passed. Staging migration and trusted staff gateway integration remain pending.
+
+A trusted-server manual review gateway now verifies staff identity and uses location-scoped moderation RPCs. Four isolated gateway tests and scoped lint passed. Staging credentials and staff permission provisioning remain required.
