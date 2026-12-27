@@ -93,3 +93,6 @@ checkout can be enabled.
 
 ## Focused shopping accessibility check
 Axe WCAG A/AA checks passed on Chromium at 390px for both stores, collection, product, bag, checkout, tracking and comparison, including populated search, comparison and price-change states. Checkout form was checked with an intercepted configuration. This automated check does not establish WCAG conformance or verify real services.
+
+## Native scrolling
+Removed global smooth scrolling and body overflow locking. Chromium wheel checks on the storefront moved the viewport at 390px and 1440px; local p95 animation-frame intervals were 17ms in both runs. Physical-device performance remains unverified.

@@ -72,7 +72,7 @@ export default function ProductDetail({ product, preview = false, onPreviewAdd, 
           <span className={styles.dockPrice} aria-hidden="true">₹{price.toLocaleString('en-IN')}</span>
           <button className={styles.add} disabled={!!selected && (selected.stock < 1 || atLimit || !selected.variantId)}
             onClick={() => {
-              if (!selected) { sizePicker.current?.focus({ preventScroll: true }); sizePicker.current?.scrollIntoView({ block: 'center' }); return; }
+              if (!selected) { sizePicker.current?.focus({ preventScroll: true }); sizePicker.current?.scrollIntoView({ block: 'center', behavior: 'instant' }); return; }
               add();
             }}>{selected ? 'Add to bag' : 'Select size'}</button>
         </div>

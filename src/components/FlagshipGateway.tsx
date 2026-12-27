@@ -2,21 +2,33 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import styles from './FlagshipGateway.module.css';
 import BellaPortrait from './BellaPortrait';
+import StoreBayIllustration from './StoreBayIllustration';
 import { rememberStore, type StoreWorld as World } from '@/lib/commerce/store-preference';
 
 type Phase = 'shutter' | 'doors' | 'foyer';
 const preferenceKey = 'km_preferred_store';
 
-export default function FlagshipGateway({ manual = false, bellaConcept = false }: { manual?: boolean; bellaConcept?: boolean }) {
+export default function FlagshipGateway({ manual = false, bellaConcept = false, showroomConcept = false, approvedFoyer }: { manual?: boolean; bellaConcept?: boolean; showroomConcept?: boolean; approvedFoyer?: string }) {
   const router = useRouter();
   const firstStore = useRef<HTMLAnchorElement>(null);
+  const foyerElement = useRef<HTMLImageElement>(null);
   const locked = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [phase, setPhase] = useState<Phase>('shutter');
   const [instant, setInstant] = useState(false);
   const [assetFailed, setAssetFailed] = useState(false);
+  const [foyerFailed, setFoyerFailed] = useState(false);
+  const foyerImage = !foyerFailed ? approvedFoyer : undefined;
+  const showConcept = showroomConcept && !foyerImage && !foyerFailed;
+  useEffect(() => {
+    // Image errors can occur before hydration attaches the onError handler.
+    if (foyerElement.current?.complete && foyerElement.current.naturalWidth === 0) {
+      queueMicrotask(() => setFoyerFailed(true));
+    }
+  }, [foyerImage]);
   const [reaction, setReaction] = useState<World | null>(null);
 
   useEffect(() => {
@@ -35,7 +47,10 @@ export default function FlagshipGateway({ manual = false, bellaConcept = false }
     }
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (reduced || connection?.saveData) { setInstant(true); setPhase('foyer'); return; }
+    if (reduced || connection?.saveData) {
+      queueMicrotask(() => { if (!cancelled) { setInstant(true); setPhase('foyer'); } });
+      return () => { cancelled = true; };
+    }
     image.onload = () => {
       if (cancelled) return;
       timers.push(setTimeout(() => setPhase('doors'), 150));
@@ -71,27 +86,36 @@ export default function FlagshipGateway({ manual = false, bellaConcept = false }
 
   return <main className={styles.dialog} aria-labelledby="gateway-title">
     <noscript><style>{`.${styles.visual}{display:none!important} .${styles.bays}{visibility:visible!important} .${styles.controls}{display:none!important}`}</style></noscript>
-    <div className={styles.scene} data-phase={phase} data-instant={instant} data-concept={bellaConcept} data-asset-failed={assetFailed} data-selected={reaction || ''}>
+    <div className={styles.scene} data-phase={phase} data-instant={instant} data-concept={bellaConcept} data-showroom-concept={showConcept} data-asset-failed={assetFailed} data-selected={reaction || ''}>
       {phase !== 'foyer' && <div className={styles.controls}>
         <button type="button" onClick={skip}>Skip intro <span aria-hidden="true">↗</span></button>
       </div>}
       <h1 id="gateway-title" className={styles.srOnly}>The Mafia Experience</h1>
       <div className={styles.architecture}>
         <div className={styles.foyer}>
+          {foyerImage && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img ref={foyerElement} className={styles.foyerImage} src={foyerImage} alt="" onError={() => setFoyerFailed(true)} />
+          )}
           <div className={styles.bays}>
-            <a ref={firstStore} className={styles.bay} data-world="clothing" href="/store/clothing" onClick={event => select(event, 'clothing')} aria-label="Enter clothing, Kapda Mafia">
+            <Link ref={firstStore} className={styles.bay} data-world="clothing" href="/store/clothing" prefetch={false} onClick={event => select(event, 'clothing')} aria-label="Enter clothing, Kapda Mafia">
+              {foyerImage && <span className={styles.approvedMobile} style={{ backgroundImage: `url("${foyerImage}")` }} />}
+              {!showConcept && !foyerImage && <span className={styles.bayArt}><StoreBayIllustration world="clothing" /></span>}
               <span className={styles.bayTitle}>KAPDA MAFIA</span>
               <span className={styles.entry}>Enter clothing <span aria-hidden="true">↗</span></span>
-            </a>
-            <a className={styles.bay} data-world="shoes" href="/store/shoes" onClick={event => select(event, 'shoes')} aria-label="Enter footwear, Shoes Mafia">
+            </Link>
+            <Link className={styles.bay} data-world="shoes" href="/store/shoes" prefetch={false} onClick={event => select(event, 'shoes')} aria-label="Enter footwear, Shoes Mafia">
+              {foyerImage && <span className={styles.approvedMobile} style={{ backgroundImage: `url("${foyerImage}")` }} />}
+              {!showConcept && !foyerImage && <span className={styles.bayArt}><StoreBayIllustration world="shoes" /></span>}
               <span className={styles.bayTitle}>SHOES MAFIA</span>
               <span className={styles.entry}>Enter footwear <span aria-hidden="true">↗</span></span>
-            </a>
+            </Link>
           </div>
           {reaction && bellaConcept && <div className={styles.bellaReaction} data-world={reaction} aria-hidden="true">
             <BellaPortrait pose={reaction === 'clothing' ? 'clothing-reaction' : 'footwear-reaction'} />
           </div>}
-          {phase === 'foyer' && <span className={styles.conceptLabel}>Showroom concept</span>}
+          {phase === 'foyer' && showConcept && <span className={styles.conceptLabel}>Showroom concept</span>}
+          {phase === 'foyer' && !showConcept && !foyerImage && <span className={styles.conceptLabel}>Illustrated store directory</span>}
         </div>
         <svg className={styles.visual} viewBox="0 0 1024 576" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs>

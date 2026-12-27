@@ -19,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark" data-scroll-behavior="smooth">
+    <html lang="en" className="dark">
       <body className={`bg-[#080808] text-[#F4F4F4] antialiased`}>
         <AppProviders>
           <StorefrontFrame>

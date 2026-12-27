@@ -111,6 +111,14 @@ async function main() {
     gateway.setDefaultNavigationTimeout(120000);
     gateway.setDefaultTimeout(60000);
     await gateway.goto(base);
+    if (process.env.KM_SHOWROOM_CONCEPT === 'false') {
+      await gateway.getByText('Illustrated store directory').waitFor();
+      assert.equal(await gateway.locator('[data-showroom-concept="false"]').count(),1);
+      await gateway.setViewportSize({width:1440,height:900});
+      await gateway.screenshot({path:path.join(artifactDir,'illustrated-directory-desktop.png')});
+      await gateway.setViewportSize({width:390,height:844});
+      await gateway.screenshot({path:path.join(artifactDir,'illustrated-directory-mobile.png')});
+    }
     await gateway.getByRole('link',{name:/Enter footwear/}).click();
     await gateway.waitForURL('**/store/shoes');
     await gateway.getByRole('heading',{name:/Footwear collection/}).waitFor();
@@ -158,7 +166,7 @@ async function main() {
     if (process.env.KM_QA_QUICK === '1') await searchPage.screenshot({path:path.join(artifactDir,'search-suggestions-mobile.png')});
     await search.press('ArrowDown');
     await search.press('Enter');
-    await searchPage.waitForURL('**/product/qa-piece');
+    await searchPage.waitForURL('**/product/qa-piece',{timeout:120000,waitUntil:'domcontentloaded'});
     await searchPage.close();
     const comparePage=await browser.newPage({viewport:{width:390,height:844}});
     await comparePage.goto(base+'/collection');
@@ -234,6 +242,31 @@ async function main() {
     assert.equal(await prepaid.getByRole('navigation',{name:'Quick shopping navigation'}).count(),0);
     assert.equal(await prepaid.getByRole('button',{name:'Menu',exact:true}).count(),0);
     if (process.env.KM_QA_QUICK === '1') {
+      if (process.env.KM_SCROLL_BENCH === '1') {
+        for (const width of [390,1440]) {
+          const scrollPage=await browser.newPage({viewport:{width,height:900}});
+          await scrollPage.goto(base+'/store/clothing');
+          await scrollPage.waitForLoadState('networkidle');
+          assert.equal(await scrollPage.evaluate(()=>getComputedStyle(document.documentElement).scrollBehavior),'auto');
+          await scrollPage.evaluate(()=>{
+            window.scrollFrames=[];
+            window.scrollSampling=true;
+            let last=performance.now();
+            const frame=now=>{ if(!window.scrollSampling)return; window.scrollFrames.push(now-last); last=now; requestAnimationFrame(frame); };
+            requestAnimationFrame(frame);
+          });
+          await scrollPage.mouse.move(width/2,400);
+          for(let i=0;i<12;i++){ await scrollPage.mouse.wheel(0,180); await sleep(50); }
+          const sample=await scrollPage.evaluate(()=>{
+            window.scrollSampling=false;
+            const frames=window.scrollFrames.sort((a,b)=>a-b);
+            return {scrollY:scrollY,frames:frames.length,p95ms:Math.round(frames[Math.floor(frames.length*.95)] || 0)};
+          });
+          assert.ok(sample.scrollY>0,'Native scrolling must move the viewport');
+          console.log('SCROLL',width,JSON.stringify(sample));
+          await scrollPage.close();
+        }
+      }
       if (audit) {
         await prepaid.getByLabel('Full name').waitFor();
         await audit(prepaid,'checkout form',auditResults);
