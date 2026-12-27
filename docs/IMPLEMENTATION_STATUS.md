@@ -130,3 +130,5 @@ Verified-purchase reviews now support authenticated delivered-order submission a
 A trusted-server manual review gateway now verifies staff identity and uses location-scoped moderation RPCs. Four isolated gateway tests and scoped lint passed. Staging credentials and staff permission provisioning remain required.
 
 Fulfillment now has a disabled-by-default authenticated staff CLI and service-only approval issuer. Independent approvers bind exact action, version and payload for five minutes; issuance is audited and retry-safe. Isolated PostgreSQL tests cover self-approval, tampering and idempotent execution. Staging permission provisioning remains pending.
+
+Refund approval now uses independently verified staff identities and a test-payment-only prepare wrapper. SQL tests rejected self-approval, modified amounts and live payment preparation; CLI tests and scoped lint passed. No provider request was made.

@@ -10,7 +10,7 @@ const command = { orderId:id(1), executorId:id(2), approvalId:id(3), commandKey:
 test('disabled and malformed commands do not make requests', async () => {
   const never = () => { throw Error('Unexpected request'); };
   await assert.rejects(runFulfillment({},'inspect',id(1),never),/DISABLED/);
-  await assert.rejects(runFulfillment(env,'approve',{...command,action:'refund'},never),/ARGUMENTS_INVALID/);
+  await assert.rejects(runFulfillment(env,'approve',{...command,action:'unknown'},never),/ARGUMENTS_INVALID/);
 });
 test('approval uses verified approver and execution uses verified executor', async () => {
   let user=id(5), sent;
@@ -36,4 +36,18 @@ test('unverified identity and rejected commands fail closed', async () => {
   await assert.rejects(runFulfillment(env,'inspect',id(1),async url =>
     url.endsWith('/auth/v1/user') ? Response.json({id:id(2),email_confirmed_at:'now'}) :
       new Response(null,{status:403})),/COMMAND_REJECTED/);
+});
+test('refunds require separate opt-in and use test-only RPCs', async () => {
+  const refund={...command,action:'refund',payload:{returnId:id(6),amountPaise:1000,shippingPaise:0,reason:'Approved return'}};
+  await assert.rejects(runFulfillment(env,'approve',refund,()=>{throw Error('Unexpected request');}),/REFUND_DISABLED/);
+  const calls=[];
+  const request=async (url,init) => {
+    calls.push({url,init});
+    if (url.endsWith('/auth/v1/user')) return Response.json({id:id(2),email_confirmed_at:'now'});
+    return Response.json({refundId:id(7),state:'queued'});
+  };
+  await runFulfillment({...env,COMMERCE_STAFF_REFUND_ENABLED:'true'},'execute',refund,request);
+  assert.ok(calls[1].url.endsWith('/commerce_staff_refund_prepare_test_v1'));
+  const payload=JSON.parse(calls[1].init.body);
+  assert.equal(payload.p_action,undefined); assert.equal(payload.p_actor,id(2));
 });

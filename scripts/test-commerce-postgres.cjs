@@ -26,7 +26,7 @@ async function main() {
     };
     const db = await connect();
     const migrations = fs.readdirSync(path.join(root, 'supabase/migrations')).filter(f => /^20261226.*\.sql$/.test(f)).sort();
-    if (migrations.length !== 28) throw Error('Review migration set before running');
+    if (migrations.length !== 29) throw Error('Review migration set before running');
     for (const file of migrations) {
       await db.query(read('supabase/migrations/' + file));
       console.log('PASS migration', file);

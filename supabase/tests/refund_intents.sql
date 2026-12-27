@@ -25,14 +25,27 @@ begin
     values(oid,item_id,gen_random_uuid(),'return',2,'QA return reason','approved') returning id into rid;
   insert into commerce.staff_permissions values(actor,l,'execute.refund',true),(approver,l,'approve.refund',true);
   payload:=jsonb_build_object('returnId',rid,'amountPaise',20000,'shippingPaise',0,'reason','Approved return refund');
-  insert into commerce.command_approvals(actor_id,approver_id,order_id,action,expected_version,payload,expires_at)
-    values(actor,approver,oid,'refund',ver,payload,now()+interval '10 minutes') returning id into approval;
+  if public.commerce_staff_refund_view_v1(gen_random_uuid(),oid) is not null then raise exception 'Refund view leaked'; end if;
+  if (public.commerce_staff_refund_view_v1(approver,oid)->>'paymentMode')<>'test' then raise exception 'Refund view missing'; end if;
+  begin
+    perform public.commerce_staff_refund_approval_v1(actor,actor,gen_random_uuid(),oid,ver,payload);
+    raise exception 'Self refund approval accepted';
+  exception when others then if sqlerrm<>'INVALID_APPROVAL' then raise; end if; end;
+  approval:=gen_random_uuid();
+  r:=public.commerce_staff_refund_approval_v1(approver,actor,approval,oid,ver,payload);
+  if r->>'approvalId'<>approval::text then raise exception 'Refund approval missing'; end if;
+  update commerce.payment_attempts set mode='live' where order_id=oid;
+  begin
+    perform public.commerce_staff_refund_prepare_test_v1(actor,key_id,oid,ver,approval,payload);
+    raise exception 'Live refund accepted';
+  exception when others then if sqlerrm<>'TEST_PAYMENT_REQUIRED' then raise; end if; end;
+  update commerce.payment_attempts set mode='test' where order_id=oid;
   begin
     perform public.commerce_refund_prepare_v1(actor,key_id,oid,ver,approval,payload||'{"amountPaise":20001}'::jsonb);
     raise exception 'Modified approval accepted';
   exception when others then if sqlerrm<>'APPROVAL_REQUIRED' then raise; end if; end;
-  r:=public.commerce_refund_prepare_v1(actor,key_id,oid,ver,approval,payload);
-  again:=public.commerce_refund_prepare_v1(actor,key_id,oid,ver,approval,payload);
+  r:=public.commerce_staff_refund_prepare_test_v1(actor,key_id,oid,ver,approval,payload);
+  again:=public.commerce_staff_refund_prepare_test_v1(actor,key_id,oid,ver,approval,payload);
   if r<>again then raise exception 'Duplicate intent'; end if;
   fid:=(r->>'refundId')::uuid;
   if public.commerce_refund_payment_mode_v1(fid) is distinct from 'test' then raise exception 'Refund mode missing'; end if;
