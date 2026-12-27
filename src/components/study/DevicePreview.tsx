@@ -1,8 +1,13 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import styles from './DevicePreview.module.css';
 export default function DevicePreview(){
   const [width,setWidth]=useState(390);
+  const [scale,setScale]=useState(1);
+  useEffect(()=>{
+    const fit=()=>setScale(Math.max(.3,Math.min(1,(window.innerHeight-112)/844,(window.innerWidth-32)/width)));
+    fit();window.addEventListener('resize',fit);return ()=>window.removeEventListener('resize',fit);
+  },[width]);
   const [screen,setScreen]=useState('gateway');
   const source=screen==='gateway'?'/?study=1':'/store/'+screen+'?study=1';
   return <main className={styles.preview}>
@@ -15,6 +20,8 @@ export default function DevicePreview(){
       </select></label>
       <a href={source} target="_blank" rel="noreferrer">Open full page ↗</a>
     </header>
-    <div className={styles.stage}><iframe key={source} title="Responsive storefront preview" src={source} width={width} height="844"/></div>
+    <div className={styles.stage}><div className={styles.frameShell} style={{width:width*scale,height:844*scale}}>
+      <iframe key={source} title="Responsive storefront preview" src={source} width={width} height="844" style={{transform:'scale('+scale+')'}}/>
+    </div></div>
   </main>;
 }

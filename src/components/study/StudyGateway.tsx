@@ -20,7 +20,7 @@ export default function StudyGateway() {
         <span><small>{world==='clothing'?'MENSWEAR & STREETWEAR':'MEN’S FOOTWEAR'}</small><strong>{world==='clothing'?'KAPDA MAFIA':'SHOES MAFIA'}</strong><b>{world==='clothing'?'Enter clothing':'Enter footwear'} ↗</b></span>
       </a>)}
     </div>
-    {phase!=='foyer' && <><svg className={styles.scene} viewBox="0 0 1024 576" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    {phase!=='foyer' && <><svg className={styles.scene} viewBox="0 0 1024 576" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <defs><clipPath id="study-aperture"><rect x="142" y="28" width="738" height="471"/></clipPath>
       <clipPath id="study-frame"><path clipRule="evenodd" d="M0 0H1024V576H0Z M142 28V499H880V28Z"/></clipPath>
       <linearGradient id="study-glass" x2="1" y2="1"><stop stopColor="#d8dfdc" stopOpacity=".38"/><stop offset=".42" stopColor="#fff" stopOpacity=".08"/><stop offset=".44" stopColor="#fff" stopOpacity=".32"/><stop offset="1" stopColor="#171410" stopOpacity=".2"/></linearGradient></defs>

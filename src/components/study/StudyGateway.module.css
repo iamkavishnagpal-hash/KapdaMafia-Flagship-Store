@@ -20,3 +20,8 @@
 .skip{position:absolute;right:16px;top:max(16px,env(safe-area-inset-top));cursor:pointer;z-index:2;min-height:44px}
 @media(max-width:700px){.foyer{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.bay{padding:0 12px 14px}.bay strong{font-size:28px}.bay span{gap:5px}.bay b{padding:8px 14px}.bay small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.bay img,.shutter,.left,.right{transition:none}}
+
+@media(max-width:700px){
+ .gateway[data-phase=shutter],.gateway[data-phase=doors]{background:repeating-linear-gradient(0deg,#101010 0px,#171717 5px,#242424 7px,#111 9px,#101010 12px)}
+ .scene{left:50%;top:50%;width:180%;height:100%;transform:translate(-50%,-50%)}
+}
