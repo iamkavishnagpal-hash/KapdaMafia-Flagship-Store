@@ -1,6 +1,6 @@
 import FlagshipGateway from '@/components/FlagshipGateway';
-import { approvedFoyerPath, showroomConceptEnabled } from '@/lib/commerce/showroom-concept';
+import { approvedBellaPath, approvedFoyerPath, showroomConceptEnabled } from '@/lib/commerce/showroom-concept';
 export default function GatewayPage() {
   const concept = process.env.NODE_ENV === 'development' || process.env.VERCEL_ENV === 'preview';
-  return <FlagshipGateway manual bellaConcept={concept} showroomConcept={showroomConceptEnabled()} approvedFoyer={approvedFoyerPath()} />;
+  return <FlagshipGateway manual bellaConcept={concept} showroomConcept={showroomConceptEnabled()} approvedFoyer={approvedFoyerPath()} approvedBella={approvedBellaPath()} />;
 }

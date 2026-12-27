@@ -11,7 +11,7 @@ import { rememberStore, type StoreWorld as World } from '@/lib/commerce/store-pr
 type Phase = 'shutter' | 'doors' | 'foyer';
 const preferenceKey = 'km_preferred_store';
 
-export default function FlagshipGateway({ manual = false, bellaConcept = false, showroomConcept = false, approvedFoyer }: { manual?: boolean; bellaConcept?: boolean; showroomConcept?: boolean; approvedFoyer?: string }) {
+export default function FlagshipGateway({ manual = false, bellaConcept = false, showroomConcept = false, approvedFoyer, approvedBella }: { manual?: boolean; bellaConcept?: boolean; showroomConcept?: boolean; approvedFoyer?: string; approvedBella?: string }) {
   const router = useRouter();
   const firstStore = useRef<HTMLAnchorElement>(null);
   const foyerElement = useRef<HTMLImageElement>(null);
@@ -29,6 +29,8 @@ export default function FlagshipGateway({ manual = false, bellaConcept = false, 
       queueMicrotask(() => setFoyerFailed(true));
     }
   }, [foyerImage]);
+  const [bellaFailed, setBellaFailed] = useState(false);
+  const bellaImage = !bellaFailed ? approvedBella || (bellaConcept ? '/assets/bella/character/concept-sitting.webp' : undefined) : undefined;
   const [reaction, setReaction] = useState<World | null>(null);
 
   useEffect(() => {
@@ -64,6 +66,14 @@ export default function FlagshipGateway({ manual = false, bellaConcept = false, 
 
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
+  useEffect(() => {
+    if (phase !== 'foyer' || !bellaImage) return;
+    const image = new window.Image();
+    image.onerror = () => setBellaFailed(true);
+    image.src = bellaImage;
+    return () => { image.onerror = null; };
+  }, [phase, bellaImage]);
+
   const select = (event: React.MouseEvent<HTMLAnchorElement>, world: World) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -73,9 +83,9 @@ export default function FlagshipGateway({ manual = false, bellaConcept = false, 
     const destination = '/store/' + world;
     router.prefetch(destination);
     const navigate = () => { if (manual) router.push(destination); else router.replace(destination); };
-    if (instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { navigate(); return; }
+    if (!bellaImage || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { navigate(); return; }
     setReaction(world);
-    timer.current = setTimeout(navigate, 180);
+    timer.current = setTimeout(navigate, 320);
   };
 
   const skip = () => {
@@ -111,8 +121,8 @@ export default function FlagshipGateway({ manual = false, bellaConcept = false, 
               <span className={styles.entry}>Enter footwear <span aria-hidden="true">↗</span></span>
             </Link>
           </div>
-          {reaction && bellaConcept && <div className={styles.bellaReaction} data-world={reaction} aria-hidden="true">
-            <BellaPortrait pose={reaction === 'clothing' ? 'clothing-reaction' : 'footwear-reaction'} />
+          {reaction && bellaImage && <div className={styles.bellaReaction} data-world={reaction} aria-hidden="true" onError={() => setBellaFailed(true)}>
+            <BellaPortrait src={bellaImage} pose={reaction === 'clothing' ? 'clothing-reaction' : 'footwear-reaction'} />
           </div>}
           {phase === 'foyer' && showConcept && <span className={styles.conceptLabel}>Showroom concept</span>}
           {phase === 'foyer' && !showConcept && !foyerImage && <span className={styles.conceptLabel}>Illustrated store directory</span>}

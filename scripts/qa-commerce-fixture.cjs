@@ -257,6 +257,20 @@ async function main() {
     assert.equal(await prepaid.getByRole('navigation',{name:'Quick shopping navigation'}).count(),0);
     assert.equal(await prepaid.getByRole('button',{name:'Menu',exact:true}).count(),0);
     if (process.env.KM_QA_QUICK === '1') {
+      if (process.env.KM_MOBILE_REVIEW === '1') {
+        const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+        await mobile.route('https://example.com/**',route=>route.fulfill({path:path.resolve('public/media/product-tee.png'),contentType:'image/png'}));
+        for (const [route,name] of [['/store/clothing','clothing'],['/store/shoes','shoes'],['/collection','collection'],
+          ['/product/qa-piece','product'],['/cart','bag'],['/checkout','checkout'],['/track-order','tracking']]) {
+          await mobile.goto(base+route);
+          await mobile.waitForLoadState('networkidle');
+          const dimensions=await mobile.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth}));
+          assert.ok(dimensions.scrollWidth<=dimensions.width, name+' horizontal overflow');
+          await mobile.screenshot({path:path.join(artifactDir,'mobile-review-'+name+'.png')});
+        }
+        await mobile.close();
+        console.log('PASS mobile journey viewport review');
+      }
       if (process.env.KM_SCROLL_BENCH === '1') {
         for (const width of [390,1440]) {
           const scrollPage=await browser.newPage({viewport:{width,height:900}});

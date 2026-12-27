@@ -22,7 +22,7 @@ export default function EditorialHome({ products, unavailable, campaign, social 
   const money = (value: number) => '₹' + value.toLocaleString('en-IN');
   return (
     <div className={styles.page} data-world={world}>
-      <section className={styles.hero} data-has-image={Boolean(campaign || hero)} aria-labelledby="hero-title">
+      <section className={styles.hero} data-has-image={Boolean(campaign || hero || showroomConcept)} aria-labelledby="hero-title">
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}><span className={styles.line} /> {world === 'shoes' ? 'SHOES MAFIA / FOOTWEAR' : 'KAPDA MAFIA / MENSWEAR'}</p>
           <h1 id="hero-title">{campaign ? campaign.headline : world === 'shoes' ? <>Footwear<br /><em>collection.</em></> : <>Streetwear<br /><em>essentials.</em></>}</h1>
@@ -31,7 +31,7 @@ export default function EditorialHome({ products, unavailable, campaign, social 
             {campaign ? 'Explore the piece' : 'Explore collection'} <span aria-hidden="true">↗</span></Link>
           {campaign && <Link className={styles.textLink} href={'/lookbook?world=' + world}>View lookbook ↗</Link>}
         </div>
-        <div className={styles.art}>
+        {(campaign || hero || showroomConcept) && <div className={styles.art}>
           {campaign ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={campaign.imageUrl} alt={campaign.imageAlt} fetchPriority="high" className={styles.heroImage} />
@@ -42,27 +42,8 @@ export default function EditorialHome({ products, unavailable, campaign, social 
             <div className={styles.conceptArt} role="img" aria-label={world === 'shoes' ? 'Footwear showroom concept artwork' : 'Clothing showroom concept artwork'}>
               <span>Showroom concept</span>
             </div>
-          ) : (
-            <div className={styles.poster} aria-hidden="true">
-              <div className={styles.posterWords}><span>{world === 'shoes' ? 'SHOES' : 'KAPDA'}</span><span>MAFIA</span></div>
-              <div className={styles.posterFoot}><span>{world === 'shoes' ? 'FOOTWEAR' : 'MENSWEAR'}</span><span>{world === 'shoes' ? 'SM' : 'KM'}</span></div>
-            </div>
-          )}
-        </div>
-      </section>
-      <section className={styles.brandStory} aria-labelledby="brand-story-title">
-        <div><p className={styles.eyebrow}><span className={styles.line} /> THE LABEL</p>
-          <h2 id="brand-story-title">{world === 'shoes' ? 'The footwear edit' : 'Indian streetwear, by Kapda Mafia'}</h2></div>
-        <div>
-          <p>{world === 'shoes'
-            ? 'Shoes Mafia is the footwear destination within the Mafia collection. Explore men’s styles by silhouette, colour and size, with product details to help you choose your pair.'
-            : 'Kapda Mafia is an Indian menswear streetwear label shaped by the culture of everyday dressing. Explore relaxed silhouettes and expressive details, from the first layer to the finishing piece.'}</p>
-          {(prices.length > 0 || sizes.length > 0 || fabrics.length > 0) && <dl className={styles.facts}>
-            {prices.length > 0 && <div><dt>Featured price range</dt><dd>{money(Math.min(...prices))} – {money(Math.max(...prices))}</dd></div>}
-            {sizes.length > 0 && <div><dt>Featured sizes</dt><dd>{sizes.join(', ')}</dd></div>}
-            {fabrics.length > 0 && <div><dt>Featured materials</dt><dd>{fabrics.join(' · ')}</dd></div>}
-          </dl>}
-        </div>
+          ) : null}
+        </div>}
       </section>
       <section className={styles.collection} aria-labelledby="collection-title">
         <div className={styles.heading}>
@@ -77,6 +58,20 @@ export default function EditorialHome({ products, unavailable, campaign, social 
           <div><h3>{unavailable ? 'Collection temporarily unavailable' : 'Collection coming soon'}</h3>
           <p>{unavailable ? 'Please check back shortly.' : 'Approved pieces will appear here when the collection is published.'}</p></div>
         </div>}
+      </section>
+      <section className={styles.brandStory} aria-labelledby="brand-story-title">
+        <div><p className={styles.eyebrow}><span className={styles.line} /> THE LABEL</p>
+          <h2 id="brand-story-title">{world === 'shoes' ? 'The footwear edit' : 'Indian streetwear, by Kapda Mafia'}</h2></div>
+        <div>
+          <p>{world === 'shoes'
+            ? 'Shoes Mafia is the footwear destination within the Mafia collection. Explore men’s styles by silhouette, colour and size, with product details to help you choose your pair.'
+            : 'Kapda Mafia is an Indian menswear streetwear label shaped by the culture of everyday dressing. Explore relaxed silhouettes and expressive details, from the first layer to the finishing piece.'}</p>
+          {(prices.length > 0 || sizes.length > 0 || fabrics.length > 0) && <dl className={styles.facts}>
+            {prices.length > 0 && <div><dt>Featured price range</dt><dd>{money(Math.min(...prices))} – {money(Math.max(...prices))}</dd></div>}
+            {sizes.length > 0 && <div><dt>Featured sizes</dt><dd>{sizes.join(', ')}</dd></div>}
+            {fabrics.length > 0 && <div><dt>Featured materials</dt><dd>{fabrics.join(' · ')}</dd></div>}
+          </dl>}
+        </div>
       </section>
       {categoryPieces.length > 0 && <section className={styles.categories} aria-labelledby="category-title">
         <div className={styles.heading}><div><p className={styles.eyebrow}><span className={styles.line} /> DISCOVER</p>

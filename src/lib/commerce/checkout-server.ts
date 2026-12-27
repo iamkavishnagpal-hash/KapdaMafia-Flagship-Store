@@ -46,6 +46,8 @@ export async function rpc(name: string, args: Record<string, unknown>) {
 }
 export function sameOrigin(request: Request) {
   const origin = request.headers.get('origin');
+  // Production must use an explicitly trusted origin, never a forwarded request host.
+  if (process.env.NODE_ENV === 'production' && !process.env.COMMERCE_PUBLIC_ORIGIN) return false;
   try {
     return !!origin && origin === new URL(process.env.COMMERCE_PUBLIC_ORIGIN || request.url).origin;
   } catch { return false; }

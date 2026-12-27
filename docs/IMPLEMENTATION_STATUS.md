@@ -1,5 +1,11 @@
 # Implementation status
 
+## Mobile and security checkpoint
+
+- Removed the oversized image-less hero and moved product discovery ahead of brand copy. Touch product view controls sit below images.
+- Bella reacts briefly to either store choice; approved production artwork can be configured separately from preview concepts. Reduced motion and data saving bypass the reaction.
+- Scoped TypeScript and isolated Chromium mobile journey, selection and origin-denial checks passed. Database binding, real-device QA, full security review and representative staging load tests remain open. See SECURITY_READINESS.md.
+
 ## Current checkpoint
 
 - Checkout now uses a compact header and policy/support footer without storefront navigation or Bella. Product cards show an image-unavailable state for failed media, including failures before hydration.

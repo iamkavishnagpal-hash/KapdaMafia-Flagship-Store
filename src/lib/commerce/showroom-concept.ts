@@ -11,3 +11,10 @@ export function approvedFoyerPath(): string | undefined {
     !/^\/media\/approved\/[a-zA-Z0-9_-]+\.(webp|jpg|jpeg|png)$/.test(path)) return undefined;
   return path;
 }
+
+export function approvedBellaPath(): string | undefined {
+  const path = process.env.COMMERCE_APPROVED_BELLA_PATH;
+  if (process.env.COMMERCE_BELLA_APPROVED !== 'true' || !path ||
+    !/^\/media\/approved\/[a-zA-Z0-9_-]+\.(webp|png)$/.test(path)) return undefined;
+  return path;
+}

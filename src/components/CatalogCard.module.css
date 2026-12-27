@@ -22,3 +22,7 @@
 .link:focus-visible,.view:focus-visible,.wish:focus-visible,.quick button:focus-visible,.quick a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 @media(max-width:480px){.info{flex-direction:column;gap:2px}.view{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.photo img{transition:none}}
+
+@media(hover:none),(pointer:coarse){
+  .view{position:static;display:inline-flex;align-items:center;margin-top:6px}
+}
