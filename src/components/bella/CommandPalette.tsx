@@ -31,11 +31,13 @@ interface CommandItem {
 
 export function CommandPalette({
   open,
+  enabledModuleIds,
   onClose,
   theme,
   onToggleTheme,
 }: {
   open: boolean;
+  enabledModuleIds: string[];
   onClose: () => void;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
@@ -47,7 +49,7 @@ export function CommandPalette({
 
   const items: CommandItem[] = [
     { id: 'overview', label: 'Executive Cockpit', group: 'Navigate', hint: 'KPIs & TB', icon: <LayoutDashboard className="w-4 h-4" />, action: () => router.push('/os/overview') },
-    { id: 'bella', label: 'BELLA Chief of Staff', group: 'Navigate', hint: 'AI Boss', icon: <Sparkles className="w-4 h-4 text-[#7BD499]" />, action: () => router.push('/os/jarvis') },
+    { id: 'jarvis', label: 'BELLA Chief of Staff', group: 'Navigate', icon: <Sparkles className="w-4 h-4 text-[#7BD499]" />, action: () => router.push('/os/jarvis') },
     { id: 'pos', label: 'Counter POS Terminal', group: 'Navigate', hint: 'Bill & GST', icon: <CreditCard className="w-4 h-4" />, action: () => router.push('/os/pos') },
     { id: 'inventory', label: 'Inventory & Stock Ledger', group: 'Navigate', hint: 'Stock', icon: <Boxes className="w-4 h-4" />, action: () => router.push('/os/inventory') },
     { id: 'products', label: 'Catalog & Merchandising', group: 'Navigate', hint: 'SKUs', icon: <Shirt className="w-4 h-4" />, action: () => router.push('/os/products') },
@@ -68,6 +70,7 @@ export function CommandPalette({
   ];
 
   const filtered = items.filter((item) => {
+    if (item.group === 'Navigate' && !enabledModuleIds.includes(item.id)) return false;
     const q = query.trim().toLowerCase();
     if (!q) return true;
     return item.label.toLowerCase().includes(q) || (item.hint?.toLowerCase().includes(q) ?? false);
@@ -117,6 +120,7 @@ export function CommandPalette({
           <Search className="w-4 h-4 text-[#839188] shrink-0" />
           <input
             ref={inputRef}
+              aria-label="Search BELLA commands"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);

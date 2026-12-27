@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ensureBellaSchema } from '@/lib/bella-os/db';
 import { ensureDemoSeeded } from '@/lib/bella-os/seed';
+import { bellaDemoEnabled, bellaUserEnabled } from '@/lib/bella-os/demo';
 import {
   buildSessionCookieOptions,
   createSession,
@@ -11,25 +12,25 @@ import { handleBellaApiError } from '@/lib/bella-os/http';
 
 export async function POST(req: NextRequest) {
   try {
-    await ensureDemoSeeded();
     const body = (await req.json().catch(() => null)) as { email?: string; password?: string } | null;
-    const email = body?.email?.trim().toLowerCase() ?? '';
-    const password = body?.password ?? '';
+    const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const password = typeof body?.password === 'string' ? body.password : '';
 
-    if (!email || !password) {
+    if (!email || email.length > 254 || !password || password.length > 256) {
       return NextResponse.json({ error: 'Email and password are required' }, { status: 400 });
     }
+    if (bellaDemoEnabled()) await ensureDemoSeeded();
 
     const db = await ensureBellaSchema();
     const uRes = await db.execute({
       sql: 'SELECT id, email, full_name, password_hash, is_active FROM users WHERE lower(email) = ?',
       args: [email],
     });
-    if (uRes.rows.length === 0 || Number(uRes.rows[0].is_active) !== 1) {
+    if (uRes.rows.length === 0 || Number(uRes.rows[0].is_active) !== 1 || !bellaUserEnabled(String(uRes.rows[0].id))) {
       await writeAuditEvent({
         action: 'auth.login_failed',
         targetType: 'user',
-        targetId: email || 'unknown',
+        targetId: 'unknown',
         detail: { reason: 'user_not_found' },
       });
       return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });

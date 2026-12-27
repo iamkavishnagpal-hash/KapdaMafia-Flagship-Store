@@ -83,6 +83,26 @@ async function run() {
     ],
     supplyType: 'INTRA_STATE',
   });
+  await assert.rejects(
+    () => postSale(session, {
+      idempotencyKey: 'test_quote_supply_mismatch',
+      quoteId: quote.quoteId,
+      lines: [{ variantId: hoodie.variantId, qty: 1 }, { variantId: tee.variantId, qty: 2 }],
+      supplyType: 'INTER_STATE',
+      payments: [{ method: 'CASH', amountPaise: quote.totals.grandTotalPaise }],
+    }),
+    (err: unknown) => err instanceof BusinessError && err.code === 'QUOTE_DETAILS_MISMATCH'
+  );
+  await assert.rejects(
+    () => postSale({ ...session, activeLocationId: 'other-location' }, {
+      idempotencyKey: 'test_quote_location_mismatch',
+      quoteId: quote.quoteId,
+      lines: [{ variantId: hoodie.variantId, qty: 1 }, { variantId: tee.variantId, qty: 2 }],
+      supplyType: 'INTRA_STATE',
+      payments: [{ method: 'CASH', amountPaise: quote.totals.grandTotalPaise }],
+    }),
+    (err: unknown) => err instanceof BusinessError && err.code === 'QUOTE_DETAILS_MISMATCH'
+  );
   const receipt = await postSale(session, {
     idempotencyKey: 'test_idem_sale_001',
     quoteId: quote.quoteId,

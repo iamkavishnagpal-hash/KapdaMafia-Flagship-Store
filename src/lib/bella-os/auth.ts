@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
 import { ensureBellaSchema } from './db';
+import { bellaUserEnabled } from './demo';
 import { assertPermission, AuthorizationError, type BellaPermission, type BellaRole } from './rbac';
 
 export const SESSION_COOKIE_NAME = 'bella_os_session';
@@ -99,7 +100,7 @@ export async function resolveSessionByToken(rawToken: string | undefined): Promi
 
   if (res.rows.length === 0) return null;
   const row = res.rows[0];
-  if (Number(row.user_active) !== 1 || Number(row.mem_active) !== 1) return null;
+  if (Number(row.user_active) !== 1 || Number(row.mem_active) !== 1 || !bellaUserEnabled(String(row.user_id))) return null;
   if (new Date(String(row.expires_at)).getTime() <= Date.now()) {
     await db.execute({ sql: 'DELETE FROM sessions WHERE token_hash = ?', args: [tokenHash] });
     return null;

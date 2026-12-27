@@ -16,7 +16,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    const session = await requirePermission('accounting:read');
+    const session = await requirePermission('expenses:write');
     if (session.role === 'auditor') {
       throw new AuthorizationError('Role "auditor" is read-only and cannot record expenses', 403);
     }

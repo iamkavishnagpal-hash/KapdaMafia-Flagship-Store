@@ -33,7 +33,8 @@ import {
   Moon,
   Search,
 } from 'lucide-react';
-import { OS_MODULES } from '@/lib/os/mock-store';
+import { OS_MODULES } from '@/lib/bella-os/navigation';
+import { hasPermission, type BellaRole } from '@/lib/bella-os/rbac';
 import { BellaCatAvatar } from '@/components/bella/BellaCatAvatar';
 import { CommandPalette } from '@/components/bella/CommandPalette';
 
@@ -208,9 +209,10 @@ export function OsShell({
     return null;
   }
 
-  const operationsModules = OS_MODULES.filter((m) => m.category === 'Operations');
-  const intelligenceModules = OS_MODULES.filter((m) => m.category === 'Intelligence');
-  const governanceModules = OS_MODULES.filter((m) => m.category === 'Governance');
+  const enabledModules = OS_MODULES.filter((mod) => hasPermission(session.user.role as BellaRole, mod.permission));
+  const operationsModules = enabledModules.filter((m) => m.category === 'Operations');
+  const intelligenceModules = enabledModules.filter((m) => m.category === 'Intelligence');
+  const governanceModules = enabledModules.filter((m) => m.category === 'Governance');
 
   const initials = session.user.fullName
     .split(' ')
@@ -239,7 +241,7 @@ export function OsShell({
       `}
       >
         <div className="h-14 px-4 border-b border-[#242E28] flex items-center justify-between">
-          <Link href="/os/jarvis" className="flex items-center gap-2.5 group">
+          <Link href="/os/overview" className="flex items-center gap-2.5 group">
             <BellaCatAvatar mood="idle" size="xs" interactive={false} />
             <div>
               <span className="font-bold text-[13px] tracking-tight block text-white leading-tight group-hover:text-[#7BD499] transition-colors">
@@ -275,7 +277,7 @@ export function OsShell({
             { label: 'Core Operations', items: operationsModules },
             { label: 'Intelligence & AI', items: intelligenceModules },
             { label: 'Governance', items: governanceModules },
-          ].map((section) => (
+          ].filter((section) => section.items.length > 0).map((section) => (
             <div key={section.label}>
               <p className="px-2 mb-1.5 text-[9px] uppercase font-bold tracking-widest text-[#5E7065]">
                 {section.label}
@@ -289,9 +291,10 @@ export function OsShell({
                     <Link
                       key={mod.id}
                       href={mod.href}
+                      aria-current={isActive ? 'page' : undefined}
                       onClick={() => setMobileMenuOpen(false)}
                       className={`
-                        flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[13px] transition-all min-h-[38px]
+                        flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[13px] transition-all min-h-11 md:min-h-[38px]
                         ${isActive
                           ? 'bg-[#2C3932] text-white font-semibold'
                           : 'text-[#9CB0A4] hover:bg-[#212B25] hover:text-white font-medium'}
@@ -303,11 +306,6 @@ export function OsShell({
                         </span>
                         <span>{displayTitle}</span>
                       </div>
-                      {mod.badge && (
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-[#223328] text-[#7BD499] border border-[#7BD499]/30">
-                          {mod.badge}
-                        </span>
-                      )}
                     </Link>
                   );
                 })}
@@ -344,7 +342,7 @@ export function OsShell({
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">
-        <header className="h-14 bg-[#FFFFFF] border-b border-[#E5E2DA] px-4 md:px-8 flex items-center justify-between sticky top-0 z-30">
+        <header className="h-14 bg-[#FFFFFF] border-b border-[#E5E2DA] px-4 md:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
           <div className="flex items-center gap-2.5 min-w-0">
             {sidebarCollapsed && (
               <button
@@ -429,11 +427,11 @@ export function OsShell({
               type="button"
               onClick={() => setCmdOpen(true)}
               aria-label="Open command palette (Ctrl+K)"
-              className="hidden md:inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-[#FAF9F5] border border-[#E5E2DA] text-xs text-[#525E57] hover:border-[#5A7360] transition-colors"
+              className="hidden md:inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-[#FAF9F5] border border-[#E5E2DA] text-xs text-[#525E57] hover:border-[#5A7360] transition-colors shrink-0 whitespace-nowrap"
             >
-              <Search className="w-3.5 h-3.5 text-[#839188]" />
+              <Search className="w-3.5 h-3.5 text-[#839188] shrink-0" />
               <span>Command</span>
-              <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white border border-[#E5E2DA] text-[#839188]">
+              <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white border border-[#E5E2DA] text-[#839188] shrink-0">
                 ⌘K
               </kbd>
             </button>
@@ -488,6 +486,7 @@ export function OsShell({
       </div>
       <CommandPalette
         open={cmdOpen}
+        enabledModuleIds={enabledModules.map((mod) => mod.id)}
         onClose={() => setCmdOpen(false)}
         theme={theme}
         onToggleTheme={toggleTheme}

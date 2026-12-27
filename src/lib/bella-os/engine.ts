@@ -277,7 +277,7 @@ export async function postSale(
 
     if (normalizedPayload.quoteId) {
       const qRes = await tx.execute({
-        sql: `SELECT grand_total_paise, expires_at, consumed_at FROM quotes
+        sql: `SELECT grand_total_paise, expires_at, consumed_at, location_id, payload_json FROM quotes
               WHERE id = ? AND business_id = ?`,
         args: [normalizedPayload.quoteId, session.activeBusinessId],
       });
@@ -290,6 +290,9 @@ export async function postSale(
       }
       if (new Date(String(q.expires_at)).getTime() <= Date.now()) {
         throw new BusinessError('Quote has expired; please refresh quote', 409, 'QUOTE_EXPIRED');
+      }
+      if (String(q.location_id) !== session.activeLocationId || String(q.payload_json) !== JSON.stringify(totals)) {
+        throw new BusinessError('Quote details or location changed; please refresh quote', 409, 'QUOTE_DETAILS_MISMATCH');
       }
       if (Number(q.grand_total_paise) !== totals.grandTotalPaise) {
         throw new BusinessError(

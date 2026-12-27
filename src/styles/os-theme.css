@@ -6,6 +6,9 @@
 
 .os-root-container,
 .os-theme-root {
+  --font-inter: system-ui;
+  --font-manrope: system-ui;
+  --font-mono: ui-monospace;
   /* Atelier Master Palette */
   --bg-app: #F5F4EE;                  /* Warm Ivory physical paper canvas */
   --bg-sidebar: #171E1A;              /* Deep Machined Pine Charcoal */
@@ -58,6 +61,11 @@
 }
 
 /* Headings */
+.os-root-container * {
+  margin: revert-layer;
+  padding: revert-layer;
+}
+
 .os-theme-root h1, 
 .os-theme-root h2, 
 .os-theme-root h3, 
@@ -242,6 +250,7 @@
    ========================================================================== */
 .os-btn-primary,
 .os-btn-dark {
+  min-height: 44px;
   background: var(--ink-primary);
   color: #FFFFFF;
   padding: 8px 16px;
@@ -256,7 +265,7 @@
   cursor: pointer;
   transition: all 150ms cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-  min-height: 36px;
+  min-height: 44px;
 }
 
 .os-btn-primary:hover,
@@ -286,7 +295,7 @@
   cursor: pointer;
   transition: all 150ms cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 1px 2px rgba(27, 34, 30, 0.03);
-  min-height: 36px;
+  min-height: 44px;
 }
 
 .os-btn-secondary:hover,

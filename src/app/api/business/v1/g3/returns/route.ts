@@ -16,7 +16,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    const session = await requirePermission('invoice:read');
+    const session = await requirePermission('returns:write');
     if (!hasPermission(session.role, 'pos:sell') && !hasPermission(session.role, 'inventory:adjust')) {
       throw new AuthorizationError(`Role "${session.role}" is not permitted to process returns`, 403);
     }

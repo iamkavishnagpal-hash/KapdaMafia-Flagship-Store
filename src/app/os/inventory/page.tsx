@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
+import Link from 'next/link';
 import { OsShell } from '@/components/os-shell';
 import { Plus, Loader2, Boxes, AlertCircle, CheckCircle2, X } from 'lucide-react';
 
@@ -132,10 +133,13 @@ export default function InventoryPage() {
       title="Inventory & Stock Ledger"
       subtitle="Append-only stock movements reconciled to live balance projections across your active business."
       actions={
-        <button onClick={() => setShowCreate(true)} className="os-btn-primary text-xs">
-          <Plus className="w-3.5 h-3.5" />
-          <span>Add SKU &amp; Opening Stock</span>
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/os/inventory/import" className="os-btn-secondary text-xs">Import catalog</Link>
+          <button onClick={() => setShowCreate(true)} className="os-btn-primary text-xs">
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add SKU &amp; Opening Stock</span>
+          </button>
+        </div>
       }
     >
       <div className="space-y-4 max-w-7xl mx-auto">

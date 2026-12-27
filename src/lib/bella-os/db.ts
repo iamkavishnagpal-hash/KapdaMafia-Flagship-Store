@@ -2,29 +2,33 @@ import { createClient, type Client } from '@libsql/client';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { pathToFileURL } from 'node:url';
 import { SCHEMA_STATEMENTS, SCHEMA_VERSION } from './schema';
+import { bellaDemoEnabled } from './demo';
 
 const DEFAULT_DB_DIR = path.join(process.cwd(), 'data');
-const DEFAULT_DB_FILE = path.join(DEFAULT_DB_DIR, 'bella_os.db');
-const DEFAULT_BACKUP_DIR = path.join(DEFAULT_DB_DIR, 'backups');
 
 let clientInstance: Client | null = null;
 let initializedPath: string | null = null;
 let initPromise: Promise<void> | null = null;
 
 export function getBellaDbPath(): string {
-  return process.env.BELLA_OS_DB_PATH ? path.resolve(process.env.BELLA_OS_DB_PATH) : DEFAULT_DB_FILE;
+  return process.env.BELLA_OS_DB_PATH
+    ? path.resolve(process.env.BELLA_OS_DB_PATH)
+    : path.join(DEFAULT_DB_DIR, bellaDemoEnabled() ? 'bella_os_demo.db' : 'bella_os.db');
 }
 
 export function getBellaBackupDir(): string {
-  return process.env.BELLA_OS_BACKUP_DIR ? path.resolve(process.env.BELLA_OS_BACKUP_DIR) : DEFAULT_BACKUP_DIR;
+  return process.env.BELLA_OS_BACKUP_DIR
+    ? path.resolve(process.env.BELLA_OS_BACKUP_DIR)
+    : path.join(DEFAULT_DB_DIR, bellaDemoEnabled() ? 'demo-backups' : 'backups');
 }
 
 export function getBellaDb(): Client {
   const dbPath = getBellaDbPath();
   if (!clientInstance || initializedPath !== dbPath) {
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-    clientInstance = createClient({ url: `file:${dbPath}` });
+    clientInstance = createClient({ url: pathToFileURL(dbPath).href });
     initializedPath = dbPath;
     initPromise = null;
   }
@@ -56,16 +60,10 @@ export async function ensureBellaSchema(): Promise<Client> {
         await db.execute(stmt);
       }
 
-      const existing = await db.execute({
-        sql: 'SELECT version FROM schema_migrations WHERE version = ?',
-        args: [SCHEMA_VERSION],
+      await db.execute({
+        sql: 'INSERT OR IGNORE INTO schema_migrations (version, applied_at) VALUES (?, ?)',
+        args: [SCHEMA_VERSION, new Date().toISOString()],
       });
-      if (existing.rows.length === 0) {
-        await db.execute({
-          sql: 'INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)',
-          args: [SCHEMA_VERSION, new Date().toISOString()],
-        });
-      }
     })();
   }
   await initPromise;
@@ -87,7 +85,7 @@ export async function createVerifiedBackup(): Promise<BackupManifest> {
   fs.mkdirSync(backupDir, { recursive: true });
 
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const fileName = `bella-os-backup-${stamp}.db`;
+  const fileName = `bella-os-backup-${stamp}-${crypto.randomUUID().slice(0, 8)}.db`;
   const filePath = path.join(backupDir, fileName);
 
   // SQLite VACUUM INTO produces a consistent, self-contained snapshot safe under WAL.
@@ -98,7 +96,7 @@ export async function createVerifiedBackup(): Promise<BackupManifest> {
   const sha256 = crypto.createHash('sha256').update(bytes).digest('hex');
 
   // Verify the snapshot by opening it read-only and checking core table counts & GL balance.
-  const checkClient = createClient({ url: `file:${filePath}` });
+  const checkClient = createClient({ url: pathToFileURL(filePath).href });
   const counts: Record<string, number> = {};
   try {
     for (const table of ['businesses', 'users', 'items', 'variants', 'sales', 'invoices', 'journals']) {

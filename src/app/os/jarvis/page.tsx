@@ -154,8 +154,8 @@ export default function BellaChiefPage() {
       subtitle="Expressive black Persian AI intelligence with ACL-scoped typed tools, audit logging, and owner approval control."
       actions={
         <div className="flex items-center gap-2">
-          <span className="os-pill os-pill-sage text-[10px]">
-            <ShieldCheck className="w-3 h-3" />
+          <span className="os-pill os-pill-sage text-[10px] whitespace-nowrap shrink-0">
+            <ShieldCheck className="w-3 h-3 shrink-0" />
             LOCAL ENGINE • ZERO CLOUD LLM
           </span>
         </div>

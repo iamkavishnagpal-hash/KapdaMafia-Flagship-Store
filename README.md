@@ -1,6 +1,8 @@
 # KAPDA MAFIA × SHOES MAFIA
 ### Architectural Digital Flagship & Dual-World Commerce Engine
 
+The `bella-os` branch is the working checkpoint for **BELLA Business OS**. Start with [the local runbook](docs/bella-os/LOCAL.md) or [the latest project state](docs/bella-os/STATE.md).
+
 [![Production Status](https://img.shields.io/badge/Production-Live-080808?style=for-the-badge&logo=vercel&logoColor=white)](https://kapda-mafia.vercel.app/)
 [![Next.js 16.3](https://img.shields.io/badge/Next.js-16.3%20Turbopack-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![React 19.2](https://img.shields.io/badge/React-19.2-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
