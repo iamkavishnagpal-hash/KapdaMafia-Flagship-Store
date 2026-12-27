@@ -5,6 +5,7 @@ import { useCart } from '@/context/CartContext';
 import styles from '@/components/Journey.module.css';
 import JourneyHeader from '@/components/JourneyHeader';
 import OrderSummary from '@/components/OrderSummary';
+import OrderReferenceActions from '@/components/OrderReferenceActions';
 import { openRazorpayCheckout } from '@/lib/commerce/razorpay-browser';
 import { readCheckoutRecovery, saveCheckoutRecovery, clearCheckoutRecovery, sameCheckoutItems, type CheckoutRecovery } from '@/lib/commerce/checkout-recovery';
 import { readBuyNow, clearBuyNow } from '@/lib/commerce/buy-now';
@@ -228,6 +229,7 @@ export default function CheckoutPage() {
   }
   if (orderId) return <div className={styles.wrap}><p className={styles.kicker}>KAPDA MAFIA / ORDER</p><h1>Order received</h1>
     <div className={styles.panel}><h2>Reference</h2><p>{orderId}</p><p>Save this private tracking reference securely.</p><p className={styles.secret}>{privateReference}</p>
+      {privateReference && <OrderReferenceActions orderId={orderId} token={privateReference} />}
       {recovered && saved && <p>Your previous checkout was recovered. Review your bag before placing another order.</p>}
       {recovered && saved && !saved.mode && sameCheckoutItems(saved.items, items) && <button className={styles.secondary} onClick={() => { clearCart('clothing'); clearCart('shoes'); clearCheckoutRecovery(); setSaved(null); }}>Clear purchased bag</button>}
       {recovered && saved && <button className={styles.secondary} onClick={() => { if (saved.mode === 'buy') clearBuyNow(); clearCheckoutRecovery(); setSaved(null); }}>Keep current bag</button>}

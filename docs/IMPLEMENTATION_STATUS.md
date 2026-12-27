@@ -106,3 +106,9 @@ The isolated Chromium commerce journey passed, including 48 viewport checks. A s
 ### Worker and release readiness
 
 Expiry and order-notice workers reject credential redirects and invalid database origins. The release runbook now covers migrations through 025, staging gates, worker setup and rollback. The environment example includes checkout and worker controls with approvals disabled. Local commerce unit and redirect-sink tests passed; no hosted configuration or production data was changed.
+
+### Private order reference handoff
+
+Order confirmation and the tracking reference panel offer explicit copy and local text download actions. Clipboard failures expose selectable text. No reference is placed in a URL or sent to a third party. Customers are advised to keep the details private.
+
+The isolated Chromium checkout journey verified the downloaded token and clipboard fallback; 48 viewport checks passed. TypeScript and scoped lint passed.

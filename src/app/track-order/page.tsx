@@ -5,6 +5,7 @@ import styles from '@/components/Journey.module.css';
 import JourneyHeader from '@/components/JourneyHeader';
 import OrderProgress from '@/components/OrderProgress';
 import CustomerRequest from '@/components/CustomerRequest';
+import OrderReferenceActions from '@/components/OrderReferenceActions';
 import { useHydrated } from '@/lib/use-hydrated';
 import { isTracking, type Tracking } from '@/lib/commerce/tracking-result';
 export default function TrackOrderPage() {
@@ -50,7 +51,7 @@ export default function TrackOrderPage() {
       <label>Private tracking reference<input required readOnly={busy || !hydrated} type="password" autoComplete="off" value={trackingToken} onChange={e => { setTrackingToken(e.target.value); setData(null); setError(''); }} /></label>
       {error && <p role="alert">{error}</p>}<button className={styles.button} disabled={busy || !hydrated}>{busy ? 'Searching…' : 'Find order'}</button>
       {trackingToken && <button type="button" className={styles.secondary} onClick={() => { setTrackingToken(''); setData(null); try { sessionStorage.removeItem('km_last_order'); } catch {} }}>Clear private reference</button>}
-      {trackingToken && <details><summary>View private reference to save securely</summary><p className={styles.secret}>{trackingToken}</p></details>}
+      {trackingToken && <details><summary>View private reference to save securely</summary><p className={styles.secret}>{trackingToken}</p><OrderReferenceActions orderId={orderId.trim()} token={trackingToken.trim()} /></details>}
     </form>{data && <aside ref={resultPanel} tabIndex={-1} className={styles.trackingPanel} aria-label="Order status"><h2>Order status</h2>
       <p className={styles.orderReference}>Order {data.orderId}</p>
       <p>Placed {new Date(data.createdAt).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}</p>

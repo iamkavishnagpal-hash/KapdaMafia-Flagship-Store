@@ -475,6 +475,16 @@ async function main() {
     await buy.getByRole('button',{name:'Review order'}).click();
     await buy.getByRole('button',{name:'Place order'}).click();
     await buy.getByRole('heading',{name:'Order received'}).waitFor();
+    const referenceDownload = buy.waitForEvent('download');
+    await buy.getByRole('button',{name:'Download order details'}).click();
+    const file = await referenceDownload;
+    const contents = fs.readFileSync(await file.path(),'utf8');
+    assert.ok(contents.includes('Order ID:') && contents.includes(buyRequests[0].trackingToken));
+    await buy.evaluate(() => Object.defineProperty(navigator,'clipboard',{value:undefined,configurable:true}));
+    await buy.getByRole('button',{name:'Copy order details'}).click();
+    await buy.getByRole('status').filter({hasText:'Select and copy the order details below.'}).waitFor();
+    assert.ok((await buy.getByRole('textbox',{name:'Order details'}).inputValue()).includes(buyRequests[0].trackingToken));
+
     assert.deepEqual(buyRequests[0],buyRequests[1]);
     assert.deepEqual(buyRequests[1].items,[{variantId:'00000000-0000-4000-8000-000000000012',quantity:1}]);
     await buy.goto(base+'/cart');
