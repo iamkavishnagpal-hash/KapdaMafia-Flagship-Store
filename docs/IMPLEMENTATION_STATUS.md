@@ -6,6 +6,12 @@
 - Bella reacts briefly to either store choice; approved production artwork can be configured separately from preview concepts. Reduced motion and data saving bypass the reaction.
 - Scoped TypeScript and isolated Chromium mobile journey, selection and origin-denial checks passed. Database binding, real-device QA, full security review and representative staging load tests remain open. See SECURITY_READINESS.md.
 
+## Security and capacity checkpoint
+
+- Added shared database request budgets and fail-closed production configuration for sensitive commerce operations. Migration 024 passed local PostgreSQL WASM assertions, including grants.
+- Public storefront and default collection snapshots have a 15-second hard age limit and signed invalidation endpoint. Publisher integration and staging verification remain pending.
+- Chromium scroll benchmark measured p95 17ms at 390px and 1440px on the local fixture. The full production build passed. An isolated production-server test verified cache invalidation and measured 137ms p95 for 120 browse requests. Real staging load remains unverified. See SECURITY_READINESS.md for scope and launch gates.
+
 ## Current checkpoint
 
 - Checkout now uses a compact header and policy/support footer without storefront navigation or Bella. Product cards show an image-unavailable state for failed media, including failures before hydration.

@@ -1,3 +1,4 @@
+import { requestPermit } from './request-permit';
 import { record } from './checkout-server';
 export function customerAuthConfig() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -28,7 +29,7 @@ export function cookieValue(request: Request, name: string) {
 }
 export async function verifiedCustomer(request: Request) {
   const access = cookieValue(request, 'km_customer_access');
-  if (!access) return null;
+  if (!access || access.length > 8192 || await requestPermit('session', access) !== 'allow') return null;
   const user = await authRequest('user', undefined, access);
   return user && typeof user.id === 'string' && typeof user.email === 'string' && user.email_confirmed_at
     ? { id: user.id, email: user.email } : null;

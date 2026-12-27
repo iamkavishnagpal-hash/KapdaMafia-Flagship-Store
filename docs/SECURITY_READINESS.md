@@ -14,3 +14,16 @@ The existing Supabase connector and PostgreSQL migrations are the canonical back
 - Configure trusted ingress rate limits and bot protection for authentication, checkout, tracking and AI. Database-backed Bella budgets cap inference, but do not provide per-client abuse protection. Add monitoring and alerting. Review a full nonce-based CSP against payment integrations before release; current CSP is deliberately limited to base, object and frame ancestors.
 - 20,000 visits/hour averages 5.56 visits/second, with potentially much higher request bursts. Run authorized staging load tests with representative browse, cart and checkout traffic; measure p95/p99, errors, connection saturation and inventory consistency. Verify hosting quotas and cost. Capacity has not been demonstrated.
 - Verify real payment signatures, webhooks, reconciliation and fulfillment in sandbox. Obtain owner approval for production release and real assets. No system can guarantee immunity from hacking.
+## Request budgets and public cache
+- Migration 024 adds atomic shared per-minute global and per-subject budgets for login, signup, session validation, tracking and checkout. Subjects are HMACs, and production fails closed without COMMERCE_ABUSE_HMAC_SECRET (at least 32 random characters). Apply migration before enabling traffic. Fixed global limits require tuning against measured demand.
+- These limits protect expensive downstream actions. They do not replace trusted ingress IP limits, bot controls or DDoS protection. The global counters can become contention points under bursts.
+- Approved public storefront and unfiltered collection snapshots are cached for at most 15 seconds. Checkout and private data remain uncached. An authenticated POST to /api/commerce/catalog-revalidate invalidates immediately. Sign timestamp in Unix seconds, a period and the exact request body using HMAC-SHA256 with COMMERCE_REVALIDATION_SECRET. Send lowercase hex in x-commerce-signature and the timestamp in x-commerce-timestamp. Configure the authorized publisher to call it after changes; this integration is not yet connected.
+- PostgreSQL WASM verified migration 024, limits and role grants. This is a local single-process SQL test; concurrent database contention and real staging load remain unverified.
+- Local Chromium scroll samples at 390px and 1440px measured p95 17ms frame intervals. This emulated fixture does not establish real-device performance.
+
+## Optimized local production verification
+- Locked dependencies installed locally; the full webpack production build and TypeScript passed.
+- An isolated HTTPS upstream fixture verified public cache hits and signed invalidation in next start.
+- Six local browse journeys per second for 10 seconds produced 120 requests, p95 137ms, zero errors. The fixture has no real database, media delivery or checkout load. It does not establish production capacity.
+- The earlier development-server run measured p95 5356ms across 180 requests. Development compilation makes that result unsuitable for production sizing.
+- The local production cache test can be repeated after a build using scripts/qa-production-cache.cjs with KM_QA_TLS_CERT and KM_QA_TLS_KEY pointing to a disposable local certificate and key. Set KM_NEXT_DIST_DIR to the build directory. KM_LOAD_BENCH=1 enables the short local benchmark.

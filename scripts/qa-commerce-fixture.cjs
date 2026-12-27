@@ -22,8 +22,14 @@ const fixture = [{
   variants:[{id:'00000000-0000-4000-8000-000000000012',size:'9',color:'Black',colorHex:'#000000',pricePaise:250000,available:2}]
 }];
 let campaignEnabled = false;
+let budgetAllowed = true;
 const server = http.createServer((req,res) => {
   res.setHeader('Content-Type','application/json');
+  if (req.url === '/rest/v1/rpc/commerce_request_permit_v1') {
+    let body=''; req.on('data',chunk=>body+=chunk);
+    req.on('end',()=>{const input=JSON.parse(body); assert.match(input.p_subject,/^[a-f0-9]{64}$/); res.end(JSON.stringify(budgetAllowed));});
+    return;
+  }
   const campaign = campaignEnabled ? {headline:'QA editorial campaign',description:'Isolated campaign copy',
     imageUrl:'https://example.com/qa-garment.svg',imageAlt:'Test campaign image',productSlug:'qa-piece'} : null;
   const social = [{id:'qa-social',reelUrl:'https://www.instagram.com/reel/QA123/',
@@ -92,7 +98,9 @@ async function main() {
   try {
     child = spawn(process.execPath,[process.env.KM_NEXT_BIN || 'node_modules/next/dist/bin/next','dev','--webpack','--hostname','127.0.0.1','--port',String(appPort)],{
       env:{...process.env,NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:'+port,SUPABASE_SERVICE_ROLE_KEY:'local-test-only',
-        COMMERCE_CHECKOUT_ENABLED:'false',ENABLE_LOCAL_DESIGN_PREVIEW:'false',
+        COMMERCE_CHECKOUT_ENABLED:'false',ENABLE_LOCAL_DESIGN_PREVIEW:'false',COMMERCE_PUBLIC_ORIGIN:base,
+        COMMERCE_ABUSE_GUARD_ENABLED:'true',COMMERCE_ABUSE_HMAC_SECRET:'isolated-fixture-secret-0123456789abcdef',
+        COMMERCE_REVALIDATION_SECRET:'isolated-fixture-revalidation-secret-0123456789',
         COMMERCE_STORE_PROFILE_APPROVED:'true',COMMERCE_STORE_ADDRESS:'QA fixture address',
         COMMERCE_STORE_HOURS:'QA fixture hours',COMMERCE_STORE_MAP_URL:'https://www.google.com/maps/place/QA',
         COMMERCE_STORE_PICKUP_APPROVED:'true'},stdio:['ignore','pipe','pipe']
@@ -165,6 +173,7 @@ async function main() {
     if (audit) await audit(searchPage,'mobile search suggestions',auditResults);
     if (process.env.KM_QA_QUICK === '1') await searchPage.screenshot({path:path.join(artifactDir,'search-suggestions-mobile.png')});
     await search.press('ArrowDown');
+    await searchPage.locator('[role=option][aria-selected=true]').waitFor();
     await search.press('Enter');
     await searchPage.waitForURL('**/product/qa-piece',{timeout:120000,waitUntil:'domcontentloaded'});
     await searchPage.close();
@@ -268,8 +277,49 @@ async function main() {
           assert.ok(dimensions.scrollWidth<=dimensions.width, name+' horizontal overflow');
           await mobile.screenshot({path:path.join(artifactDir,'mobile-review-'+name+'.png')});
         }
+        const headers=await mobile.goto(base+'/store/clothing');
+        assert.equal(headers.headers()['x-content-type-options'],'nosniff');
+        const denied=await mobile.request.post(base+'/api/commerce/track',{headers:{Origin:'https://untrusted.example'},data:{}});
+        assert.equal(denied.status(),403);
+        budgetAllowed=false;
+        try {
+          const limited=await mobile.request.post(base+'/api/commerce/track',{headers:{Origin:base},
+            data:{orderId:'00000000-0000-4000-8000-000000000001',trackingToken:'a'.repeat(64)}});
+          assert.equal(limited.status(),429);
+          assert.equal(limited.headers()['retry-after'],'60');
+        } finally { budgetAllowed=true; }
+        const payload='{}', timestamp=String(Math.floor(Date.now()/1000));
+        const signature=require('node:crypto').createHmac('sha256','isolated-fixture-revalidation-secret-0123456789')
+          .update(timestamp+'.'+payload).digest('hex');
+        const revalidate=base+'/api/commerce/catalog-revalidate';
+        assert.equal((await mobile.request.post(revalidate,{data:payload})).status(),403);
+        assert.equal((await mobile.request.post(revalidate,{headers:{'x-commerce-timestamp':timestamp,'x-commerce-signature':signature},data:payload})).status(),200);
         await mobile.close();
         console.log('PASS mobile journey viewport review');
+      }
+      if (process.env.KM_LOAD_BENCH === '1') {
+        const urls=['/store/clothing','/collection?world=clothing','/product/qa-piece'];
+        for(const url of urls) assert.equal((await fetch(base+url)).status,200);
+        const timings=[], errors=[], started=Date.now();
+        const journey=async()=>{
+          for(const url of urls) {
+            const t=performance.now();
+            try {const response=await fetch(base+url); await response.arrayBuffer();
+              if(!response.ok) errors.push(response.status);
+            } catch { errors.push('network'); }
+            timings.push(performance.now()-t);
+          }
+        };
+        const batches=[];
+        for(let second=0;second<10;second++) {
+          batches.push(...Array.from({length:6},journey));
+          await sleep(1000);
+        }
+        await Promise.all(batches);
+        timings.sort((a,b)=>a-b);
+        console.log('LOCAL_LOAD',JSON.stringify({journeys:60,requests:timings.length,elapsedMs:Date.now()-started,
+          p95ms:Math.round(timings[Math.floor(timings.length*.95)]),errors:errors.length}));
+        assert.equal(errors.length,0,'Local load errors');
       }
       if (process.env.KM_SCROLL_BENCH === '1') {
         for (const width of [390,1440]) {

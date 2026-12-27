@@ -1,3 +1,4 @@
+import { requestPermit, permitFailure } from '@/lib/commerce/request-permit';
 import { shippingForPin } from '@/lib/commerce/shipping-coverage';
 import { NextResponse } from 'next/server';
 import { checkoutConfig, hash, readBody, rpc, sameOrigin } from '@/lib/commerce/checkout-server';
@@ -21,6 +22,8 @@ export async function POST(request: Request) {
   try { body = await readBody(request); } catch { return reply({ error: 'Invalid request' }, 400); }
   const input = parseCheckoutInput(body);
   if (!input) return reply({ error: 'Invalid request' }, 400);
+  const permit = await requestPermit('checkout', input.key);
+  if (permit !== 'allow') return permitFailure(permit);
   const notice = prepareOrderNotice(body);
   if (!notice.ok) return reply({ error: 'Order email unavailable or invalid' }, notice.status);
   const { items, address } = input;

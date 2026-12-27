@@ -1,3 +1,4 @@
+import { requestPermit, permitFailure } from '@/lib/commerce/request-permit';
 import { shippingForPin } from '@/lib/commerce/shipping-coverage';
 import { NextResponse } from 'next/server';
 import { hash, readBody, record, rpc, sameOrigin } from '@/lib/commerce/checkout-server';
@@ -17,6 +18,8 @@ export async function POST(request: Request) {
     return reply({ error: 'PAYMENT_MODE_CHANGED' }, 409);
   const input = parseCheckoutInput(body);
   if (!input) return reply({ error: 'Invalid request' }, 400);
+  const permit = await requestPermit('checkout', input.key);
+  if (permit !== 'allow') return permitFailure(permit);
   const notice = prepareOrderNotice(body);
   if (!notice.ok) return reply({ error: 'Order email unavailable or invalid' }, notice.status);
   if (config.mode === 'test' && 'ciphertext' in notice) return reply({ error: 'Email is unavailable for test payments' }, 400);
