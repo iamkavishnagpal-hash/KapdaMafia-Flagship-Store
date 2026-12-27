@@ -56,14 +56,17 @@ let log=''; child.stdout.on('data',x=>log+=x);child.stderr.on('data',x=>log+=x);
   await guide.getByLabel('Fit preference').selectOption('closer');
   await guide.getByRole('button',{name:'Select size S'}).click();
   await guide.waitFor({state:'hidden'});
-  await page.getByRole('button',{name:'Enlarge'}).click();
+  const galleryOpener = await page.getByRole('button',{name:'Enlarge front photograph'}).count()
+    ? page.getByRole('button',{name:'Enlarge front photograph'}) : page.getByRole('button',{name:'Enlarge ↗'});
+  await galleryOpener.click();
   const dialog=page.getByRole('dialog',{name:'Enlarged product photograph'});
   await dialog.waitFor();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Escape');
   await dialog.waitFor({state:'hidden'});
-  if(!await page.getByRole('button',{name:'Enlarge'}).evaluate(el=>el===document.activeElement))throw Error('Gallery focus was not restored');
-  await page.getByRole('button',{name:'Show back photograph'}).click();
+  if(!await galleryOpener.evaluate(el=>el===document.activeElement))throw Error('Gallery focus was not restored');
+  const backTile=page.getByRole('button',{name:'Enlarge back photograph'});
+  if(await backTile.count()) { await backTile.click(); await page.keyboard.press('Escape'); }
   await page.getByRole('button',{name:'M',exact:true}).click();
   await page.getByRole('button',{name:'Add to bag'}).waitFor();
   if(await page.getByRole('button',{name:'M',exact:true}).getAttribute('aria-pressed') !== 'true') throw Error('Size selection did not update');

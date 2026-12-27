@@ -63,3 +63,5 @@ Comparison now supports up to three published pieces across stores, with current
 Return/exchange retries now preserve the exact submitted payload and lock editing after an uncertain response. Full isolated Chromium journey and 48 viewport checks passed, including interrupted request retry. Real provider and staging checks remain pending.
 
 Bag review now checks published variant prices and available quantities before checkout. Price changes require explicit acceptance; unavailable quantities block the bag checkout link. Isolated mobile browser tests covered changed prices and stock, with TypeScript and scoped lint passing.
+
+Desktop product pages now display available photographs in a two-column gallery with captions and keyboard-accessible enlargement. Mobile retains swipe and thumbnail controls. Isolated desktop/mobile browser checks, TypeScript and scoped lint passed.

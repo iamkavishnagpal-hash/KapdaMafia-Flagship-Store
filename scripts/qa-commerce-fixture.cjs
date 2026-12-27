@@ -208,6 +208,21 @@ async function main() {
     await bagPage.getByRole('button',{name:'Decrease quantity for QA garment'}).click();
     await bagPage.getByRole('link',{name:/Continue to checkout/}).first().waitFor();
     await bagPage.close();
+    const galleryPage=await browser.newPage({viewport:{width:1440,height:900}});
+    await galleryPage.route('https://example.com/**',route=>route.fulfill({contentType:'image/svg+xml',
+      body:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><rect width="400" height="500" fill="#66584a"/></svg>'}));
+    await galleryPage.goto(base+'/product/qa-piece');
+    const backTile=galleryPage.getByRole('button',{name:'Enlarge back photograph'});
+    await backTile.waitFor();
+    await backTile.click();
+    const galleryDialog=galleryPage.getByRole('dialog',{name:'Enlarged product photograph'});
+    await galleryDialog.waitFor();
+    await galleryPage.keyboard.press('Escape');
+    assert.equal(await backTile.evaluate(el=>el===document.activeElement),true);
+    await galleryPage.setViewportSize({width:390,height:844});
+    await galleryPage.getByRole('button',{name:'Show front photograph'}).click();
+    await galleryPage.getByRole('button',{name:'Enlarge',exact:false}).waitFor();
+    await galleryPage.close();
     const brokenCard=await browser.newPage();
     await brokenCard.route('https://example.com/**',route=>route.abort());
     await brokenCard.goto(base+'/collection?world=clothing');
@@ -289,7 +304,12 @@ async function main() {
       await prepaid.screenshot({path:path.join(artifactDir,'checkout-shell-desktop.png'),fullPage:true});
       await prepaid.route('https://example.com/**',route=>route.abort());
       await prepaid.reload();
-      await prepaid.locator('[data-image-unavailable]:visible').first().waitFor();
+      try { await prepaid.locator('[data-image-unavailable]:visible').first().waitFor({timeout:15000}); }
+      catch (error) {
+        console.error('Checkout media state',await prepaid.locator('body').innerText(),
+          await prepaid.locator('img').evaluateAll(images=>images.map(i=>({src:i.getAttribute('src'),complete:i.complete,width:i.naturalWidth}))));
+        throw error;
+      }
       console.log('PASS checkout shell and failed product media');
       return;
     }
