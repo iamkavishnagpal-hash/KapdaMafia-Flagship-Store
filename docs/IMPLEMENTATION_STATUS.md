@@ -88,3 +88,11 @@ Return/exchange retries now preserve the exact submitted payload and lock editin
 Bag review now checks published variant prices and available quantities before checkout. Price changes require explicit acceptance; unavailable quantities block the bag checkout link. Isolated mobile browser tests covered changed prices and stock, with TypeScript and scoped lint passing.
 
 Desktop product pages now display available photographs in a two-column gallery with captions and keyboard-accessible enlargement. Mobile retains swipe and thumbnail controls. Isolated desktop/mobile browser checks, TypeScript and scoped lint passed.
+
+### Mobile scrolling and visual refinement
+
+Responsive catalog, editorial and gallery images now request sized derivatives for allowlisted media. Full-resolution zoom images mount only when opened. The footer groups shopping, customer care and account links. Unknown media hosts retain their original URLs pending allowlist review.
+
+Production build, TypeScript, scoped lint and the isolated commerce journey (48 viewport checks) passed. Chromium touch scrolling at 360/390px and wheel scrolling at 768px passed with 4× CPU throttling, no horizontal overflow, and 17ms p95 frame intervals on the local empty-catalog storefront. These measurements do not cover physical devices or a populated production catalog. Screenshots are in artifacts/visual-qa/mobile-scroll-local/.
+
+After building, run node scripts/qa-mobile-scroll.cjs. Set KM_NEXT_DIST_DIR for a non-default build directory and QA_OUTPUT to capture screenshots. The script starts a loopback server and checks the image optimizer.

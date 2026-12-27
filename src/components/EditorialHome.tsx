@@ -3,6 +3,7 @@ import type { Product } from '@/types/ecommerce';
 import type { HomeCampaign } from '@/lib/commerce/home-campaign';
 import { categoryLabel } from '@/lib/commerce/catalog-categories';
 import styles from './EditorialHome.module.css';
+import { responsiveMedia } from '@/lib/commerce/responsive-media';
 import CatalogCard from './CatalogCard';
 import SocialFeatures from './SocialFeatures';
 import AskBellaButton from './AskBellaButton';
@@ -34,10 +35,10 @@ export default function EditorialHome({ products, unavailable, campaign, social 
         {(campaign || hero || showroomConcept) && <div className={styles.art}>
           {campaign ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={campaign.imageUrl} alt={campaign.imageAlt} fetchPriority="high" className={styles.heroImage} />
+            <img src={campaign.imageUrl} {...responsiveMedia(campaign.imageUrl, "(max-width: 760px) 100vw, 65vw")} decoding="async" alt={campaign.imageAlt} fetchPriority="high" className={styles.heroImage} />
           ) : hero ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={hero.url} alt={hero.alt} fetchPriority="high" className={styles.heroImage} />
+            <img src={hero.url} {...responsiveMedia(hero.url, "(max-width: 760px) 100vw, 65vw")} decoding="async" alt={hero.alt} fetchPriority="high" className={styles.heroImage} />
           ) : showroomConcept ? (
             <div className={styles.conceptArt} role="img" aria-label={world === 'shoes' ? 'Footwear showroom concept artwork' : 'Clothing showroom concept artwork'}>
               <span>Showroom concept</span>
@@ -83,7 +84,7 @@ export default function EditorialHome({ products, unavailable, campaign, social 
           return <Link key={category} href={collectionUrl + '&category=' + encodeURIComponent(category)} className={styles.categoryCard}>
             <div className={styles.categoryImage}>{image && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={image.url} alt="" loading="lazy" />
+              <img src={image.url} {...responsiveMedia(image.url, "(max-width: 760px) 48vw, 25vw")} decoding="async" alt="" loading="lazy" />
             )}</div>
             <div><h3>{categoryLabel(category)}</h3><span aria-hidden="true">↗</span></div>
           </Link>;

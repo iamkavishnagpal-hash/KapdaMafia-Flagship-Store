@@ -232,12 +232,15 @@ async function main() {
     await galleryPage.route('https://example.com/**',route=>route.fulfill({contentType:'image/svg+xml',
       body:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><rect width="400" height="500" fill="#66584a"/></svg>'}));
     await galleryPage.goto(base+'/product/qa-piece');
+    assert.equal(await galleryPage.getByRole('dialog',{name:'Enlarged product photograph',includeHidden:true}).locator('img').count(),0);
     const backTile=galleryPage.getByRole('button',{name:'Enlarge back photograph'});
     await backTile.waitFor();
     await backTile.click();
     const galleryDialog=galleryPage.getByRole('dialog',{name:'Enlarged product photograph'});
     await galleryDialog.waitFor();
+    await galleryDialog.locator('img').waitFor();
     await galleryPage.keyboard.press('Escape');
+    assert.equal(await galleryPage.getByRole('dialog',{name:'Enlarged product photograph',includeHidden:true}).locator('img').count(),0);
     assert.equal(await backTile.evaluate(el=>el===document.activeElement),true);
     await galleryPage.setViewportSize({width:390,height:844});
     await galleryPage.getByRole('button',{name:'Show front photograph'}).click();

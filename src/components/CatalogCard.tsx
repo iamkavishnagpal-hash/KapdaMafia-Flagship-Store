@@ -7,6 +7,7 @@ import { useCart } from '@/context/CartContext';
 import { MAX_CART_QUANTITY } from '@/lib/commerce/cart-storage';
 import { CompareToggle } from './CompareControls';
 import styles from './CatalogCard.module.css';
+import { responsiveMedia } from '@/lib/commerce/responsive-media';
 
 export default function CatalogCard({ product, heading = 'h2', preview = false, compare = false }: { product: Product; heading?: 'h2' | 'h3'; preview?: boolean; compare?: boolean }) {
   const Heading = heading;
@@ -65,10 +66,10 @@ export default function CatalogCard({ product, heading = 'h2', preview = false, 
           if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.5) setBack(dx<0);
         }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {frontReady && <img ref={frontImage} src={front.url} alt="" loading="lazy" className={styles.front} onError={() => { markFailed(front.url); setBack(false); }} />}
+        {frontReady && <img ref={frontImage} src={front.url} {...responsiveMedia(front.url, "(max-width: 760px) 48vw, 25vw")} decoding="async" alt="" loading="lazy" className={styles.front} onError={() => { markFailed(front.url); setBack(false); }} />}
         {!frontReady && <span className={styles.mediaFallback} aria-hidden="true">Image unavailable</span>}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {frontReady && reverseReady && <img ref={reverseImage} src={reverse.url} alt="" loading="lazy" className={styles.reverse} onError={() => { markFailed(reverse.url); setBack(false); }} />}
+        {frontReady && reverseReady && <img ref={reverseImage} src={reverse.url} {...responsiveMedia(reverse.url, "(max-width: 760px) 48vw, 25vw")} decoding="async" alt="" loading="lazy" className={styles.reverse} onError={() => { markFailed(reverse.url); setBack(false); }} />}
       </div>
       <div className={styles.info}><Heading>{product.name}</Heading><span>{from ? 'From ' : ''}₹{product.price.toLocaleString('en-IN')}</span></div>
       <p className={styles.meta}>{product.variants.length > 1 ? product.variants.length + ' colours' : product.variants[0]?.colorName}
