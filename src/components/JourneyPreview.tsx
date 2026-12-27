@@ -5,6 +5,7 @@ import type { Product } from '@/types/ecommerce';
 import EditorialHome from './EditorialHome';
 import ProductDetail from './ProductDetail';
 import CatalogCard from './CatalogCard';
+import PreviewCheckout from './PreviewCheckout';
 import OrderProgress from './OrderProgress';
 import collection from './Collection.module.css';
 import journey from './Journey.module.css';
@@ -20,6 +21,10 @@ export default function JourneyPreview({ products }: { products: Product[] }) {
   const [world, setWorld] = useState<World>('clothing');
   const [selected, setSelected] = useState(products[0].id);
   const [bag, setBag] = useState<BagItem[]>([]);
+  const [coupon,setCoupon] = useState('');
+  const [couponInput,setCouponInput] = useState('');
+  const [tracking,setTracking] = useState('');
+  const [found,setFound] = useState(false);
   const [status, setStatus] = useState('processing');
   const pieces = products.filter(p => p.storeWorld === world);
   const product = products.find(p => p.id === selected) || pieces[0];
@@ -96,20 +101,21 @@ export default function JourneyPreview({ products }: { products: Product[] }) {
               <span>{item.quantity}</span><button aria-label={'Increase '+p.name} onClick={() => updateQuantity(item.id,item.size,1)}>+</button></div>
           </div></article>;
       }) : <p>Your preview bag is empty. <button className={journey.secondary} onClick={() => go('Collection')}>Explore collection</button></p>}</div>
-      <aside className={journey.panel}><h2>Bag summary</h2><p>Illustrative subtotal</p><strong>₹{total.toLocaleString('en-IN')}</strong>
+      <aside className={journey.panel}><h2>Bag summary</h2><p>Illustrative subtotal</p><strong>₹{(total-(coupon==='MAFIA10'?Math.round(total*.1):coupon==='FLAT100'?Math.min(100,total):0)).toLocaleString('en-IN')}</strong>
+        <form onSubmit={e=>{e.preventDefault();setCoupon(['MAFIA10','FLAT100'].includes(couponInput.toUpperCase())?couponInput.toUpperCase():'');}}>
+          <label>Demo coupon<input value={couponInput} onChange={e=>setCouponInput(e.target.value)} /></label>
+          <button className={journey.secondary}>Apply</button><p role="status">{coupon ? coupon+' applied' : ''}</p>
+        </form>
         <button className={journey.button} disabled={!bag.length} onClick={() => go('Checkout')}>Continue to checkout ↗</button></aside></div>
     </section>}
-    {step === 'Checkout' && <section className={journey.wrap}><p className={journey.kicker}>DESIGN STUDY / CHECKOUT</p><h1>Checkout</h1>
-      <div className={journey.columns}><div className={journey.form}><h2>Delivery details</h2>
-        <p>Layout study only. Do not enter personal information.</p>
-        <fieldset disabled>{['Full name','Phone number','Street address','City','State','PIN code'].map(l => <label key={l}>{l}<input placeholder="Preview field" /></label>)}</fieldset>
-        <h2>Payment</h2><p>Payment options appear after store configuration.</p>
-        <button className={journey.button} onClick={() => go('Tracking')}>Preview order tracking ↗</button>
-      </div><aside className={journey.panel}><h2>Order summary</h2><p>Illustrative subtotal ₹{total.toLocaleString('en-IN')}</p><p>Shipping and taxes require approved settings.</p></aside></div>
-    </section>}
+    {step === 'Checkout' && <PreviewCheckout total={total} onTrack={() => go('Tracking')} />}
     {step === 'Tracking' && <section className={journey.wrap}><p className={journey.kicker}>DESIGN STUDY / ORDERS</p><h1>Track your order</h1>
       <div className={journey.columns}><div className={journey.form}><h2>Order reference</h2><p>Secure tracking uses your order ID and private reference.</p>
-        <label>Order ID<input disabled placeholder="Preview field" /></label><label>Private tracking reference<input disabled placeholder="Preview field" /></label>
+        <form onSubmit={e=>{e.preventDefault();setFound(tracking===sessionStorage.getItem('km_demo_order'));}}>
+          <label>Demo order ID<input value={tracking} onChange={e=>setTracking(e.target.value)} required /></label>
+          <button className={journey.button}>Find demo order</button>
+          <p role="status">{found ? 'Demo order found' : 'Enter the ID from your demo confirmation.'}</p>
+        </form>
       </div><aside className={journey.panel}><h2>Order status preview</h2>
         <label>Preview status <select value={status} onChange={e => setStatus(e.target.value)}>
           {['pending','processing','dispatched','delivered'].map(s => <option key={s} value={s}>{s}</option>)}
