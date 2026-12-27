@@ -2,6 +2,9 @@
 
 ## Current checkpoint
 
+- Checkout now uses a compact header and policy/support footer without storefront navigation or Bella. Product cards show an image-unavailable state for failed media, including failures before hydration.
+- Scoped lint, TypeScript and 31 unit tests passed. The isolated commerce regression passed before the media fallback change. A targeted Chromium check passed for checkout navigation and failed product images. Fixture screenshots are in `artifacts/visual-qa/post-deployment-audit/after/checkout-shell-*.webp`.
+
 - Dedicated root gateway and persistent valid store preference implemented. Direct routes remain independent.
 - Gateway art is a labelled showroom concept and needs owner approval before release.
 - Store navigation loads published categories on demand. Brand facts and metadata use the approved catalog. Organization and existing Product JSON-LD are available.

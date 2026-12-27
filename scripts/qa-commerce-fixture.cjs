@@ -149,6 +149,16 @@ async function main() {
     assert.equal(await gateway.getByRole('dialog').count(),0);
     await gateway.getByRole('link',{name:'Bag (1)'}).waitFor();
     await gateway.close();
+    const brokenCard=await browser.newPage();
+    await brokenCard.route('https://example.com/**',route=>route.abort());
+    await brokenCard.goto(base+'/collection?world=clothing');
+    await brokenCard.getByRole('link',{name:'QA garment'}).scrollIntoViewIfNeeded();
+    try { await brokenCard.getByText('Image unavailable',{exact:true}).first().waitFor({timeout:8000}); }
+    catch { throw Error('Card fallback missing: '+JSON.stringify(await brokenCard.locator('article img').evaluateAll(
+      images=>images.map(i=>({src:i.getAttribute('src'),complete:i.complete,width:i.naturalWidth}))))); }
+    await brokenCard.getByRole('link',{name:'QA garment'}).click();
+    await brokenCard.getByRole('heading',{name:'QA garment'}).waitFor();
+    await brokenCard.close();
     const prepaid=await browser.newPage();
     await prepaid.route('https://example.com/**',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"/>'}));
     await prepaid.route('https://checkout.razorpay.com/**',route=>route.fulfill({contentType:'application/javascript',body:
@@ -168,6 +178,19 @@ async function main() {
     await prepaid.getByRole('button',{name:'M',exact:true}).click();
     await prepaid.getByRole('button',{name:'Add to bag'}).click();
     await prepaid.goto(base+'/checkout');
+    await prepaid.getByRole('link',{name:/Back to bag/}).waitFor();
+    assert.equal(await prepaid.getByRole('button',{name:/Ask Bella/}).count(),0);
+    assert.equal(await prepaid.getByRole('navigation',{name:'Quick shopping navigation'}).count(),0);
+    assert.equal(await prepaid.getByRole('button',{name:'Menu',exact:true}).count(),0);
+    if (process.env.KM_QA_QUICK === '1') {
+      await prepaid.setViewportSize({width:390,height:844});
+      await prepaid.getByLabel('Full name').waitFor();
+      await prepaid.screenshot({path:path.join(artifactDir,'checkout-shell-mobile.png'),fullPage:true});
+      await prepaid.setViewportSize({width:1440,height:900});
+      await prepaid.screenshot({path:path.join(artifactDir,'checkout-shell-desktop.png'),fullPage:true});
+      console.log('PASS checkout shell and failed product media');
+      return;
+    }
     await prepaid.getByLabel('Razorpay test payment').check();
     await prepaid.getByLabel('Full name').fill('QA Customer');
     await prepaid.getByLabel('Phone number').fill('9876543210');
