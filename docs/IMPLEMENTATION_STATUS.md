@@ -112,3 +112,10 @@ Expiry and order-notice workers reject credential redirects and invalid database
 Order confirmation and the tracking reference panel offer explicit copy and local text download actions. Clipboard failures expose selectable text. No reference is placed in a URL or sent to a third party. Customers are advised to keep the details private.
 
 The isolated Chromium checkout journey verified the downloaded token and clipboard fallback; 48 viewport checks passed. TypeScript and scoped lint passed.
+
+### Account-authorized tracking
+
+Linked orders can open shipment and status details directly from the signed-in account. Migration 026 exposes a service-only read RPC scoped to the verified customer; guest tracking still requires its private reference. The isolated PostgreSQL suite covers cross-account access and the browser fixture covers the account view and API authorization boundary. Hosted migration and auth-provider verification remain pending.
+
+### Responsive clothing rail — preview
+Reviewed Genrage, Snitch and Urban Monkey at desktop and mobile viewport widths. The live Kapda homepage used a large crest and oversized mobile copy. The preview adds an original, labelled showroom concept, a single short camera settle, compact mobile copy and direct collection access. Approved campaign/product imagery takes precedence. Reduced motion disables the animation. The concept is disabled in production until owner approval. Run scripts/qa-rail-storefront.cjs after building with KM_RAIL_CONCEPT_PREVIEW=1 locally.

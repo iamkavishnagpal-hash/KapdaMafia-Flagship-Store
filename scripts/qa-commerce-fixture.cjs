@@ -26,6 +26,22 @@ let campaignEnabled = false;
 let budgetAllowed = true;
 const server = http.createServer((req,res) => {
   res.setHeader('Content-Type','application/json');
+  if (req.url === '/auth/v1/user') {
+    const user = req.headers.authorization === 'Bearer qa-owner' ? '00000000-0000-4000-8000-000000000021' :
+      req.headers.authorization === 'Bearer qa-other' ? '00000000-0000-4000-8000-000000000022' : null;
+    if (!user) { res.statusCode=401; return res.end('{}'); }
+    return res.end(JSON.stringify({id:user,email:'qa@example.com',email_confirmed_at:'2026-01-01T00:00:00Z'}));
+  }
+  if (req.url === '/rest/v1/rpc/commerce_customer_track_v1') {
+    const allowed = body => body.p_user === '00000000-0000-4000-8000-000000000021' &&
+      body.p_order === '00000000-0000-4000-8000-000000000031';
+    let body=''; req.on('data',chunk=>{body+=chunk;});
+    req.on('end',()=>res.end(JSON.stringify(allowed(JSON.parse(body)) ? {
+      orderId:'00000000-0000-4000-8000-000000000031',status:'dispatched',createdAt:'2026-01-01T00:00:00Z',
+      total:150000,items:[{title:'QA garment',quantity:1}],shipment:{reference:'QA-SHIP',deliveredAt:null}
+    } : null)));
+    return;
+  }
   if (req.url === '/rest/v1/rpc/commerce_request_permit_v1') {
     let body=''; req.on('data',chunk=>body+=chunk);
     req.on('end',()=>{const input=JSON.parse(body); assert.match(input.p_subject,/^[a-f0-9]{64}$/); res.end(JSON.stringify(budgetAllowed));});
@@ -101,6 +117,9 @@ async function main() {
       env:{...process.env,NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:'+port,SUPABASE_SERVICE_ROLE_KEY:'local-test-only',
         COMMERCE_CHECKOUT_ENABLED:'false',ENABLE_LOCAL_DESIGN_PREVIEW:'false',COMMERCE_PUBLIC_ORIGIN:base,
         COMMERCE_ABUSE_GUARD_ENABLED:'true',COMMERCE_ABUSE_HMAC_SECRET:'isolated-fixture-secret-0123456789abcdef',
+        ...(process.env.KM_QA_ACCOUNT_TRACKING === '1' ? {
+          COMMERCE_CUSTOMER_AUTH_ENABLED:'true',NEXT_PUBLIC_SUPABASE_ANON_KEY:'fixture-anon'
+        } : {}),
         COMMERCE_REVALIDATION_SECRET:'isolated-fixture-revalidation-secret-0123456789',
         COMMERCE_STORE_PROFILE_APPROVED:'true',COMMERCE_STORE_ADDRESS:'QA fixture address',
         COMMERCE_STORE_HOURS:'QA fixture hours',COMMERCE_STORE_MAP_URL:'https://www.google.com/maps/place/QA',
@@ -110,6 +129,22 @@ async function main() {
     let ready = false;
     for(let i=0;i<90;i++){try{if((await fetch(base+'/collection',{signal:AbortSignal.timeout(30000)})).ok){ready=true;break;}}catch{} await sleep(1000);}
     if(!ready) throw Error('Local app did not start: '+log.slice(-1000));
+    if (process.env.KM_QA_ACCOUNT_TRACKING === '1') {
+      const orderId='00000000-0000-4000-8000-000000000031';
+      const query=(cookie,origin=base,body={orderId})=>fetch(base+'/api/account/order',{
+        method:'POST',headers:{origin,'content-type':'application/json',...(cookie?{cookie:'km_customer_access='+cookie}:{})},
+        body:JSON.stringify(body)
+      });
+      assert.equal((await query(null)).status,401);
+      assert.equal((await query('qa-owner','https://other.example')).status,403);
+      assert.equal((await query('qa-other',base,{orderId,userId:'00000000-0000-4000-8000-000000000021'})).status,404);
+      assert.equal((await query('qa-owner',base,{orderId:'bad'})).status,400);
+      const response=await query('qa-owner');
+      assert.equal(response.status,200);
+      assert.equal((await response.json()).data.orderId,orderId);
+      console.log('PASS account tracking API authentication, ownership and origin checks');
+      return;
+    }
     const executablePath=process.env.CHROME_PATH || (process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':undefined);
     browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
     if (process.env.KM_QA_SECURITY_ONLY === '1') {
@@ -518,13 +553,19 @@ async function main() {
     const account=await browser.newPage({viewport:{width:320,height:844}});
     const accountId='00000000-0000-4000-8000-000000000021';
     let signedIn=false;
-    const accountData={name:'',size:'',wishlist:[],addresses:[],orders:[]};
+    const accountData={name:'',size:'',wishlist:[],addresses:[],orders:[{id:'00000000-0000-4000-8000-000000000031',status:'dispatched',total:150000,items:[{title:'QA garment',quantity:1}]}]};
     await account.route('https://example.com/**',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"/>'}));
     await account.route('**/api/account/session',route=>{
       const body=route.request().postDataJSON();
       if(body.action==='login') signedIn=true;
       if(body.action==='logout') signedIn=false;
       return route.fulfill({json:signedIn?{signedIn:true,id:accountId,email:'qa@example.com',signup:false}:{signedIn:false,signup:false}});
+    });
+    await account.route('**/api/account/order',route=>{
+      assert.deepEqual(route.request().postDataJSON(),{orderId:accountData.orders[0].id});
+      return route.fulfill({json:{data:{orderId:accountData.orders[0].id,status:'dispatched',
+        createdAt:'2026-01-01T00:00:00Z',total:150000,items:[{title:'QA garment',quantity:1}],
+        shipment:{reference:'QA-SHIP',deliveredAt:null}}}});
     });
     await account.route('**/api/account',route=>{
       const body=route.request().postDataJSON();
@@ -550,6 +591,10 @@ async function main() {
     await synced;
     await account.goto(base+'/account',{waitUntil:'domcontentloaded',timeout:90000});
     await account.getByText('1 saved pieces').waitFor();
+    await account.getByRole('button',{name:/View tracking for order/}).click();
+    await account.getByText('Reference: QA-SHIP').waitFor();
+    await account.getByRole('button',{name:/Hide tracking for order/}).click();
+    assert.equal(await account.getByText('Reference: QA-SHIP').count(),0);
     const accountWidth=await account.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);
     assert.ok(accountWidth[0]<=accountWidth[1]);
     await account.getByRole('button',{name:'Sign out'}).click();

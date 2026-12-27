@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { accountRequest, flushWishlist, replaceWishlist, wishlistIds, wishlistOwner } from '@/lib/commerce/wishlist';
 import styles from './Journey.module.css';
 import Link from 'next/link';
+import AccountOrderDetails from './AccountOrderDetails';
 type Session = { signedIn: boolean; id?: string; email?: string; signup?: boolean };
 export type Address = { name: string; phone: string; line1: string; city: string; state: string; pincode: string };
 type Account = { name: string; size: string; wishlist: string[]; addresses: { id: string; label: string; address: Address }[];
@@ -98,7 +99,8 @@ export default function AccountView() {
           <section className={styles.panel}><h2>Order history</h2>
             {account.orders.length ? account.orders.map(o => <article key={o.id} className={styles.item}><div>
               <h3>{o.id}</h3><p>{o.status} · ₹{(o.total / 100).toLocaleString('en-IN')}</p>
-              {o.items.map((i,n) => <p key={n}>{i.title} × {i.quantity}</p>)}</div></article>) : <p>No linked orders yet.</p>}
+              {o.items.map((i,n) => <p key={n}>{i.title} × {i.quantity}</p>)}
+              <AccountOrderDetails orderId={o.id} /></div></article>) : <p>No linked orders yet.</p>}
             {account.nextOrders && <button className={styles.secondary} disabled={busy} onClick={() => void moreOrders()}>Load earlier orders</button>}
             <form className={styles.form} onSubmit={e => { e.preventDefault(); void update('claim_order',values(e.currentTarget)); }}>
               <label>Order ID<input name="orderId" required /></label>

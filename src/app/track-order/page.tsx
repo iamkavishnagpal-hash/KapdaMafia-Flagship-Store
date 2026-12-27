@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import styles from '@/components/Journey.module.css';
 import JourneyHeader from '@/components/JourneyHeader';
-import OrderProgress from '@/components/OrderProgress';
+import OrderStatusDetails from '@/components/OrderStatusDetails';
 import CustomerRequest from '@/components/CustomerRequest';
 import OrderReferenceActions from '@/components/OrderReferenceActions';
 import { useHydrated } from '@/lib/use-hydrated';
@@ -53,17 +53,7 @@ export default function TrackOrderPage() {
       {trackingToken && <button type="button" className={styles.secondary} onClick={() => { setTrackingToken(''); setData(null); try { sessionStorage.removeItem('km_last_order'); } catch {} }}>Clear private reference</button>}
       {trackingToken && <details><summary>View private reference to save securely</summary><p className={styles.secret}>{trackingToken}</p><OrderReferenceActions orderId={orderId.trim()} token={trackingToken.trim()} /></details>}
     </form>{data && <aside ref={resultPanel} tabIndex={-1} className={styles.trackingPanel} aria-label="Order status"><h2>Order status</h2>
-      <p className={styles.orderReference}>Order {data.orderId}</p>
-      <p>Placed {new Date(data.createdAt).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}</p>
-      <OrderProgress status={data.status} />
-      {data.shipment && <div className={styles.trackingItems}><h3>Shipment</h3><p>Reference: {data.shipment.reference}</p>
-        {data.shipment.carrierUpdate && <p>Carrier update · {({
-          in_transit: 'In transit', out_for_delivery: 'Out for delivery', delivered: 'Carrier reports delivery', exception: 'Delivery exception'
-        })[data.shipment.carrierUpdate.status]} · {new Date(data.shipment.carrierUpdate.occurredAt).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}</p>}
-        {data.shipment.deliveredAt && <p>Delivered {new Date(data.shipment.deliveredAt).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}</p>}
-      </div>}
-      <div className={styles.trackingItems}><h3>Order details</h3>
-      {data.items.map((i,n) => <p key={n}>{i.title} × {i.quantity}</p>)}<strong>Total ₹{(data.total / 100).toLocaleString('en-IN')}</strong></div>
+      <OrderStatusDetails data={data} />
       <button type="button" className={styles.secondary} onClick={() => {
         setData(null); setOrderId(''); setTrackingToken(''); setError('');
         try { sessionStorage.removeItem('km_last_order'); } catch {}

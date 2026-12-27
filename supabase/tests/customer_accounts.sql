@@ -32,6 +32,14 @@ begin
   exception when others then if sqlerrm <> 'ORDER_NOT_FOUND' then raise; end if; end;
   r:=public.commerce_customer_account_v1(u,'claim_order',jsonb_build_object('orderId',order_id,'hash','tracking'));
   if jsonb_array_length(r->'orders')<>1 then raise exception 'Claim missing'; end if;
+  r:=public.commerce_customer_track_v1(u,order_id);
+  if r->>'orderId' is distinct from order_id::text or r ? 'tracking_hash' then raise exception 'Linked tracking missing or leaked secret'; end if;
+  if exists(select 1 from pg_roles where rolname='anon') and
+     has_function_privilege('anon','public.commerce_customer_track_v1(uuid,uuid)','EXECUTE') then raise exception 'Anonymous RPC access'; end if;
+  if exists(select 1 from pg_roles where rolname='authenticated') and
+     has_function_privilege('authenticated','public.commerce_customer_track_v1(uuid,uuid)','EXECUTE') then raise exception 'Unmediated RPC access'; end if;
+  if public.commerce_customer_track_v1(other,order_id) is not null or
+     public.commerce_customer_track_v1(u,gen_random_uuid()) is not null then raise exception 'Cross-account tracking disclosure'; end if;
   begin
     perform public.commerce_customer_account_v1(other,'claim_order',jsonb_build_object('orderId',order_id,'hash','tracking'));
     raise exception 'Order reassignment accepted';

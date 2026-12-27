@@ -99,3 +99,7 @@ checks availability before enabling submission. This configuration does not
 connect a carrier or validate the full street address. Refresh coverage when
 carrier serviceability changes. Zone-specific pricing requires a future
 approved shipping contract.
+
+## Disposable PostgreSQL test harness
+
+With PostgreSQL 17 binaries and the `pg` Node package available, set `KM_PG_BIN` to the bin directory and run `node scripts/test-ephemeral-postgres.cjs`. On this Windows workspace the bundled local binaries are detected automatically. If pg is installed in the local tools directory, set `NODE_PATH` to its node_modules path. The harness creates a temporary loopback-only cluster, applies the migrations, runs the SQL and concurrency tests, stops the server and removes its temporary directory. It never connects to a hosted database.
