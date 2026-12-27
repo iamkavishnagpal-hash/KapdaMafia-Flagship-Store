@@ -6,6 +6,12 @@
 - Bella reacts briefly to either store choice; approved production artwork can be configured separately from preview concepts. Reduced motion and data saving bypass the reaction.
 - Scoped TypeScript and isolated Chromium mobile journey, selection and origin-denial checks passed. Database binding, real-device QA, full security review and representative staging load tests remain open. See SECURITY_READINESS.md.
 
+## Local database checkpoint
+
+- Added a persistent loopback PostgreSQL/PostgREST staging runner using the canonical migrations. No products are seeded or approved.
+- Real database-backed storefront, navigation, tracking privacy and bridge authorization passed. Browser checks passed at 360, 390, 768 and 1440px. The full production build passed.
+- See LOCAL_COMMERCE.md for startup. Hosted staging, customer authentication, payment and production release remain unconfigured.
+
 ## Security and capacity checkpoint
 
 - Added shared database request budgets and fail-closed production configuration for sensitive commerce operations. Migration 024 passed local PostgreSQL WASM assertions, including grants.
