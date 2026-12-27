@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { CartItem } from '@/context/CartContext';
 import styles from './OrderSummary.module.css';
+import ProductThumbnail from './ProductThumbnail';
 
 const rupees = (value: number) => '₹' + value.toLocaleString('en-IN', { maximumFractionDigits: 2 });
 export default function OrderSummary({ items, shippingPaise, buyMode = false }: { items: CartItem[]; shippingPaise?: number; buyMode?: boolean }) {
@@ -9,8 +10,7 @@ export default function OrderSummary({ items, shippingPaise, buyMode = false }: 
   const content = <>
     <div className={styles.heading}><h2>Order summary</h2><Link href={buyMode ? '/collection' : '/cart'}>{buyMode ? 'Continue shopping' : 'Edit bag'}</Link></div>
     {items.length ? <ul className={styles.items}>{items.map(item => <li key={item.id}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={item.image} alt="" />
+      <ProductThumbnail src={item.image} className={styles.thumbnail} />
       <div><strong>{item.name}</strong><span>Size {item.size} · Qty {item.quantity}</span></div>
       <span className={styles.amount}>{rupees(item.price * item.quantity)}</span>
     </li>)}</ul> : <p className={styles.note}>Your bag is empty.</p>}

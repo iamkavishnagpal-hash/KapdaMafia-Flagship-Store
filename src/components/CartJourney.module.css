@@ -8,7 +8,7 @@
 .group{margin-bottom:28px}
 .group>h2{font-size:20px;padding-bottom:12px;border-bottom:1px solid var(--border)}
 .line{display:grid;grid-template-columns:clamp(72px,10vw,140px) minmax(0,1fr) auto;gap:clamp(12px,2vw,28px);padding:20px 0;border-bottom:1px solid var(--border);align-items:start}
-.line img{width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--surface)}
+.line .thumbnail{width:100%}
 .details h3{font-size:clamp(18px,2vw,26px);overflow-wrap:anywhere}
 .details p{margin:4px 0;font-size:14px}
 .price{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -38,7 +38,7 @@
  .wrap{padding:28px 16px 40px}
  .columns{grid-template-columns:minmax(0,1fr);gap:16px}
  .line{grid-template-columns:74px minmax(0,1fr);gap:12px}
- .line img{grid-row:span 2}
+ .line .thumbnail{grid-row:span 2}
  .price{grid-column:2;grid-row:2}
  .summary{position:static}
  .summary .checkout{display:none}

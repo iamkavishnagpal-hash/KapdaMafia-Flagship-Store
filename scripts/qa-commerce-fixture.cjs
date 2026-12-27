@@ -188,6 +188,9 @@ async function main() {
       await prepaid.screenshot({path:path.join(artifactDir,'checkout-shell-mobile.png'),fullPage:true});
       await prepaid.setViewportSize({width:1440,height:900});
       await prepaid.screenshot({path:path.join(artifactDir,'checkout-shell-desktop.png'),fullPage:true});
+      await prepaid.route('https://example.com/**',route=>route.abort());
+      await prepaid.reload();
+      await prepaid.locator('[data-image-unavailable]:visible').first().waitFor();
       console.log('PASS checkout shell and failed product media');
       return;
     }

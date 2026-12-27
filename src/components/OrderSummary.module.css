@@ -4,7 +4,7 @@
 .heading a{font:600 13px Arial,sans-serif;color:var(--ink);text-underline-offset:3px;white-space:nowrap}
 .items{list-style:none;margin:20px 0 0;padding:0}
 .items li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid var(--border);padding:12px 0}
-.items img{width:56px;aspect-ratio:3/4;object-fit:cover;background:var(--paper)}
+.items .thumbnail{width:56px}
 .items strong,.items li div span{display:block;font:600 14px/1.4 Arial,sans-serif;overflow-wrap:anywhere}
 .items li div span{font-weight:400;color:var(--muted);margin-top:3px}
 .amount,.totals{font-variant-numeric:tabular-nums}
@@ -15,7 +15,7 @@
 .total{border-top:1px solid var(--border);margin-top:10px;padding-top:12px!important;font-weight:700;font-size:17px}
 .note{font:13px/1.5 Arial,sans-serif;color:var(--muted);margin:16px 0 0}
 .heading a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
-@media(max-width:380px){.items li{grid-template-columns:44px minmax(0,1fr)}.items img{width:44px;grid-row:span 2}.amount{grid-column:2}}
+@media(max-width:380px){.items li{grid-template-columns:44px minmax(0,1fr)}.items .thumbnail{width:44px;grid-row:span 2}.amount{grid-column:2}}
 
 .mobile{display:none}
 @media(max-width:760px){

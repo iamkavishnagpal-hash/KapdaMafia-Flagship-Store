@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import ProductThumbnail from '@/components/ProductThumbnail';
 import { useCart } from '@/context/CartContext';
 import styles from '@/components/CartJourney.module.css';
 import JourneyHeader from '@/components/JourneyHeader';
@@ -78,8 +79,7 @@ export default function CartPage() {
             return <section key={world} className={styles.group}>
               <h2>{world === 'clothing' ? 'Kapda Mafia' : 'Shoes Mafia'}</h2>
               {group.map(item => <article key={item.id} className={styles.line}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.image} alt="" loading="lazy" />
+                <ProductThumbnail src={item.image} className={styles.thumbnail} lazy />
                 <div className={styles.details}>
                   <h3>{item.name}</h3><p>Size {item.size}</p>
                   <p>{money(Math.round(item.price * 100))} each</p>
@@ -121,8 +121,7 @@ export default function CartPage() {
       <p className={styles.eyebrow}>YOUR SELECTION</p><h2 id="saved-title">Saved for later</h2>
       <p>Prices and availability are confirmed at checkout.</p>
       {saved.map(item => <article key={item.id} className={styles.line}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={item.image} alt="" loading="lazy" />
+        <ProductThumbnail src={item.image} className={styles.thumbnail} lazy />
         <div className={styles.details}><h3>{item.name}</h3><p>Size {item.size} · Qty {item.quantity}</p>
           <p>{money(Math.round(item.price * 100))} each</p>
           <div className={styles.controls}>
