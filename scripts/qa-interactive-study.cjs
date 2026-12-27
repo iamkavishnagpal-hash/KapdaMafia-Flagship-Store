@@ -17,13 +17,12 @@ async function main(){
     }
     const chrome='C:/Program Files/Google/Chrome/Application/chrome.exe';
     browser=await chromium.launch({headless:true,executablePath:fs.existsSync(chrome)?chrome:undefined});
-    for(const width of [1440,430,690]){
+    for(const width of [320,390,430,768,1440,1920]){
       const context=await browser.newContext({viewport:{width,height:900}});
       const page=await context.newPage();
       await page.goto(origin+'/?study=1');
-      await page.getByRole('button',{name:'Skip intro'}).evaluate(el=>el.click(), {timeout:500}).catch(()=>{});
       await page.getByRole('link',{name:/KAPDA MAFIA.*Enter clothing/i}).click();
-      await page.getByRole('heading',{name:'The menswear floor'}).waitFor();
+      await page.getByRole('heading',{name:'Streetwear edit.'}).waitFor();
       assert.equal(await page.getByRole('heading',{name:'FOOTWEAR DROPS'}).count(),0);
       const evidence='artifacts/visual-qa/interactive-study';
       if(process.env.KM_STUDY_SCREENSHOTS==='1'){
@@ -32,11 +31,11 @@ async function main(){
       }
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       await page.getByRole('button',{name:'Show campaign 2'}).click();
-      await page.getByRole('heading',{name:'Streetwear editorial'}).waitFor();
+      await page.getByRole('heading',{name:'The menswear floor'}).waitFor();
       await page.goto(origin+'/store/shoes?study=1');
-      await page.getByRole('heading',{name:'The sneaker gallery'}).waitFor();
+      await page.getByRole('heading',{name:'The on-foot edit.'}).waitFor();
       await page.goto(origin+'/store/clothing?study=1');
-      if(width===1440) {
+      if(width>=1101) {
         await page.getByRole('link',{name:'TOPS',exact:true}).hover();
         await page.getByRole('link',{name:'Oversized tees'}).first().waitFor();
       } else {
@@ -66,8 +65,23 @@ async function main(){
       await page.getByLabel('Street address').fill('Test address');
       await page.getByRole('button',{name:'Continue to payment'}).click();
       if(process.env.KM_STUDY_SCREENSHOTS==='1') await page.screenshot({path:evidence+'/payment-'+width+'.png'});
+      await page.getByLabel('Coupon code').fill('MAFIA10');
+      await page.getByRole('button',{name:'Apply'}).click();
+      await page.getByText('Coupon applied').waitFor();
+      await page.getByRole('button',{name:'Review details'}).click();
+      await page.getByRole('heading',{name:'Review order'}).waitFor();
       await page.getByRole('button',{name:'Complete demo order'}).click();
       await page.getByRole('heading',{name:'Demo order confirmed'}).waitFor();
+      await page.getByRole('dialog',{name:'checkout'}).getByRole('link',{name:'Track demo order'}).click();
+      await page.getByRole('heading',{name:'Order recorded'}).waitFor();
+      assert.equal(await page.getByText('MAFIA10',{exact:true}).count(),1);
+      await page.goto(origin+'/products/obsidian-oversized-tee');
+      await page.locator('#study-sizes').getByRole('button',{name:'M',exact:true}).click();
+      await page.getByRole('button',{name:'BUY IT NOW'}).click();
+      await page.getByRole('heading',{name:'Contact details'}).waitFor();
+      await page.getByRole('button',{name:'Close'}).click();
+      await page.getByRole('button',{name:'Bag',exact:true}).click();
+      await page.getByText('Your bag is empty.').waitFor();
       await context.close();
       console.log('PASS study journey',width);
     }

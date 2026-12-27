@@ -214,3 +214,34 @@
  .sceneArt:has(.hotspot:hover)>img{transform:scale(1.006);transition:transform .35s ease}
 }
 @keyframes sceneSettle{from{transform:scale(1.018)}to{transform:scale(1)}}
+
+/* The campaign and the shoppable showroom are separate editorial views. */
+.storeScene[data-scene=editorial]{display:grid;grid-template-columns: .82fr 1.18fr;background:#e8e3da;color:#171410;height:clamp(400px,43vw,690px)}
+.storeScene[data-scene=editorial] .sceneArt{grid-column:2;grid-row:1;min-width:0;overflow:hidden;background:#24221f}
+.storeScene[data-scene=editorial] .sceneArt img{object-position:center 22%}
+.storeScene[data-scene=editorial] .sceneCaption{position:relative;inset:auto;grid-column:1;grid-row:1;align-self:center;padding:clamp(24px,5.5vw,100px)}
+.storeScene[data-scene=editorial] .sceneCaption h1{font-size:clamp(42px,5.8vw,100px);max-width:9ch;line-height:.94;letter-spacing:-.075em;margin:16px 0 24px}
+.storeScene[data-scene=editorial] .sceneCaption a{background:#171717;color:#fff}
+.storeScene[data-scene=editorial]:after{display:none}
+.storeScene[data-world=shoes][data-scene=editorial]{background:#282723;color:#f4f3ef}
+.storeScene[data-world=shoes][data-scene=editorial] .sceneCaption a{background:#f4f3ef;color:#171717}
+.storeScene[data-world=shoes][data-scene=editorial] .sceneArt img{object-position:center}
+.sceneDots{gap:8px}
+.sceneDots button{font-size:11px;white-space:nowrap;padding:5px 8px;border-bottom:1px solid transparent}
+.sceneDots button[aria-pressed=true]{border-bottom-color:currentColor}
+.storeScene[data-scene=editorial] .sceneDots{left:5.5%;right:auto;bottom:16px}
+.storeScene[data-scene=editorial] .sceneDots button{color:inherit}
+@media(max-width:760px){
+ .storeScene[data-scene=editorial]{display:flex;flex-direction:column;height:auto}
+ .storeScene[data-scene=editorial] .sceneArt{order:-1;height:clamp(280px,105vw,490px);width:100%;aspect-ratio:auto}
+ .storeScene[data-scene=editorial] .sceneArt img{object-position:center 22%}
+ .storeScene[data-scene=editorial] .sceneCaption{align-self:stretch;padding:20px 16px 54px}
+ .storeScene[data-scene=editorial] .sceneCaption h1{font-size:clamp(34px,9vw,52px);max-width:none;margin:5px 0 14px}
+ .storeScene[data-scene=editorial] .sceneDots{left:16px;bottom:7px;right:auto}
+ .storeScene[data-scene=showroom] .sceneArt{height:auto}
+ .storeScene[data-scene=showroom] .sceneDots{bottom:8px}
+}
+
+.storeScene[data-scene=editorial] .sceneArt img{object-position:center top}
+.storeScene[data-scene=editorial] .sceneCaption h1{font-size:clamp(38px,4.8vw,82px);font-weight:700;max-width:none;letter-spacing:-.06em}
+@media(max-width:760px){.storeScene[data-scene=editorial] .sceneCaption h1{font-size:clamp(32px,9vw,50px)}}

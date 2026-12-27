@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import styles from './StoreEntrance.module.css';
+import StoreBayIllustration from './StoreBayIllustration';
 import { rememberStore } from '@/lib/commerce/store-preference';
 
 type World = 'clothing' | 'shoes';
-export default function StoreEntrance({preview=false}: {preview?:boolean}) {
+export default function StoreEntrance({preview=false,conceptArt=false}: {preview?:boolean;conceptArt?:boolean}) {
   const [phase,setPhase]=useState<'shutter'|'opening'|'foyer'>('shutter');
   const [selected,setSelected]=useState<World|null>(null);
   const [doorsOpen,setDoorsOpen]=useState(false);
@@ -42,7 +43,7 @@ export default function StoreEntrance({preview=false}: {preview?:boolean}) {
         href={'/store/'+world+(preview?'?study=1':'')} tabIndex={phase==='foyer'&&!selected?0:-1}
         onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();enter(world);}}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={'/media/foyer-'+world+'.webp'} alt=""/>
+        {conceptArt ? <img src={'/media/foyer-'+world+'.webp'} alt=""/> : <div className={styles.illustration}><StoreBayIllustration world={world}/></div>}
         <span><strong>{world==='clothing'?'KAPDA MAFIA':'SHOES MAFIA'}</strong><b>{world==='clothing'?'Enter clothing':'Enter footwear'} ↗</b></span>
       </a>)}
     </div>
@@ -85,7 +86,7 @@ export default function StoreEntrance({preview=false}: {preview?:boolean}) {
     {selected && <div className={styles.entry} ref={dialog} role="dialog" aria-modal="true" tabIndex={-1}
       aria-label={'Opening '+(selected==='clothing'?'Kapda Mafia':'Shoes Mafia')} data-open={doorsOpen}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={'/media/foyer-'+selected+'.webp'} alt=""/>
+      {conceptArt ? <img src={'/media/foyer-'+selected+'.webp'} alt=""/> : <StoreBayIllustration world={selected}/>}
       <div className={styles.doorLeft}/><div className={styles.doorRight}/>
 
     </div>}

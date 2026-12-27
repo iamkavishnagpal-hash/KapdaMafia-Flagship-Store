@@ -29,3 +29,5 @@
  .bay{padding:0 5px max(6dvh,20px)}.bay strong{font-size:clamp(16px,5.3vw,30px);letter-spacing:-.05em}.bay span{gap:8px}.bay b{padding:8px 6px;font-size:11px}.bay img{object-position:center center} .bay[data-world=clothing] img{object-position:15% center}
 }
 @media(prefers-reduced-motion:reduce){.bay img,.shutter,.doorLeft,.doorRight{transition:none}}
+
+.illustration{position:absolute;inset:0}

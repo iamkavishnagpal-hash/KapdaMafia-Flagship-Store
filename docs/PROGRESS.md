@@ -25,3 +25,11 @@ Published product metadata, structured data, canonical URLs and sitemap/robots r
 Checkout now requires owner-approved PIN coverage and checks shipping availability before submission. Both payment paths revalidate coverage server-side.
 
 Shopping journey checkpoint — shared store breadcrumbs and transaction-stage navigation implemented. Production build, scoped lint and isolated Chromium journey passed. Next action: verify the approved catalog and payment/shipping providers in an authorized staging environment.
+
+## Shopping journey preview checkpoint
+
+- Separated the editorial campaign and shoppable showroom, with new drops visible before category tiles.
+- Preview checkout now supports contact verification, address, payment choice, editable review, coupon totals and a locally stored demo receipt. Buy Now preserves the existing bag. No contact or address is stored in the demo receipt.
+- Demo tracking displays the itemized receipt on the same device. This remains an isolated preview, not a payment or fulfillment integration.
+- Preview build, scoped TypeScript/ESLint and Chromium journey tests passed at 320, 390, 430, 768, 1440 and 1920px. Tests cover invalid OTP, coupon, review, confirmation, tracking and Buy Now.
+- Production gateway uses illustrated wayfinding unless concept artwork is enabled in a preview. Approved commercial campaign assets, staging provider verification and launch gates remain outstanding.
