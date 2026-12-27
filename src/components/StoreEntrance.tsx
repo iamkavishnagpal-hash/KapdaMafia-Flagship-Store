@@ -4,7 +4,7 @@ import styles from './StoreEntrance.module.css';
 import { rememberStore } from '@/lib/commerce/store-preference';
 
 type World = 'clothing' | 'shoes';
-export default function StoreEntrance({preview=false}: {preview?:boolean;conceptArt?:boolean}) {
+export default function StoreEntrance({preview=false,conceptArt=false}: {preview?:boolean;conceptArt?:boolean}) {
   const [phase,setPhase]=useState<'shutter'|'opening'|'foyer'>('shutter');
   const [selected,setSelected]=useState<World|null>(null);
   const [doorsOpen,setDoorsOpen]=useState(false);
@@ -40,7 +40,12 @@ export default function StoreEntrance({preview=false}: {preview?:boolean;concept
     <div className={styles.foyer} aria-hidden={phase!=='foyer' || !!selected}>
       <div className={styles.facade}>
         <header className={styles.sign}><span>Select your store</span></header>
-        <div className={styles.displays}>
+        <div className={styles.displays} data-art={conceptArt}>
+          {conceptArt && <picture className={styles.displayArt}>
+            <source media="(max-width: 900px)" srcSet="/media/store-display-mobile.webp"/>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/media/store-display-desktop.webp" alt=""/>
+          </picture>}
           {(['clothing','shoes'] as const).map(world=><a key={world} className={styles.bay} data-world={world} aria-label={world==='clothing'?'Kapda Mafia':'Shoes Mafia'}
             href={'/store/'+world+(preview?'?study=1':'')} tabIndex={phase==='foyer'&&!selected?0:-1}
             onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();enter(world);}}>
