@@ -32,12 +32,27 @@ begin
   insert into commerce.staff_permissions(actor_id,location_id,permission,active)
     select approver,l,'approve.'||a,true from unnest(array['confirm_cod','dispatch','deliver','review_return','cancel_cod']) a;
   insert into commerce.staff_permissions values(actor,l,'approve.confirm_cod',true);
+  if public.commerce_staff_order_view_v1(gen_random_uuid(),oid) is not null then raise exception 'Order view leaked'; end if;
+  if (public.commerce_staff_order_view_v1(actor,oid)->>'version')::int <> 1 then raise exception 'Order view missing'; end if;
+  begin
+    perform public.commerce_staff_approval_v1(actor,actor,gen_random_uuid(),oid,'confirm_cod',1,'{}');
+    raise exception 'Self approval issuance accepted';
+  exception when others then if sqlerrm <> 'INVALID_APPROVAL' then raise; end if; end;
+  begin
+    perform public.commerce_staff_approval_v1(gen_random_uuid(),actor,gen_random_uuid(),oid,'confirm_cod',1,'{}');
+    raise exception 'Unauthorized approval issuance accepted';
+  exception when others then if sqlerrm <> 'FORBIDDEN' then raise; end if; end;
   approval:=pg_temp.qa_approval(actor,actor,oid,'confirm_cod',1,'{}');
   begin
     perform public.commerce_staff_command_v1(actor,gen_random_uuid(),'confirm_cod',oid,1,approval,'{}');
     raise exception 'Self approval accepted';
   exception when others then if sqlerrm <> 'APPROVAL_REQUIRED' then raise; end if; end;
-  approval:=pg_temp.qa_approval(actor,approver,oid,'confirm_cod',1,'{}');
+  approval:=gen_random_uuid();
+  r:=public.commerce_staff_approval_v1(approver,actor,approval,oid,'confirm_cod',1,'{}');
+  if r->>'approvalId'<>approval::text or
+    public.commerce_staff_approval_v1(approver,actor,approval,oid,'confirm_cod',1,'{}')->>'approvalId'<>approval::text
+    then raise exception 'Approval idempotency failed'; end if;
+  if (select count(*) from commerce.staff_approval_audit where approval_id=approval)<>1 then raise exception 'Approval audit missing'; end if;
   key_id:=gen_random_uuid();
   r:=public.commerce_staff_command_v1(actor,key_id,'confirm_cod',oid,1,approval,'{}');
   again:=public.commerce_staff_command_v1(actor,key_id,'confirm_cod',oid,1,approval,'{}');
@@ -47,7 +62,13 @@ begin
     raise exception 'Stale command accepted';
   exception when others then if sqlerrm <> 'VERSION_CONFLICT' then raise; end if; end;
   payload:=jsonb_build_object('shipmentReference','QA-SHIPMENT');
-  approval:=pg_temp.qa_approval(actor,approver,oid,'dispatch',2,payload);
+  approval:=gen_random_uuid();
+  perform public.commerce_staff_approval_v1(approver,actor,approval,oid,'dispatch',2,payload);
+  begin
+    perform public.commerce_staff_command_v1(actor,gen_random_uuid(),'dispatch',oid,2,approval,
+      jsonb_build_object('shipmentReference','CHANGED'));
+    raise exception 'Changed approved payload accepted';
+  exception when others then if sqlerrm <> 'APPROVAL_REQUIRED' then raise; end if; end;
   perform public.commerce_staff_command_v1(actor,gen_random_uuid(),'dispatch',oid,2,approval,payload);
   if (select on_hand from commerce.inventory_balances where variant_id=v and location_id=l)<>3 or
     (select reserved from commerce.inventory_balances where variant_id=v and location_id=l)<>0 then raise exception 'Dispatch stock mismatch'; end if;

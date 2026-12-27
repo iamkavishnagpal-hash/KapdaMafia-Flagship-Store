@@ -3,7 +3,7 @@
 ## Staging preparation
 
 1. Obtain owner approval for a separate staging database and deployment. Confirm project ownership, take a backup and rehearse restoration. Never point preview tests at production.
-2. Review all files in `supabase/migrations/` in timestamp order. The current set runs through 027. Apply only reviewed, unapplied migrations to staging with the normal migration history mechanism. Do not rerun the entire set against an existing database.
+2. Review all files in `supabase/migrations/` in timestamp order. The current set runs through 028. Apply only reviewed, unapplied migrations to staging with the normal migration history mechanism. Do not rerun the entire set against an existing database.
 3. Run the isolated PostgreSQL suite using the disposable setup in `docs/SETUP.md`. Verify grants, RLS and cross-customer access in the actual staging project. Run the browser fixture, payment boundary and credential redirect tests.
 4. Configure server secrets in the hosting secret store. Set the exact HTTPS `COMMERCE_PUBLIC_ORIGIN` and `NEXT_PUBLIC_SITE_URL`, database URL and service key. Keep keys out of source control and browser bundles. The example environment lists feature gates.
 

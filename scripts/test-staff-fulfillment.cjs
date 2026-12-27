@@ -1,0 +1,39 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- Node test runner. */
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { runFulfillment } = require('./staff-fulfillment.cjs');
+const id = n => '00000000-0000-4000-8000-' + String(n).padStart(12,'0');
+const env = { COMMERCE_STAFF_FULFILLMENT_ENABLED:'true', NEXT_PUBLIC_SUPABASE_URL:'https://example.test',
+  NEXT_PUBLIC_SUPABASE_ANON_KEY:'anon', SUPABASE_SERVICE_ROLE_KEY:'service', COMMERCE_STAFF_ACCESS_TOKEN:'token' };
+const command = { orderId:id(1), executorId:id(2), approvalId:id(3), commandKey:id(4),
+  action:'confirm_cod', version:1, payload:{} };
+test('disabled and malformed commands do not make requests', async () => {
+  const never = () => { throw Error('Unexpected request'); };
+  await assert.rejects(runFulfillment({},'inspect',id(1),never),/DISABLED/);
+  await assert.rejects(runFulfillment(env,'approve',{...command,action:'refund'},never),/ARGUMENTS_INVALID/);
+});
+test('approval uses verified approver and execution uses verified executor', async () => {
+  let user=id(5), sent;
+  const request=async (url,init) => {
+    assert.equal(init.redirect,'error');
+    if (url.endsWith('/auth/v1/user')) return Response.json({id:user,email_confirmed_at:'now'});
+    assert.equal(init.headers.Authorization,'Bearer service');
+    sent=JSON.parse(init.body); return Response.json({status:'processing'});
+  };
+  await runFulfillment(env,'approve',command,request);
+  assert.equal(sent.p_approver,id(5)); assert.equal(sent.p_executor,id(2));
+  await assert.rejects(runFulfillment(env,'execute',command,request),/FORBIDDEN/);
+  user=id(2);
+  await runFulfillment(env,'execute',command,request);
+  assert.equal(sent.p_actor,id(2)); assert.equal(sent.p_key,id(4)); assert.equal(sent.p_approval,id(3));
+});
+test('unverified identity and rejected commands fail closed', async () => {
+  let calls=0;
+  await assert.rejects(runFulfillment(env,'inspect',id(1),async () => {
+    calls++; return Response.json({id:id(2)});
+  }),/UNAUTHENTICATED/);
+  assert.equal(calls,1);
+  await assert.rejects(runFulfillment(env,'inspect',id(1),async url =>
+    url.endsWith('/auth/v1/user') ? Response.json({id:id(2),email_confirmed_at:'now'}) :
+      new Response(null,{status:403})),/COMMAND_REJECTED/);
+});
