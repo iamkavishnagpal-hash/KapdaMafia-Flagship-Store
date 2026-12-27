@@ -507,11 +507,12 @@ async function main() {
     await page.getByLabel('Request type',{exact:true}).selectOption('exchange');
     await page.getByLabel('Reason',{exact:true}).fill('Size exchange requested');
     await page.getByRole('button',{name:'Submit request'}).click();
-    await page.getByText(/Connection interrupted/).waitFor();
-    await page.getByRole('button',{name:'Submit request'}).click();
+    await page.getByText(/Submission could not be confirmed/).waitFor();
+    assert.equal(await page.getByLabel('Reason',{exact:true}).isDisabled(),true);
+    await page.getByRole('button',{name:'Retry same request'}).click();
     await page.getByText(/Request received/).waitFor();
     assert.equal(requestBodies.length,2);
-    assert.equal(requestBodies[0].requestKey,requestBodies[1].requestKey);
+    assert.deepEqual(requestBodies[0],requestBodies[1]);
 
     if(audit) await audit(page,'tracking result',auditResults);
     await page.evaluate(()=>sessionStorage.setItem('km_last_order','test'));

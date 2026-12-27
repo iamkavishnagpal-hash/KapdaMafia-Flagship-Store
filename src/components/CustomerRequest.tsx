@@ -21,21 +21,27 @@ export default function CustomerRequest({ orderId, trackingToken }: { orderId: s
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
-  const key = useRef<string | null>(null);
-  const resetKey = () => { key.current = null; };
+  const [retryRequired, setRetryRequired] = useState(false);
+  const inFlight = useRef(false);
+  const pending = useRef<{ requestKey: string; kind: Kind; itemId: string; quantity: number; reason: string } | null>(null);
   async function send(action: 'options' | 'submit') {
-    if (busy) return;
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true); setMessage('');
     try {
-      if (action === 'submit' && !key.current) key.current = crypto.randomUUID();
+      if (action === 'submit' && !pending.current) {
+        pending.current = { requestKey: crypto.randomUUID(), kind, itemId: item, quantity, reason };
+      }
       const response = await fetch('/api/commerce/customer-request', { method: 'POST',
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, orderId, trackingToken,
-          ...(action === 'submit' ? { requestKey: key.current, kind, itemId: item, quantity, reason } : {}) }) });
+          ...(action === 'submit' ? pending.current : {}) }) });
       const result = await response.json();
       if (!response.ok) {
+        if (action === 'submit' && (response.status >= 500 || retryRequired)) throw new Error('Uncertain submission');
         setMessage(response.status === 409 ? 'Eligibility or available quantity changed. Check your order again.' :
           'Requests are currently unavailable. Please try again later.');
-        if (response.status === 409) { setOptions(null); resetKey(); }
+        if (action === 'submit') { pending.current = null; setRetryRequired(false); }
+        if (response.status === 409) setOptions(null);
         return;
       }
       if (action === 'options') {
@@ -46,10 +52,14 @@ export default function CustomerRequest({ orderId, trackingToken }: { orderId: s
         setQuantity(1);
       } else {
         if (typeof result.data?.requestId !== 'string') throw new Error('Invalid response');
+        pending.current = null; setRetryRequired(false);
         setSent(true); setMessage('Request received. Reference ' + result.data.requestId + '. Your request is awaiting review.');
       }
-    } catch { setMessage(action === 'submit' ? 'Connection interrupted. Retry the same request to avoid duplicates.' : 'Unable to check eligibility. Please try again.'); }
-    finally { setBusy(false); }
+    } catch {
+      if (action === 'submit') setRetryRequired(!!pending.current);
+      setMessage(action === 'submit' ? 'Submission could not be confirmed. Retry the same request to avoid duplicates.' : 'Unable to check eligibility. Please try again.');
+    }
+    finally { inFlight.current = false; setBusy(false); }
   }
   const remaining = options?.items.find(i => i.id === item)?.remaining || 0;
   return <section className={styles.panel} aria-label="Returns and exchanges">
@@ -58,14 +68,17 @@ export default function CustomerRequest({ orderId, trackingToken }: { orderId: s
     {options && !sent && (!options.kinds.length || !options.items.some(i => i.remaining > 0) ?
       <p>No return or exchange options are currently available for this order.</p> :
       <form className={styles.form} onSubmit={e => { e.preventDefault(); void send('submit'); }}>
-        <label>Request type<select aria-label="Request type" value={kind} onChange={e => { setKind(e.target.value as Kind); resetKey(); }}>
+        <fieldset disabled={busy || retryRequired}>
+        <legend>Request details</legend>
+        <label>Request type<select aria-label="Request type" value={kind} onChange={e => setKind(e.target.value as Kind)}>
           {options.kinds.map(k => <option key={k} value={k}>{k === 'return' ? 'Return' : 'Exchange'}</option>)}</select></label>
-        <label>Item<select aria-label="Item" required value={item} onChange={e => { setItem(e.target.value); setQuantity(1); resetKey(); }}>
+        <label>Item<select aria-label="Item" required value={item} onChange={e => { setItem(e.target.value); setQuantity(1); }}>
           {options.items.filter(i => i.remaining > 0).map(i => <option key={i.id} value={i.id}>{i.title}</option>)}</select></label>
-        <label>Quantity<select aria-label="Quantity" value={quantity} onChange={e => { setQuantity(Number(e.target.value)); resetKey(); }}>
+        <label>Quantity<select aria-label="Quantity" value={quantity} onChange={e => setQuantity(Number(e.target.value))}>
           {Array.from({length: remaining}, (_, i) => <option key={i+1} value={i+1}>{i+1}</option>)}</select></label>
-        <label>Reason<textarea required minLength={10} maxLength={1000} value={reason} onChange={e => { setReason(e.target.value); resetKey(); }} /></label>
-        <button className={styles.button} disabled={busy || !item || !remaining}>{busy ? 'Submitting…' : 'Submit request'}</button>
+        <label>Reason<textarea aria-label="Reason" required minLength={10} maxLength={1000} value={reason} onChange={e => setReason(e.target.value)} /></label>
+        </fieldset>
+        <button className={styles.button} disabled={busy || !item || !remaining}>{busy ? 'Submitting…' : retryRequired ? 'Retry same request' : 'Submit request'}</button>
       </form>)}
     {options && !sent && !options.kinds.length && <button type="button" className={styles.secondary} onClick={() => setOptions(null)}>Check again</button>}
     {message && <p role="status">{message}</p>}
