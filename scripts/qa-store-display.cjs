@@ -14,9 +14,10 @@ const server=spawn(process.execPath,[require.resolve('next/dist/bin/next'),'star
    const ctx=await browser.newContext({viewport:{width,height}});
    const page=await ctx.newPage();
    await page.goto(origin+'/?study=1',{waitUntil:'domcontentloaded'});
-   const left=page.getByRole('link',{name:/Enter clothing/}),right=page.getByRole('link',{name:/Enter footwear/});
+   const left=page.getByRole('link',{name:/Kapda Mafia/}),right=page.getByRole('link',{name:/Shoes Mafia/});
    await left.waitFor();await right.waitFor();
-   await page.locator('picture img').evaluate(img=>img.decode());
+   await page.getByText('Select your store',{exact:true}).waitFor();
+   assert.equal(await page.getByText(/Enter clothing|Enter footwear/i).count(),0);
    const a=await left.boundingBox(),b=await right.boundingBox();
    assert.ok(a&&b&&a.x>=0&&b.x+b.width<=width+1&&a.x+a.width<=b.x+1);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -32,7 +33,7 @@ const server=spawn(process.execPath,[require.resolve('next/dist/bin/next'),'star
  }
  const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
  const page=await ctx.newPage();await page.goto(origin+'/?study=1');
- await page.getByRole('link',{name:/Enter footwear/}).click();
+ await page.getByRole('link',{name:/Shoes Mafia/}).click();
  await page.waitForURL('**/store/shoes?study=1');await ctx.close();
  console.log('PASS reduced motion');
  }finally{if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,11 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import styles from './StoreEntrance.module.css';
-import StoreBayIllustration from './StoreBayIllustration';
 import { rememberStore } from '@/lib/commerce/store-preference';
 
 type World = 'clothing' | 'shoes';
-export default function StoreEntrance({preview=false,conceptArt=false}: {preview?:boolean;conceptArt?:boolean}) {
+export default function StoreEntrance({preview=false}: {preview?:boolean;conceptArt?:boolean}) {
   const [phase,setPhase]=useState<'shutter'|'opening'|'foyer'>('shutter');
   const [selected,setSelected]=useState<World|null>(null);
   const [doorsOpen,setDoorsOpen]=useState(false);
@@ -28,12 +27,6 @@ export default function StoreEntrance({preview=false,conceptArt=false}: {preview
     let frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(()=>setDoorsOpen(true));});
     return ()=>cancelAnimationFrame(frame);
   },[selected]);
-  useEffect(()=>{
-    if(phase!=='foyer' || !conceptArt) return;
-    // Warm the selected interior without delaying the store choice.
-    const images=['clothing','shoes'].map(world=>{const image=new Image();image.src='/media/foyer-'+world+'.webp';return image;});
-    return ()=>{images.length=0;};
-  },[phase,conceptArt]);
   function enter(world:World){
     if(navigating.current) return;
     navigating.current=true;
@@ -46,19 +39,12 @@ export default function StoreEntrance({preview=false,conceptArt=false}: {preview
   return <main className={styles.gateway} data-phase={phase} aria-label="Kapda Mafia store entrance">
     <div className={styles.foyer} aria-hidden={phase!=='foyer' || !!selected}>
       <div className={styles.facade}>
-        <header className={styles.sign}><strong>KAPDA MAFIA</strong><span>Select your store</span></header>
+        <header className={styles.sign}><span>Select your store</span></header>
         <div className={styles.displays}>
-          {conceptArt && <picture className={styles.displayArt}>
-            <source media="(max-width: 900px)" srcSet="/media/store-display-mobile.webp"/>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/media/store-display-desktop.webp" alt=""/>
-          </picture>}
-          {(['clothing','shoes'] as const).map(world=><a key={world} className={styles.bay} data-world={world}
+          {(['clothing','shoes'] as const).map(world=><a key={world} className={styles.bay} data-world={world} aria-label={world==='clothing'?'Kapda Mafia':'Shoes Mafia'}
             href={'/store/'+world+(preview?'?study=1':'')} tabIndex={phase==='foyer'&&!selected?0:-1}
             onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();enter(world);}}>
-            {!conceptArt && <div className={styles.illustration}><StoreBayIllustration world={world}/></div>}
             <strong>{world==='clothing'?<>KAPDA<br/>MAFIA</>:<>SHOES<br/>MAFIA</>}</strong>
-            <b>{world==='clothing'?'Enter clothing':'Enter footwear'} <span aria-hidden="true">↗</span></b>
           </a>)}
         </div>
       </div>
@@ -101,10 +87,6 @@ export default function StoreEntrance({preview=false,conceptArt=false}: {preview
     </>}
     {selected && <div className={styles.entry} ref={dialog} role="dialog" aria-modal="true" tabIndex={-1}
       aria-label={'Opening '+(selected==='clothing'?'Kapda Mafia':'Shoes Mafia')} data-open={doorsOpen}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <div className={styles.entryScene}>
-        {conceptArt ? <img src={'/media/foyer-'+selected+'.webp'} alt=""/> : <StoreBayIllustration world={selected}/>}
-      </div>
       <div className={styles.doorLeft} aria-hidden="true"/><div className={styles.doorRight} aria-hidden="true"/>
       <div className={styles.tracks} aria-hidden="true"/>
 
