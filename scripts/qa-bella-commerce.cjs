@@ -1,16 +1,17 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- CommonJS test harness. */
 const http = require('node:http');
 const { spawn, execFileSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 const { setTimeout: sleep } = require('node:timers/promises');
 const make = (n, category, world, price, stock = 2) => ({
   id:'00000000-0000-4000-8000-00000000010'+n, slug:'qa-'+category, name:'QA '+category,
-  description:'Isolated fixture', tagline:'', category, fit:'REGULAR', storeWorld:world,
+  description:'Isolated fixture', tagline:'', category, fit:category === 'denim' ? 'BAGGY' : 'REGULAR', storeWorld:world,
   media:[{id:'m'+n,url:'https://example.com/qa.jpg',alt:'Test fixture',view:'front',provenance:'OWNED'}],
   variants:[{id:'00000000-0000-4000-8000-00000000020'+n,size:'M',color:'Black',
     colorHex:'#000000',pricePaise:price,available:stock}]
 });
 const products = [make(1,'tees','clothing',100000),make(2,'cargos','clothing',150000),
-  make(3,'sneakers','shoes',200000),make(4,'hoodies','clothing',50000,0)];
+  make(3,'sneakers','shoes',200000),make(4,'hoodies','clothing',50000,0),make(5,'denim','clothing',140000)];
 let inference = 0, invalid = false;
 const server = http.createServer(async (req,res) => {
   let body = ''; for await (const chunk of req) body += chunk;
@@ -19,7 +20,7 @@ const server = http.createServer(async (req,res) => {
   if (req.url === '/v1/chat/completions') {
     inference++;
     return res.end(JSON.stringify({choices:[{message:{content:JSON.stringify(invalid ?
-      {category:'DROP TABLE',maxPrice:-10} : {})}}]}));
+      {category:'DROP TABLE',maxPrice:-10} : {category:'hoodies',color:'White',maxPrice:500})}}]}));
   }
   if (req.url === '/rest/v1/rpc/commerce_bella_permit_v1') return res.end('true');
   if (req.url === '/rest/v1/rpc/commerce_collection_v1') {
@@ -58,11 +59,19 @@ const server = http.createServer(async (req,res) => {
     assert.equal(search.pieces[0].name,'QA tees');
     const outfit = await (await ask('College fit under ₹5,000','outfit')).json();
     assert.equal(outfit.pieces.length,3); assert.equal(outfit.total,4500);
+    const hinged = await (await ask('Baggy jeans outfit 5000 ke andar','outfit')).json();
+    assert.equal(hinged.pieces.length,3); assert.equal(hinged.pieces[1].name,'QA denim'); assert.equal(hinged.total,4400);
+    const ambiguous = await (await ask('Black tee white sneakers outfit','outfit')).json();
+    assert.equal(ambiguous.status,'clarify');
+    const colour = await (await ask('Black tee outfit under 5000','outfit')).json();
+    assert.equal(colour.pieces.length,3); assert.equal(colour.pieces[0].color,'Black');
     const over = await (await ask('College fit under ₹3,000','outfit')).json();
     assert.equal(over.pieces.length,0);
     invalid = true;
     const unavailable = await (await ask('black hoodie','search')).json();
     assert.equal(unavailable.pieces.length,0);
+    const guarded = await (await ask('hello there','search')).json();
+    assert.equal(guarded.status,'clarify');
     assert.ok(inference >= 4);
     console.log('PASS isolated Bella search, outfit budget, stock, origin and inference validation');
   } finally {

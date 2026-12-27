@@ -35,7 +35,8 @@ export async function interpretBella(query: string): Promise<Partial<Filters>> {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(4500),
       headers: { 'Content-Type': 'application/json', ...(process.env.BELLA_INFERENCE_KEY ?
         { Authorization: 'Bearer ' + process.env.BELLA_INFERENCE_KEY } : {}) },
-      body: JSON.stringify({ model, temperature: 0, max_tokens: 120, response_format: { type: 'json_object' },
+      body: JSON.stringify({ model, temperature: 0, max_tokens: 120,
+        ...(process.env.BELLA_INFERENCE_DISABLE_THINKING === 'true' ? { reasoning_effort: 'none' } : {}), response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: 'Extract only explicitly requested shopping filters from English, Hindi or Hinglish. Return a JSON object with optional category, color, size, fit, maxPrice (INR). Allowed category: ' +
             categories.join(',') + '. Colors: ' + colors.join(',') + '. Sizes: ' + sizes.join(',') + '. Fits: ' + fits.join(',') +

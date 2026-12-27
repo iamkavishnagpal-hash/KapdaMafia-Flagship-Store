@@ -4,8 +4,8 @@ import type { CartItem } from '@/context/CartContext';
 import type { Product } from '@/types/ecommerce';
 import { reviewBag } from '@/lib/commerce/bag-review';
 
-export function useBagReview(items: CartItem[]) {
-  const key = items.length > 50 ? '' : [...new Set(items.map(item => item.productId))].sort().join(',');
+export function useBagReview(items: CartItem[], enabled = true) {
+  const key = !enabled || items.length > 50 ? '' : [...new Set(items.map(item => item.productId))].sort().join(',');
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ key: string; products: Product[]; failed: boolean } | null>(null);
   useEffect(() => {
@@ -29,6 +29,6 @@ export function useBagReview(items: CartItem[]) {
   }, [key, attempt]);
   const current = result?.key === key ? result : null;
   return { status: !key ? 'ready' : !current ? 'loading' : current.failed ? 'failed' : 'ready',
-    review: reviewBag(items, current?.products || []),
+    products: current?.products || [], review: reviewBag(items, current?.products || []),
     retry: () => { setResult(null); setAttempt(n => n + 1); } };
 }

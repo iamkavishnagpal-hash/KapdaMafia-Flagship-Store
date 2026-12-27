@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- CommonJS test harness. */
 const { spawn, execFileSync } = require('node:child_process');
 const http = require('node:http');
 const fs = require('node:fs');
@@ -197,11 +198,12 @@ async function main() {
     await bagPage.goto(base+'/product/qa-piece');
     await bagPage.getByRole('button',{name:'M',exact:true}).click();
     await bagPage.getByRole('button',{name:'Add to bag'}).click();
+    let reviewedPrice=1600;
     await bagPage.route('**/api/commerce/catalog-items?*',async route=>{
       const response=await route.fetch();
       const body=await response.json();
       for (const product of body.products) for (const variant of product.variants)
-        for (const size of variant.sizes) size.price=1600;
+        for (const size of variant.sizes) size.price=reviewedPrice;
       return route.fulfill({response,json:body});
     });
     await bagPage.goto(base+'/cart');
@@ -216,6 +218,15 @@ async function main() {
     assert.equal(await bagPage.getByRole('link',{name:/Continue to checkout/}).count(),0);
     await bagPage.getByRole('button',{name:'Decrease quantity for QA garment'}).click();
     await bagPage.getByRole('link',{name:/Continue to checkout/}).first().waitFor();
+    reviewedPrice=1700;
+    await bagPage.goto(base+'/bella');
+    await bagPage.getByRole('main').getByRole('button',{name:'Ask Bella'}).click();
+    await bagPage.getByRole('button',{name:'Review my bag'}).click();
+    await bagPage.getByText('₹1,700 each',{exact:true}).waitFor();
+    await bagPage.getByText('Some prices changed. Review your bag before checkout.').waitFor();
+    await bagPage.getByRole('button',{name:'Close Ask Bella'}).click();
+    await bagPage.goto(base+'/cart');
+    await bagPage.getByText(/Prices have changed/).waitFor();
     await bagPage.close();
     const galleryPage=await browser.newPage({viewport:{width:1440,height:900}});
     await galleryPage.route('https://example.com/**',route=>route.fulfill({contentType:'image/svg+xml',

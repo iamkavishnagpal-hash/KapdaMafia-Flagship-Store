@@ -4,16 +4,21 @@ import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import type { BellaPiece } from '@/lib/commerce/bella-search';
 import styles from './BellaExperience.module.css';
+import { useBagReview } from './useBagReview';
+import ProductThumbnail from './ProductThumbnail';
 
 type Reply = { text: string; pieces?: BellaPiece[]; total?: number; bag?: boolean };
 export default function BellaAssistant({ onClose }: { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const { clothingItems, shoeItems, clothingTotal, shoeTotal } = useCart();
+  const { clothingItems, shoeItems } = useCart();
   const [query, setQuery] = useState('');
   const [reply, setReply] = useState<Reply | null>(null);
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<'search' | 'outfit'>('search');
   const abort = useRef<AbortController | null>(null);
+  const items = [...clothingItems, ...shoeItems];
+  const bagReview = useBagReview(items, !!reply?.bag);
+  const verifiedTotal = items.reduce((sum, item) => sum + Math.round((bagReview.review.prices[item.id] ?? 0) * 100) * item.quantity, 0);
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     const el = dialog.current;
@@ -41,7 +46,7 @@ export default function BellaAssistant({ onClose }: { onClose: () => void }) {
         body: JSON.stringify({ query: text, mode: searchMode }), signal: controller.signal });
       const data = await response.json();
       if (response.ok && data.status === 'clarify') {
-        setReply({ text: mode === 'outfit' ? 'Try a budget without size or colour constraints, then choose each size on the product page.' : 'Try a category, colour, size or budget.' }); return;
+        setReply({ text: mode === 'outfit' ? 'Please specify one colour and one size at a time, or search each piece separately.' : 'Try a category, colour, size or budget.' }); return;
       }
       if (!response.ok || data.status !== 'ready') throw Error();
       setReply({ text: data.pieces.length ? (searchMode === 'outfit' ? 'A possible fit, based on available pieces.' : 'Here are matching pieces.') : 'No matching pieces are currently available. Try a broader search.',
@@ -49,7 +54,7 @@ export default function BellaAssistant({ onClose }: { onClose: () => void }) {
     } catch { if (!controller.signal.aborted) setReply({ text: 'Catalogue search is unavailable right now. You can still browse the collection.' }); }
     finally { if (!controller.signal.aborted) setBusy(false); }
   }
-  const bag = () => setReply({ text: 'Your current bag. Prices and stock are confirmed at checkout.', bag: true });
+  const bag = () => setReply({ text: 'Your current bag. Availability and prices are checked against the catalogue.', bag: true });
   return <dialog ref={dialog} className={styles.assistant} aria-labelledby="bella-title" onCancel={event => { event.preventDefault(); onClose(); }}>
     <div className={styles.assistantHead}><div><p className={styles.kicker}>KAPDA MAFIA / SHOPPING COMPANION</p><h2 id="bella-title">Ask Bella</h2></div>
       <button type="button" onClick={onClose} aria-label="Close Ask Bella">×</button></div>
@@ -64,15 +69,37 @@ export default function BellaAssistant({ onClose }: { onClose: () => void }) {
       {reply && <><p>{reply.text}</p>
         {reply.text.includes('Track order') && <Link href="/track-order" onClick={onClose}>Track order ↗</Link>}
         {reply.text.includes('Review and confirm') && <Link href="/cart" onClick={onClose}>Open bag ↗</Link>}
-        {reply.bag && <>{[...clothingItems,...shoeItems].length ? <ul>{[...clothingItems,...shoeItems].map(item =>
-          <li key={item.id}>{item.name} · {item.size} · Qty {item.quantity} · ₹{(item.price * item.quantity).toLocaleString('en-IN')}</li>)}</ul> : <p>Your bag is empty.</p>}
-          <p>Bag subtotal ₹{(clothingTotal + shoeTotal).toLocaleString('en-IN')}</p><Link href="/cart" onClick={onClose}>Open bag to make changes ↗</Link></>}
+        {reply.bag && <>
+          {!items.length ? <p>Your bag is empty.</p> : items.length > 50 ? <p>Open your bag to review all items.</p> :
+            bagReview.status === 'loading' ? <p>Checking your bag…</p> :
+            bagReview.status === 'failed' ? <><p>Current prices could not be checked.</p>
+              <button type="button" onClick={bagReview.retry}>Retry</button></> :
+            <>
+              <ul className={styles.bagList}>{items.map(item => {
+                const product = bagReview.products.find(p => p.id === item.productId && p.storeWorld === item.storeWorld);
+                const variant = product?.variants.find(v => v.sizes.some(s => s.variantId === item.variantId));
+                const image = variant?.images.find(i => i.view === 'front') || variant?.images[0];
+                const price = bagReview.review.prices[item.id];
+                return <li key={item.id}>
+                  {image && <ProductThumbnail src={image.url} className={styles.bagImage} />}
+                  <span><strong>{product?.name || 'Unavailable item'}</strong><small>
+                    {[variant?.colorName, 'Size ' + item.size, 'Qty ' + item.quantity].filter(Boolean).join(' · ')}
+                  </small><small>{price === undefined ? 'Unavailable at this quantity' :
+                    '₹' + price.toLocaleString('en-IN', { maximumFractionDigits: 2 }) + ' each'}</small></span>
+                </li>;
+              })}</ul>
+              {bagReview.review.changed.length > 0 && <p>Some prices changed. Review your bag before checkout.</p>}
+              {bagReview.review.unavailable.length > 0 ? <p>Some items need attention in your bag.</p> :
+                <p>Merchandise subtotal ₹{(verifiedTotal / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}. Shipping is confirmed at checkout.</p>}
+            </>}
+          <Link href="/cart" onClick={onClose}>Open bag to make changes ↗</Link>
+        </>}
         {reply.pieces?.map(p => <Link key={p.id} href={p.href} onClick={onClose} className={styles.result}>
           {p.image && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={p.image} alt="" />
           )}
-          <span><strong>{p.name}</strong><small>From ₹{p.price.toLocaleString('en-IN')} · {p.sizes.join(', ')}</small></span></Link>)}
+          <span><strong>{p.name}</strong><small>{p.color} · From ₹{p.price.toLocaleString('en-IN')} · {p.sizes.join(', ')}</small></span></Link>)}
         {reply.total !== undefined && reply.pieces?.length ? <p>Merchandise from ₹{reply.total.toLocaleString('en-IN')}. Select sizes on each product page. Shipping and taxes are confirmed at checkout.</p> : null}
       </>}
     </div>

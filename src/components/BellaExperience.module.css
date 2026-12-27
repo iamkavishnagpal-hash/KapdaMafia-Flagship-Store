@@ -35,3 +35,8 @@
 
 .gameCat{position:absolute;left:4%;bottom:0;width:70px;pointer-events:none}
 .careCat{width:82px;pointer-events:none}
+
+.bagList{list-style:none;padding:0;margin:12px 0}
+.bagList li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #ddd8d0}
+.bagList small{display:block}
+.bagImage{width:56px;height:70px;object-fit:cover;background:#e4dfd7}
