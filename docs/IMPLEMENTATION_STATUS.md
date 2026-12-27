@@ -102,3 +102,7 @@ After building, run node scripts/qa-mobile-scroll.cjs. Set KM_NEXT_DIST_DIR for 
 Commerce database, auth and payment requests reject redirects. Database configuration accepts HTTPS origins, or loopback HTTP in development only. A local redirect-sink test verified no credentials reached the second server for 301/302/307/308. Product purchase controls remain disabled until hydration completes, preventing lost early size selections.
 
 The isolated Chromium commerce journey passed, including 48 viewport checks. A separate delayed-script test verified the size control is disabled before hydration and works afterwards. Payment boundary tests, TypeScript and scoped lint passed. Hosted security testing, provider verification and production capacity remain release gates.
+
+### Worker and release readiness
+
+Expiry and order-notice workers reject credential redirects and invalid database origins. The release runbook now covers migrations through 025, staging gates, worker setup and rollback. The environment example includes checkout and worker controls with approvals disabled. Local commerce unit and redirect-sink tests passed; no hosted configuration or production data was changed.

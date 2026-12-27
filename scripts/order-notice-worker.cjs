@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- CommonJS worker. */
+const { workerOrigin, workerFetch } = require('./worker-http.cjs');
 const { createDecipheriv } = require('node:crypto');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
@@ -45,10 +47,10 @@ function deliver(binary, content) {
 }
 
 async function rpc(name, args) {
-  const base = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || '');
-  if (base.protocol !== 'https:' || !process.env.SUPABASE_SERVICE_ROLE_KEY) throw Error('Database unavailable');
+  const base = workerOrigin(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  if (!base || !process.env.SUPABASE_SERVICE_ROLE_KEY) throw Error('Database unavailable');
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const response = await fetch(base.origin + '/rest/v1/rpc/' + name, { method: 'POST',
+  const response = await workerFetch(base + '/rest/v1/rpc/' + name, { method: 'POST',
     headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
     body: JSON.stringify(args), signal: AbortSignal.timeout(10000) });
   if (!response.ok) throw Error('Database unavailable');

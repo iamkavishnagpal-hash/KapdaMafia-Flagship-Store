@@ -153,8 +153,12 @@ test('expiry worker is opt-in, bounded and validates responses', async () => {
   const env={COMMERCE_EXPIRY_WORKER_ENABLED:'true',NEXT_PUBLIC_SUPABASE_URL:'https://example.com',
     SUPABASE_SERVICE_ROLE_KEY:'test-only',COMMERCE_EXPIRY_BATCH:'2',COMMERCE_EXPIRY_MAX_BATCHES:'2'};
   let calls=0;
-  const result=await runExpiryWorker(env,async()=>{calls++;return Response.json(2);});
+  const result=await runExpiryWorker(env,async(url, options)=>{
+    calls++; assert.equal(url,'https://example.com/rest/v1/rpc/commerce_expire_pending_v1');
+    assert.equal(options.redirect,'error'); return Response.json(2);
+  });
   assert.deepEqual(result,{enabled:true,expired:4}); assert.equal(calls,2);
+  await assert.rejects(runExpiryWorker({...env,NEXT_PUBLIC_SUPABASE_URL:'https://example.com/path'}));
   await assert.rejects(runExpiryWorker({...env,COMMERCE_EXPIRY_BATCH:'1001'}));
   await assert.rejects(runExpiryWorker(env,async()=>Response.json(-1)));
 });

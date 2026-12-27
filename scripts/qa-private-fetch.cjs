@@ -4,6 +4,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const ts = require('typescript');
+const { workerOrigin, workerFetch } = require('./worker-http.cjs');
 
 const source = fs.readFileSync('src/lib/commerce/private-fetch.ts', 'utf8');
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
@@ -38,7 +39,15 @@ const close = server => new Promise(resolve => server.close(resolve));
         body:'test', redirect:'follow'
       }));
     }
-    assert.equal(received, 4);
+    assert.equal(workerOrigin('https://example.com/'), 'https://example.com');
+    assert.equal(workerOrigin('https://example.com/path'), null);
+    assert.equal(workerOrigin('http://127.0.0.1'), null);
+    for (const status of [301,302,307,308]) {
+      await assert.rejects(workerFetch('http://127.0.0.1:' + port + '/' + status, {
+        method:'POST', headers:{ apikey:'test-secret', Authorization:'Bearer test-secret' }, body:'test'
+      }));
+    }
+    assert.equal(received, 8);
     assert.equal(leaked, 0);
     console.log('PASS credential redirect isolation and backend origin validation');
   } finally {
