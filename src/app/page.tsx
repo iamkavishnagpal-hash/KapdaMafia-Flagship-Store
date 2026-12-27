@@ -1,3 +1,5 @@
+import StudyStore from '@/components/study/StudyStore';
+import { studyEnabled } from '@/lib/commerce/study-catalog';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import FlagshipGateway from '@/components/FlagshipGateway';
@@ -11,7 +13,8 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' }
 };
 
-export default async function GatewayHome() {
+export default async function GatewayHome({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
+  if (studyEnabled() && (await searchParams).study === '1') return <StudyStore page="home"/>;
   const preferred = (await cookies()).get('km_preferred_store')?.value;
   if (preferred === 'clothing' || preferred === 'shoes') redirect('/store/' + preferred);
   return <>

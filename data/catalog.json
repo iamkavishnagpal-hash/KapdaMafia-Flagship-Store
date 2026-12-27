@@ -1,0 +1,322 @@
+[
+  {
+    "id": "obsidian-oversized-tee",
+    "name": "Obsidian Oversized Tee",
+    "category": "tees",
+    "price": 1490,
+    "mrp": 1990,
+    "color": "#252526",
+    "world": "clothing",
+    "stock": {
+      "S": 0,
+      "M": 4,
+      "L": 5,
+      "XL": 6,
+      "XXL": 7
+    }
+  },
+  {
+    "id": "bone-box-tee",
+    "name": "Bone Box Tee",
+    "category": "tees",
+    "price": 1390,
+    "mrp": 1790,
+    "color": "#d6cbbb",
+    "world": "clothing",
+    "stock": {
+      "S": 6,
+      "M": 7,
+      "L": 8,
+      "XL": 9,
+      "XXL": 10
+    }
+  },
+  {
+    "id": "oxide-graphic-tee",
+    "name": "Oxide Graphic Tee",
+    "category": "tees",
+    "price": 1590,
+    "mrp": 2190,
+    "color": "#743b38",
+    "world": "clothing",
+    "stock": {
+      "S": 9,
+      "M": 10,
+      "L": 11,
+      "XL": 12,
+      "XXL": 13
+    }
+  },
+  {
+    "id": "slate-heavy-tee",
+    "name": "Slate Heavy Tee",
+    "category": "tees",
+    "price": 1490,
+    "mrp": 1990,
+    "color": "#555b62",
+    "world": "clothing",
+    "stock": {
+      "S": 12,
+      "M": 13,
+      "L": 14,
+      "XL": 3,
+      "XXL": 4
+    }
+  },
+  {
+    "id": "carbon-boxy-hoodie",
+    "name": "Carbon Boxy Hoodie",
+    "category": "hoodies",
+    "price": 2590,
+    "mrp": 3490,
+    "color": "#303034",
+    "world": "clothing",
+    "stock": {
+      "S": 3,
+      "M": 4,
+      "L": 5,
+      "XL": 6,
+      "XXL": 7
+    }
+  },
+  {
+    "id": "ash-zip-hoodie",
+    "name": "Ash Zip Hoodie",
+    "category": "hoodies",
+    "price": 2790,
+    "mrp": 3790,
+    "color": "#8b8884",
+    "world": "clothing",
+    "stock": {
+      "S": 6,
+      "M": 7,
+      "L": 8,
+      "XL": 9,
+      "XXL": 0
+    }
+  },
+  {
+    "id": "moss-pullover",
+    "name": "Moss Pullover",
+    "category": "hoodies",
+    "price": 2490,
+    "mrp": 3290,
+    "color": "#505542",
+    "world": "clothing",
+    "stock": {
+      "S": 9,
+      "M": 10,
+      "L": 11,
+      "XL": 0,
+      "XXL": 13
+    }
+  },
+  {
+    "id": "graphite-baggy-pants",
+    "name": "Graphite Baggy Pants",
+    "category": "pants",
+    "price": 2190,
+    "mrp": 2890,
+    "color": "#44474b",
+    "world": "clothing",
+    "stock": {
+      "S": 12,
+      "M": 13,
+      "L": 0,
+      "XL": 3,
+      "XXL": 4
+    }
+  },
+  {
+    "id": "sand-utility-pants",
+    "name": "Sand Utility Pants",
+    "category": "pants",
+    "price": 2290,
+    "mrp": 2990,
+    "color": "#a48c6d",
+    "world": "clothing",
+    "stock": {
+      "S": 3,
+      "M": 0,
+      "L": 5,
+      "XL": 6,
+      "XXL": 7
+    }
+  },
+  {
+    "id": "ink-relaxed-denim",
+    "name": "Ink Relaxed Denim",
+    "category": "denim",
+    "price": 2490,
+    "mrp": 3290,
+    "color": "#29394d",
+    "world": "clothing",
+    "stock": {
+      "S": 0,
+      "M": 7,
+      "L": 8,
+      "XL": 9,
+      "XXL": 10
+    }
+  },
+  {
+    "id": "faded-wide-denim",
+    "name": "Faded Wide Denim",
+    "category": "denim",
+    "price": 2590,
+    "mrp": 3490,
+    "color": "#758599",
+    "world": "clothing",
+    "stock": {
+      "S": 9,
+      "M": 10,
+      "L": 11,
+      "XL": 12,
+      "XXL": 13
+    }
+  },
+  {
+    "id": "noir-field-jacket",
+    "name": "Noir Field Jacket",
+    "category": "jackets",
+    "price": 3290,
+    "mrp": 4490,
+    "color": "#303438",
+    "world": "clothing",
+    "stock": {
+      "S": 12,
+      "M": 13,
+      "L": 14,
+      "XL": 3,
+      "XXL": 4
+    }
+  },
+  {
+    "id": "olive-utility-jacket",
+    "name": "Olive Utility Jacket",
+    "category": "jackets",
+    "price": 3490,
+    "mrp": 4690,
+    "color": "#555c45",
+    "world": "clothing",
+    "stock": {
+      "S": 3,
+      "M": 4,
+      "L": 5,
+      "XL": 6,
+      "XXL": 7
+    }
+  },
+  {
+    "id": "bone-layering-vest",
+    "name": "Bone Layering Vest",
+    "category": "vests",
+    "price": 1090,
+    "mrp": 1490,
+    "color": "#c6bbaa",
+    "world": "clothing",
+    "stock": {
+      "S": 6,
+      "M": 7,
+      "L": 8,
+      "XL": 9,
+      "XXL": 10
+    }
+  },
+  {
+    "id": "black-rib-vest",
+    "name": "Black Rib Vest",
+    "category": "vests",
+    "price": 1190,
+    "mrp": 1590,
+    "color": "#292929",
+    "world": "clothing",
+    "stock": {
+      "S": 9,
+      "M": 10,
+      "L": 11,
+      "XL": 12,
+      "XXL": 0
+    }
+  },
+  {
+    "id": "concrete-chunky-low",
+    "name": "Concrete Chunky Low",
+    "category": "shoes",
+    "price": 3290,
+    "mrp": 4290,
+    "color": "#b3ada1",
+    "world": "shoes",
+    "stock": {
+      "7": 12,
+      "8": 13,
+      "9": 14,
+      "10": 0,
+      "11": 4
+    }
+  },
+  {
+    "id": "onyx-high-top",
+    "name": "Onyx High Top",
+    "category": "shoes",
+    "price": 3690,
+    "mrp": 4890,
+    "color": "#34343a",
+    "world": "shoes",
+    "stock": {
+      "7": 3,
+      "8": 4,
+      "9": 0,
+      "10": 6,
+      "11": 7
+    }
+  },
+  {
+    "id": "clay-runner",
+    "name": "Clay Runner",
+    "category": "shoes",
+    "price": 3190,
+    "mrp": 4190,
+    "color": "#a06d53",
+    "world": "shoes",
+    "stock": {
+      "7": 6,
+      "8": 0,
+      "9": 8,
+      "10": 9,
+      "11": 10
+    }
+  },
+  {
+    "id": "street-layer-bundle",
+    "name": "Street Layer Bundle",
+    "category": "bundles",
+    "price": 3290,
+    "mrp": 4290,
+    "color": "#484747",
+    "world": "clothing",
+    "stock": {
+      "S": 0,
+      "M": 10,
+      "L": 11,
+      "XL": 12,
+      "XXL": 13
+    }
+  },
+  {
+    "id": "weekend-fit-bundle",
+    "name": "Weekend Fit Bundle",
+    "category": "bundles",
+    "price": 3990,
+    "mrp": 5290,
+    "color": "#666050",
+    "world": "clothing",
+    "stock": {
+      "S": 12,
+      "M": 13,
+      "L": 14,
+      "XL": 3,
+      "XXL": 4
+    }
+  }
+]

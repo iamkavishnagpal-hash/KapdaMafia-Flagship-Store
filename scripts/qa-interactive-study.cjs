@@ -1,0 +1,58 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- Local browser QA. */
+const {spawn}=require('node:child_process');
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const origin='http://127.0.0.1:3197';
+const server=spawn(process.execPath,[require.resolve('next/dist/bin/next'),'start','-p','3197','-H','127.0.0.1'],{
+  env:{...process.env,VERCEL_ENV:'preview'},stdio:'ignore'
+});
+async function main(){
+  let browser;
+  try {
+    for(let i=0;i<100;i++){
+      try {if((await fetch(origin+'/?study=1')).ok) break;} catch {}
+      if(i===99) throw Error('Server unavailable');
+      await new Promise(r=>setTimeout(r,300));
+    }
+    const chrome='C:/Program Files/Google/Chrome/Application/chrome.exe';
+    browser=await chromium.launch({headless:true,executablePath:fs.existsSync(chrome)?chrome:undefined});
+    for(const width of [1440,430,690]){
+      const context=await browser.newContext({viewport:{width,height:900}});
+      const page=await context.newPage();
+      await page.goto(origin+'/?study=1');
+      await page.getByRole('heading',{name:'The streetwear edit'}).waitFor();
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      if(width===1440) {
+        await page.getByRole('link',{name:'TOPS',exact:true}).hover();
+        await page.getByRole('link',{name:'Oversized tees'}).first().waitFor();
+      } else {
+        await page.getByRole('button',{name:'Open menu'}).click();
+        await page.getByRole('button',{name:'TOPS'}).click();
+        await page.getByRole('link',{name:'Oversized tees'}).click();
+        await page.waitForURL('**/collections/tees');
+      }
+      await page.goto(origin+'/collections/tees');
+      await page.getByRole('link',{name:'Obsidian Oversized Tee'}).first().click();
+      await page.waitForURL('**/products/obsidian-oversized-tee');
+      await page.locator('#study-sizes').getByRole('button',{name:'M',exact:true}).click();
+      await page.getByRole('button',{name:'ADD TO CART',exact:true}).first().click();
+      await page.getByRole('button',{name:'Checkout',exact:true}).click();
+      await page.getByLabel('Mobile number').fill('9999999999');
+      await page.getByRole('button',{name:'Continue',exact:true}).click();
+      await page.getByLabel(/Demo OTP/).fill('1234');
+      await page.getByRole('button',{name:'Verify'}).click();
+      await page.getByLabel('Full name').fill('Test Customer');
+      await page.getByLabel('Pincode').fill('400001');
+      assert.equal(await page.getByLabel('City').inputValue(),'Mumbai');
+      await page.getByLabel('Street address').fill('Test address');
+      await page.getByRole('button',{name:'Continue to payment'}).click();
+      await page.getByRole('button',{name:'Complete demo order'}).click();
+      await page.getByRole('heading',{name:'Demo order confirmed'}).waitFor();
+      await context.close();
+      console.log('PASS study journey',width);
+    }
+  } finally {if(browser) await browser.close();server.kill();}
+}
+main().catch(e=>{console.error(e);process.exitCode=1;});
+
