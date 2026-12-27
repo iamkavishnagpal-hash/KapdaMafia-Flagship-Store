@@ -26,7 +26,7 @@ async function main() {
     };
     const db = await connect();
     const migrations = fs.readdirSync(path.join(root, 'supabase/migrations')).filter(f => /^20261226.*\.sql$/.test(f)).sort();
-    if (migrations.length !== 26) throw Error('Review migration set before running');
+    if (migrations.length !== 27) throw Error('Review migration set before running');
     for (const file of migrations) {
       await db.query(read('supabase/migrations/' + file));
       console.log('PASS migration', file);
@@ -58,6 +58,8 @@ async function main() {
     console.log('PASS order notice SQL assertions');
     await db.query(read('supabase/tests/customer_accounts.sql'));
     console.log('PASS customer account SQL assertions');
+    await db.query(read('supabase/tests/verified_reviews.sql'));
+    console.log('PASS verified review authorization and moderation assertions');
     await db.query(read('supabase/tests/staff_fulfillment.sql'));
     console.log('PASS staff fulfillment SQL assertions');
     await db.query(read('supabase/tests/carrier_tracking.sql'));

@@ -35,7 +35,11 @@ async function main() {
     const result = spawnSync(process.execPath, ['scripts/test-commerce-postgres.cjs'], {
       env, encoding:'utf8', timeout:180000, maxBuffer:5 * 1024 * 1024
     });
-    if (result.status !== 0) throw Error((result.stderr || result.error?.message || 'Database tests failed').slice(-3000));
+    if (result.status !== 0) {
+      const message = (result.stderr || result.error?.message || 'Database tests failed').slice(-3000);
+      console.error(message);
+      throw Error('Database tests failed');
+    }
     console.log(result.stdout.trim().split(/\r?\n/).slice(-12).join('\n'));
   } finally {
     const status = spawnSync(executable('pg_ctl'), ['-D',dir,'status'], {stdio:'ignore',timeout:10000});

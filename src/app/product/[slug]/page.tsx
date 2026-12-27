@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { readPublishedProduct } from '@/lib/commerce/published-catalog';
 import ProductDetail from '@/components/ProductDetail';
 import ProductDiscovery from '@/components/ProductDiscovery';
+import ProductReviewsSection from '@/components/ProductReviewsSection';
 import { Suspense } from 'react';
 
 export const dynamic = 'force-dynamic';
@@ -37,6 +38,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   return <><script type="application/ld+json" dangerouslySetInnerHTML={{
     __html: safeJsonLd(productStructuredData(product, siteOrigin()))
   }} /><ProductDetail product={product} />
+    <Suspense fallback={null}><ProductReviewsSection productId={product.id} /></Suspense>
     <Suspense fallback={null}><ProductDiscovery product={product} /></Suspense>
   </>;
 }

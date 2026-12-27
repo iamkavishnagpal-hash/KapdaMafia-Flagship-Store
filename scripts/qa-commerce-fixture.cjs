@@ -42,6 +42,21 @@ const server = http.createServer((req,res) => {
     } : null)));
     return;
   }
+  if (req.url === '/rest/v1/rpc/commerce_reviews_public_v1') {
+    return res.end(JSON.stringify({ count:1, average:4, reviews:[{
+      rating:4, body:'Isolated verified review fixture.', createdAt:'2026-01-01T00:00:00Z'
+    }] }));
+  }
+  if (req.url === '/rest/v1/rpc/commerce_review_submit_v1') {
+    let body=''; req.on('data',chunk=>{body+=chunk;});
+    req.on('end',()=>{
+      if (JSON.parse(body).p_user !== '00000000-0000-4000-8000-000000000021') {
+        res.statusCode=400; return res.end(JSON.stringify({message:'REVIEW_NOT_ELIGIBLE'}));
+      }
+      res.statusCode=200; res.end(JSON.stringify({status:'pending'}));
+    });
+    return;
+  }
   if (req.url === '/rest/v1/rpc/commerce_request_permit_v1') {
     let body=''; req.on('data',chunk=>body+=chunk);
     req.on('end',()=>{const input=JSON.parse(body); assert.match(input.p_subject,/^[a-f0-9]{64}$/); res.end(JSON.stringify(budgetAllowed));});
@@ -117,7 +132,7 @@ async function main() {
       env:{...process.env,NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:'+port,SUPABASE_SERVICE_ROLE_KEY:'local-test-only',
         COMMERCE_CHECKOUT_ENABLED:'false',ENABLE_LOCAL_DESIGN_PREVIEW:'false',COMMERCE_PUBLIC_ORIGIN:base,
         COMMERCE_ABUSE_GUARD_ENABLED:'true',COMMERCE_ABUSE_HMAC_SECRET:'isolated-fixture-secret-0123456789abcdef',
-        ...(process.env.KM_QA_ACCOUNT_TRACKING === '1' ? {
+        ...(process.env.KM_QA_ACCOUNT_TRACKING === '1' || process.env.KM_QA_REVIEWS === '1' ? {
           COMMERCE_CUSTOMER_AUTH_ENABLED:'true',NEXT_PUBLIC_SUPABASE_ANON_KEY:'fixture-anon'
         } : {}),
         COMMERCE_REVALIDATION_SECRET:'isolated-fixture-revalidation-secret-0123456789',
@@ -147,6 +162,26 @@ async function main() {
     }
     const executablePath=process.env.CHROME_PATH || (process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':undefined);
     browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
+    if (process.env.KM_QA_REVIEWS === '1') {
+      const context=await browser.newContext({viewport:{width:390,height:844}});
+      const reviewPage=await context.newPage();
+      await reviewPage.goto(base+'/product/qa-piece');
+      await reviewPage.getByText('Isolated verified review fixture.').waitFor();
+      await reviewPage.getByRole('button',{name:'Write a review'}).click();
+      await reviewPage.getByRole('radio',{name:'4'}).check();
+      await reviewPage.getByRole('textbox',{name:'Review',exact:true}).fill('A useful review of this test garment.');
+      await reviewPage.getByRole('button',{name:'Submit review'}).click();
+      await reviewPage.getByRole('link',{name:/Sign in/}).waitFor();
+      await context.addCookies([{name:'km_customer_access',value:'qa-other',url:base}]);
+      await reviewPage.getByRole('button',{name:'Submit review'}).click();
+      await reviewPage.getByText(/Only customers with a delivered/).waitFor();
+      await context.addCookies([{name:'km_customer_access',value:'qa-owner',url:base}]);
+      await reviewPage.getByRole('button',{name:'Submit review'}).click();
+      await reviewPage.getByText('Review submitted for moderation.').waitFor();
+      await context.close();
+      console.log('PASS isolated verified review display, sign-in, eligibility and submission');
+      return;
+    }
     if (process.env.KM_QA_SECURITY_ONLY === '1') {
       const check = await browser.newPage({viewport:{width:390,height:844}});
       let release;
