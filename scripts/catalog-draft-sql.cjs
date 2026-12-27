@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- CommonJS command-line scripts. */
 // Generate a transaction for trusted DBA review. This script never connects to a database.
 const fs = require('node:fs');
 const { randomUUID } = require('node:crypto');
@@ -14,6 +15,11 @@ function string(value, field, max = 500) {
 }
 // Encode text as UTF-8 hex so input cannot alter SQL syntax.
 function literal(value) { return "convert_from(decode('" + Buffer.from(value, 'utf8').toString('hex') + "','hex'),'UTF8')"; }
+function textArray(value, field) {
+  if (value === undefined) return 'array[]::text[]';
+  requireValue(Array.isArray(value) && value.length <= 20, field);
+  return 'array[' + value.map(item => literal(string(item, field, 500))).join(',') + ']::text[]';
+}
 function generate(input) {
   requireValue(Array.isArray(input) && input.length > 0 && input.length <= 100, 'products');
   const statements = ['begin;'];
@@ -27,7 +33,11 @@ function generate(input) {
     const id = randomUUID();
     requireValue(Array.isArray(p.variants) && p.variants.length > 0 && p.variants.length <= 500, 'variants');
     requireValue(Array.isArray(p.media) && p.media.length > 0 && p.media.length <= 100, 'media');
-    statements.push(`insert into commerce.products(id,slug,title,description,category,world,fit) values('${id}',${literal(slug)},${literal(title)},${literal(description)},${literal(p.category)},${literal(p.world)},${literal(p.fit)});`);
+    const tagline = p.tagline === undefined ? "''" : literal(string(p.tagline, 'tagline', 300));
+    requireValue(p.gsm === undefined || (Number.isSafeInteger(p.gsm) && p.gsm > 0 && p.gsm <= 5000), 'gsm');
+    const gsm = p.gsm === undefined ? 'null' : String(p.gsm);
+    const fabrics = textArray(p.fabricDetails, 'fabricDetails'), care = textArray(p.careInstructions, 'careInstructions');
+    statements.push(`insert into commerce.products(id,slug,title,description,category,world,fit,tagline,gsm,fabric_details,care_instructions) values('${id}',${literal(slug)},${literal(title)},${literal(description)},${literal(p.category)},${literal(p.world)},${literal(p.fit)},${tagline},${gsm},${fabrics},${care});`);
     const combinations = new Set(), colors = new Set();
     for (const v of p.variants) {
       requireValue(v && typeof v === 'object', 'variant');

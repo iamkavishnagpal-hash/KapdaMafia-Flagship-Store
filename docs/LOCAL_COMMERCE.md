@@ -23,3 +23,13 @@ Run `node scripts/local-commerce-stack.cjs --verify` with the same environment. 
 Add `--browser` to verify mobile and desktop store selection and responsive layout. This requires Chrome or Playwright Chromium. Set `CHROME_PATH` to a Chrome executable if needed. Screenshots stay in the private `.local-commerce/qa/` directory.
 
 The local staging database is separate from Vercel and any hosted Supabase project. For hosted staging, identify an authorized active project, apply reviewed migrations there and configure its secrets through the hosting provider. Production requires separate approval and security checks.
+## Import owner-provided drafts
+
+Keep the owner's JSON file outside Git, for example in the private `.local-commerce/` directory. Each product requires `slug`, `title`, `description`, `world`, `category`, `fit`, `variants` and `media`. Variants require `sku`, `size`, `color`, `colorHex` and integer `pricePaise`; `barcode` is optional. Media requires an HTTPS `url`, `alt`, `view` and `provenance` of OWNED or LICENSED. Optional product fields include `tagline`, `gsm`, `fabricDetails` and `careInstructions`.
+
+```powershell
+node scripts/local-catalog-import.cjs .local-commerce/catalog.json --check
+node scripts/local-catalog-import.cjs .local-commerce/catalog.json --apply-local-drafts
+```
+
+The default is validation only. Applying requires the running local stack and targets only its loopback database. The entire import is transactional. It creates unpublished drafts with no approved prices, media or inventory. Existing slugs or SKUs cause the import to fail. Publication and stock entry require a separate authorized owner workflow.

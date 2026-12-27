@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- CommonJS command-line scripts. */
 const { Client } = require('pg');
 const { randomUUID } = require('node:crypto');
 const fs = require('node:fs');
@@ -32,11 +33,13 @@ async function main() {
     }
     const { generate } = require('./catalog-draft-sql.cjs');
     await db.query(generate([{slug:'qa-draft-import',title:'QA fixture',description:'Test only',world:'clothing',
-      category:'shirts',fit:'REGULAR',variants:[{sku:'QA-DRAFT-IMPORT',size:'M',color:'Black',colorHex:'#000000',pricePaise:100}],
+      category:'shirts',fit:'REGULAR',tagline:'QA only',gsm:220,fabricDetails:['QA fabric'],careInstructions:['QA care'],variants:[{sku:'QA-DRAFT-IMPORT',size:'M',color:'Black',colorHex:'#000000',pricePaise:100}],
       media:[{url:'https://example.com/qa.jpg',alt:'QA fixture',view:'front',provenance:'OWNED',color:'Black'}]}]));
-    const draft = await db.query("SELECT publication_status,approved_by FROM commerce.products WHERE slug='qa-draft-import'");
+    const draft = await db.query("SELECT publication_status,approved_by,gsm,fabric_details,care_instructions FROM commerce.products WHERE slug='qa-draft-import'");
     if (draft.rows[0]?.publication_status !== 'draft' || draft.rows[0]?.approved_by !== null)
       throw Error('Draft import must remain unapproved');
+    if (draft.rows[0].gsm !== 220 || draft.rows[0].fabric_details[0] !== 'QA fabric' ||
+      draft.rows[0].care_instructions[0] !== 'QA care') throw Error('Draft metadata mismatch');
     const catalog = await db.query('SELECT public.commerce_catalog_v1() AS catalog');
     if (catalog.rows[0].catalog.length) throw Error('Draft import leaked to public catalog');
     console.log('PASS draft import isolation');
