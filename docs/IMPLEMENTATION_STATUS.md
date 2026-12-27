@@ -6,6 +6,11 @@
 - Bella reacts briefly to either store choice; approved production artwork can be configured separately from preview concepts. Reduced motion and data saving bypass the reaction.
 - Scoped TypeScript and isolated Chromium mobile journey, selection and origin-denial checks passed. Database binding, real-device QA, full security review and representative staging load tests remain open. See SECURITY_READINESS.md.
 
+## Owner catalog checkpoint
+
+- Added guarded local draft import and a shared staff catalog review contract. Publication requires a verified actor, two location permissions, a reviewed snapshot and explicit confirmation. PostgreSQL tests cover rejection, stale drafts, ledger and idempotency.
+- The owner UI and authenticated hosted staging verification remain pending. See commerce/STAFF_CATALOG_REVIEW.md.
+
 ## Local database checkpoint
 
 - Added a persistent loopback PostgreSQL/PostgREST staging runner using the canonical migrations. No products are seeded or approved.
