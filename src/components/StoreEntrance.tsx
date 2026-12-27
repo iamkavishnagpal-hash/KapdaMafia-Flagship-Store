@@ -28,6 +28,12 @@ export default function StoreEntrance({preview=false,conceptArt=false}: {preview
     let frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(()=>setDoorsOpen(true));});
     return ()=>cancelAnimationFrame(frame);
   },[selected]);
+  useEffect(()=>{
+    if(phase!=='foyer' || !conceptArt) return;
+    // Warm the selected interior without delaying the store choice.
+    const images=['clothing','shoes'].map(world=>{const image=new Image();image.src='/media/foyer-'+world+'.webp';return image;});
+    return ()=>{images.length=0;};
+  },[phase,conceptArt]);
   function enter(world:World){
     if(navigating.current) return;
     navigating.current=true;
@@ -39,13 +45,23 @@ export default function StoreEntrance({preview=false,conceptArt=false}: {preview
   }
   return <main className={styles.gateway} data-phase={phase} aria-label="Kapda Mafia store entrance">
     <div className={styles.foyer} aria-hidden={phase!=='foyer' || !!selected}>
-      {(['clothing','shoes'] as const).map(world=><a key={world} className={styles.bay} data-world={world}
-        href={'/store/'+world+(preview?'?study=1':'')} tabIndex={phase==='foyer'&&!selected?0:-1}
-        onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();enter(world);}}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {conceptArt ? <img src={'/media/foyer-'+world+'.webp'} alt=""/> : <div className={styles.illustration}><StoreBayIllustration world={world}/></div>}
-        <span><strong>{world==='clothing'?'KAPDA MAFIA':'SHOES MAFIA'}</strong><b>{world==='clothing'?'Enter clothing':'Enter footwear'} ↗</b></span>
-      </a>)}
+      <div className={styles.facade}>
+        <header className={styles.sign}><strong>KAPDA MAFIA</strong><span>Select your store</span></header>
+        <div className={styles.displays}>
+          {conceptArt && <picture className={styles.displayArt}>
+            <source media="(max-width: 900px)" srcSet="/media/store-display-mobile.webp"/>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/media/store-display-desktop.webp" alt=""/>
+          </picture>}
+          {(['clothing','shoes'] as const).map(world=><a key={world} className={styles.bay} data-world={world}
+            href={'/store/'+world+(preview?'?study=1':'')} tabIndex={phase==='foyer'&&!selected?0:-1}
+            onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();enter(world);}}>
+            {!conceptArt && <div className={styles.illustration}><StoreBayIllustration world={world}/></div>}
+            <strong>{world==='clothing'?<>KAPDA<br/>MAFIA</>:<>SHOES<br/>MAFIA</>}</strong>
+            <b>{world==='clothing'?'Enter clothing':'Enter footwear'} <span aria-hidden="true">↗</span></b>
+          </a>)}
+        </div>
+      </div>
     </div>
     {phase!=='foyer' && <>
       <svg className={styles.scene+' '+styles.desktop} viewBox="0 0 1024 576" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -86,8 +102,11 @@ export default function StoreEntrance({preview=false,conceptArt=false}: {preview
     {selected && <div className={styles.entry} ref={dialog} role="dialog" aria-modal="true" tabIndex={-1}
       aria-label={'Opening '+(selected==='clothing'?'Kapda Mafia':'Shoes Mafia')} data-open={doorsOpen}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {conceptArt ? <img src={'/media/foyer-'+selected+'.webp'} alt=""/> : <StoreBayIllustration world={selected}/>}
-      <div className={styles.doorLeft}/><div className={styles.doorRight}/>
+      <div className={styles.entryScene}>
+        {conceptArt ? <img src={'/media/foyer-'+selected+'.webp'} alt=""/> : <StoreBayIllustration world={selected}/>}
+      </div>
+      <div className={styles.doorLeft} aria-hidden="true"/><div className={styles.doorRight} aria-hidden="true"/>
+      <div className={styles.tracks} aria-hidden="true"/>
 
     </div>}
     <noscript><style>{'.'+styles.foyer+'{visibility:visible!important} .'+styles.scene+'{display:none!important}'}</style></noscript>
