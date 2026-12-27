@@ -141,3 +141,65 @@
 .tiles span{padding:12px}
 .cardPhoto img{object-fit:cover}
 @media(max-width:900px){.hero{margin-top:-62px;padding-top:90px}.demoNote{top:94px;font-size:10px}}
+
+/* Store-specific editorial scenes and fit previews */
+.store{--accent:#ef7779}
+.store[data-theme=clean]{--accent:#c71920}
+.badge{background:#a91518}
+.worldSwitch{font-size:10px;font-weight:700;letter-spacing:.07em;border-bottom:1px solid #8e8172;white-space:nowrap}
+.storeScene{position:relative;overflow:hidden;height:clamp(390px,43vw,760px);background:#28231e;color:#fff}
+.storeScene>img{width:100%;height:100%;object-fit:cover;display:block}
+.storeScene:after{content:'';position:absolute;inset:52% 0 0;background:linear-gradient(transparent,#100d0bbb);pointer-events:none}
+.sceneCaption{position:absolute;bottom:7%;left:5%;z-index:2}
+.sceneCaption span{font-size:11px;font-weight:700;letter-spacing:.16em}
+.sceneCaption h1{font-size:clamp(32px,4.8vw,76px);line-height:1;letter-spacing:-.06em;margin:8px 0 16px}
+.sceneCaption a{display:inline-flex;background:#fff;color:#111;font-size:12px;font-weight:700;padding:15px 20px}
+.hotspot{position:absolute;height:26%;transform:translate(-50%,-50%);z-index:1;border:1px solid transparent}
+.hotspot span{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px;background:#141414;color:#fff;font-size:11px;opacity:0;pointer-events:none}
+.hotspot:hover,.hotspot:focus-visible{border-color:#e9d2ac}
+.hotspot:hover span,.hotspot:focus-visible span{opacity:1}
+.sceneDots{position:absolute;bottom:7%;right:4%;z-index:2;display:flex}
+.sceneDots button{color:white;min-width:34px;min-height:40px}
+.railLinks{display:flex;gap:0;overflow-x:auto;scrollbar-width:thin;background:var(--bg);border-bottom:1px solid var(--line)}
+.railLinks a{white-space:nowrap;font-size:12px;padding:14px 18px;border-right:1px solid var(--line)}
+.railLinks a:hover{text-decoration:underline}
+.mobileWorld,.mobileSizes{display:none}
+.fitToggle{position:absolute;bottom:10px;right:10px;z-index:2;background:#171717!important;color:#fff!important;padding:7px 10px;font-size:11px!important;opacity:0}
+.cardPhoto:hover .fitToggle,.cardPhoto:focus-within .fitToggle,.fitToggle[aria-pressed=true]{opacity:1}
+.fitVisible{z-index:1;pointer-events:none}
+.cardPhoto .back,.cardPhoto .fitVisible{object-fit:cover}
+@media(min-width:1101px){.header .mobile{display:none}}
+@media(max-width:1100px){
+ .header nav{display:none}
+ .header .mobile{display:block}
+ .header{height:62px;gap:4px;padding:0 12px}
+ .logo{position:absolute;left:50%;transform:translateX(-50%);font-size:19px}
+ .actions{gap:4px}
+ .worldSwitch{display:none}
+ .mobileWorld{display:block}
+}
+@media(max-width:760px){
+ .storeScene{height:auto;overflow:hidden;padding-bottom:0;background:#151515}
+ .storeScene>img{height:auto;aspect-ratio:1.65;object-fit:cover}
+ .storeScene:after,.hotspot{display:none}
+ .sceneCaption{position:relative;left:auto;bottom:auto;padding:16px}
+ .sceneCaption h1{font-size:30px;margin:5px 0 12px}
+ .sceneCaption a{padding:12px 16px}
+ .sceneDots{bottom:16px;right:12px}
+ .fitToggle{opacity:1;bottom:8px;right:8px;padding:6px}
+ .mobileSizes{display:block;width:100%;text-align:center;font-size:12px!important;padding:7px!important;border-bottom:1px solid var(--line)!important}
+ .cardPhoto .quick{display:none}
+ .card[data-sizes=true] .quick{display:flex}
+ .cardName,.price{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.sceneDots,.hotspot,.fitToggle{transition:none}}
+
+.sceneArt{position:relative;width:100%;height:100%}
+.sceneArt>img{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-width:760px){
+ .sceneArt{height:auto;aspect-ratio:1.65}
+ .sceneArt>img{height:100%;aspect-ratio:auto}
+ .hotspot{display:block;min-width:38px;height:38%;border:0}
+ .hotspot:after{content:'+';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:25px;height:25px;display:grid;place-items:center;border:1px solid #ffffffa0;border-radius:50%;background:#1515158c;color:white;font-size:17px}
+ .hotspot:focus-visible span,.hotspot:active span{opacity:1;z-index:2}
+}

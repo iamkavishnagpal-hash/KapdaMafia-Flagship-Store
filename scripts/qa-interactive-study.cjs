@@ -21,13 +21,21 @@ async function main(){
       const context=await browser.newContext({viewport:{width,height:900}});
       const page=await context.newPage();
       await page.goto(origin+'/?study=1');
-      await page.getByRole('heading',{name:'The streetwear edit'}).waitFor();
+      await page.getByRole('button',{name:'Skip intro'}).click();
+      await page.getByRole('link',{name:/KAPDA MAFIA.*Enter clothing/i}).click();
+      await page.getByRole('heading',{name:'The menswear floor'}).waitFor();
+      assert.equal(await page.getByRole('heading',{name:'FOOTWEAR DROPS'}).count(),0);
       const evidence='artifacts/visual-qa/interactive-study';
       if(process.env.KM_STUDY_SCREENSHOTS==='1'){
         fs.mkdirSync(evidence,{recursive:true});
         await page.screenshot({path:evidence+'/home-'+width+'.png'});
       }
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      await page.getByRole('button',{name:'Show campaign 2'}).click();
+      await page.getByRole('heading',{name:'Streetwear editorial'}).waitFor();
+      await page.goto(origin+'/store/shoes?study=1');
+      await page.getByRole('heading',{name:'The sneaker gallery'}).waitFor();
+      await page.goto(origin+'/store/clothing?study=1');
       if(width===1440) {
         await page.getByRole('link',{name:'TOPS',exact:true}).hover();
         await page.getByRole('link',{name:'Oversized tees'}).first().waitFor();
@@ -38,6 +46,9 @@ async function main(){
         await page.waitForURL('**/collections/tees');
       }
       await page.goto(origin+'/collections/tees');
+      const fit=page.getByRole('button',{name:'Toggle fit view for Obsidian Oversized Tee'}).first();
+      await fit.click();
+      assert.equal(await fit.getAttribute('aria-pressed'),'true');
       if(process.env.KM_STUDY_SCREENSHOTS==='1') await page.screenshot({path:evidence+'/collection-'+width+'.png'});
       await page.getByRole('link',{name:'Obsidian Oversized Tee'}).first().click();
       await page.waitForURL('**/products/obsidian-oversized-tee');

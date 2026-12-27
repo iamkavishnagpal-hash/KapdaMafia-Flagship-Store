@@ -1,0 +1,22 @@
+.gateway{position:fixed;inset:0;width:100%;height:100dvh;background:#121212;color:#fff;overflow:hidden;z-index:20;font-family:Arial,sans-serif}
+.foyer,.scene{position:absolute;inset:0;width:100%;height:100%}
+.foyer{display:grid;grid-template-columns:1fr 1fr;visibility:hidden}
+.gateway[data-phase=doors] .foyer,.gateway[data-phase=foyer] .foyer{visibility:visible}
+.bay{position:relative;overflow:hidden;display:flex;align-items:end;justify-content:center;color:white;text-decoration:none;min-width:0;padding:0 16px max(7dvh,24px);border:1px solid #4b4034}
+.bay img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.bay:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#100c09c9,transparent 58%);pointer-events:none}
+.bay:hover img,.bay:focus-visible img{transform:scale(1.035)}
+.bay:focus-visible,.skip:focus-visible{outline:3px solid #e8c38d;outline-offset:-4px}
+.bay span{position:relative;z-index:1;text-align:center;display:grid;justify-items:center;gap:10px}
+.bay small{font-size:11px;letter-spacing:.18em}
+.bay strong{font-size:clamp(25px,4vw,64px);letter-spacing:-.06em;line-height:1}
+.bay b,.skip{border:1px solid #bda57f;background:#171410df;color:#fff3df;padding:13px 20px;font-size:13px;letter-spacing:.04em}
+.scene{pointer-events:none}
+.shutter{transition:transform 1s cubic-bezier(.65,0,.18,1)}
+.left,.right{transform-box:fill-box;transition:transform .6s cubic-bezier(.65,0,.25,1) 1s}
+.gateway[data-phase=doors] .shutter{transform:translateY(-510px)}
+.gateway[data-phase=doors] .left{transform:translateX(-105%)}
+.gateway[data-phase=doors] .right{transform:translateX(105%)}
+.skip{position:absolute;right:16px;top:max(16px,env(safe-area-inset-top));cursor:pointer;z-index:2;min-height:44px}
+@media(max-width:700px){.foyer{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.bay{padding:0 12px 14px}.bay strong{font-size:28px}.bay span{gap:5px}.bay b{padding:8px 14px}.bay small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.bay img,.shutter,.left,.right{transition:none}}

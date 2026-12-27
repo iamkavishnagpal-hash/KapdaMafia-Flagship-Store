@@ -28,7 +28,7 @@ function Icon({name}:{name:'menu'|'heart'|'search'|'bag'|'theme'}) {
   return <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>;
 }
 
-export default function StudyStore({page,slug='new'}:{page:'home'|'collection'|'product'|'tracking';slug?:string}) {
+export default function StudyStore({page,slug='new',world:storeWorld}:{page:'home'|'collection'|'product'|'tracking';slug?:string;world?:'clothing'|'shoes'}) {
   const [theme,setTheme] = useState<Theme>('mafia');
   const [panel,setPanel] = useState<Panel>('');
   const [menu,setMenu] = useState('');
@@ -61,8 +61,13 @@ export default function StudyStore({page,slug='new'}:{page:'home'|'collection'|'
   const [tracking,setTracking] = useState('');
   const [found,setFound] = useState(false);
   const [scrolled,setScrolled] = useState(false);
-  const [review,setReview] = useState(0);
   const p = studyCatalog.find(x=>x.id===slug);
+  const world=storeWorld || (slug==='shoes' || p?.category==='shoes' ? 'shoes' : 'clothing');
+  const shoe=world==='shoes';
+  const [fitCard,setFitCard]=useState('');
+  const [sizeCard,setSizeCard]=useState('');
+  const fitAvailable=(x:Product)=>studyCatalog.indexOf(x)<16;
+  const fitPhoto=(x:Product)=>'/media/study/'+x.id+'-fit.webp';
   useEffect(()=>{
     queueMicrotask(()=>{
     try {
@@ -104,20 +109,24 @@ export default function StudyStore({page,slug='new'}:{page:'home'|'collection'|'
   const matches=studyCatalog.filter(x=>
     (slug==='new'||slug==='all'||slug==='basics'||slug==='limited'||(slug==='tops'&&['tees','hoodies','vests','jackets'].includes(x.category))||
       (slug==='bottoms'&&['pants','denim'].includes(x.category))||x.category===slug) &&
+    (shoe ? x.category==='shoes' : x.category!=='shoes') &&
     (category==='all'||x.category===category) && x.price<=maxPrice &&
     (!stockOnly||Object.values(x.stock).some(n=>n>0)) &&
     (sizeFilter==='all'||(x.stock[sizeFilter as keyof typeof x.stock]||0)>0)
   ).sort((a,b)=>sort==='low'?a.price-b.price:sort==='high'?b.price-a.price:sort==='discount'?(b.mrp-b.price)/b.mrp-(a.mrp-a.price)/a.mrp:0);
-  const card=(x:Product)=><article className={styles.card} key={x.id}>
+  const card=(x:Product)=><article className={styles.card} key={x.id} data-sizes={sizeCard===x.id}>
     <div className={styles.cardPhoto}>
       <a href={productLink(x)} aria-label={x.name}>
         
         <img src={photo(x)} alt={x.name+' front'} loading="lazy" className={styles.front}/>
         
-        <img src={photo(x,'back')} alt="" loading="lazy" className={styles.back}/>
+        <img src={fitAvailable(x) ? fitPhoto(x) : photo(x,'back')} alt="" loading="lazy" className={styles.back}/>
+        {fitCard===x.id && <img src={fitAvailable(x) ? fitPhoto(x) : photo(x,'back')} alt={x.name+' alternate view'} className={styles.fitVisible}/>}
       </a>
+      <button className={styles.fitToggle} aria-label={'Toggle fit view for '+x.name} aria-pressed={fitCard===x.id} onClick={()=>setFitCard(fitCard===x.id?'':x.id)}> {fitCard===x.id?'Product':'Fit view'} </button>
       <span className={styles.badge}>SAVE {Math.round((1-x.price/x.mrp)*100)}%</span>
       <button className={styles.heart} aria-label={'Save '+x.name} aria-pressed={wish.includes(x.id)} onClick={()=>save(x.id)}>{wish.includes(x.id)?'♥':'♡'}</button>
+      <button className={styles.mobileSizes} onClick={()=>setSizeCard(sizeCard===x.id?'':x.id)} aria-expanded={sizeCard===x.id}> {sizeCard===x.id?'Close sizes':'Quick add'} </button>
       <div className={styles.quick}>{Object.entries(x.stock).map(([s,n])=><button key={s} disabled={!n} onClick={()=>add(x,s)}>{s}</button>)}</div>
     </div>
     <a className={styles.cardName} href={productLink(x)}>{x.name.toUpperCase()}</a>
@@ -135,8 +144,8 @@ export default function StudyStore({page,slug='new'}:{page:'home'|'collection'|'
     <header className={styles.header} data-transparent={page==='home'&&!scrolled}>
       <button className={styles.mobile} aria-label="Open menu" onClick={()=>{setMenu('');setPanel('menu');}}><Icon name="menu"/></button>
       <button className={styles.mobile} aria-label="Wishlist" onClick={()=>setPanel('wish')}><Icon name="heart"/></button>
-      <a className={styles.logo} href="/?study=1">KAPDA <b>MAFIA</b></a>
-      <nav className={styles.desktop} aria-label="Shop navigation">{brand.menus.map(m=><div className={styles.navItem} key={m.slug}>
+      <a className={styles.logo} href="/?study=1">{shoe?"SHOES":"KAPDA"} <b>MAFIA</b></a>
+      <nav className={styles.desktop} aria-label="Shop navigation">{(shoe?[{label:'NEW FOOTWEAR',slug:'shoes'}]:brand.menus.filter(m=>m.slug!=='shoes')).map(m=><div className={styles.navItem} key={m.slug}>
         <a href={collectionLink(m.slug)}>{m.label}</a>
         {'links' in m && <div className={styles.mega}>{menuLinks(m.slug,m.links)}
           <div className={styles.promos}>{[studyCatalog[ m.slug==='bottoms'?7:0 ],studyCatalog[m.slug==='bundles'?18:4]].map(x=>
@@ -144,35 +153,41 @@ export default function StudyStore({page,slug='new'}:{page:'home'|'collection'|'
         </div>}
       </div>)}</nav>
       <div className={styles.actions}>
+        <a className={styles.worldSwitch} href={'/store/'+(shoe?'clothing':'shoes')+'?study=1'} aria-label={shoe?'Switch to Kapda Mafia':'Switch to Shoes Mafia'}>{shoe?'KAPDA MAFIA':'SHOES MAFIA'} ↗</a>
         <button className={styles.desktop} onClick={changeTheme} aria-label="Switch colour theme"><Icon name="theme"/></button>
         <button onClick={()=>setPanel('search')} aria-label="Search"><Icon name="search"/></button>
         <button className={styles.desktop} onClick={()=>setPanel('wish')} aria-label="Wishlist"><Icon name="heart"/></button>
         <button onClick={()=>setPanel('bag')} aria-label="Bag"><Icon name="bag"/><small>{bag.reduce((n,i)=>n+i.quantity,0)}</small></button>
       </div>
     </header>
-    <div className={styles.demoNote}>Interactive concept · Illustrative products and simulated checkout</div>
+    
     {page==='home' && <>
-      <section className={styles.hero} style={{backgroundImage:'linear-gradient(0deg, #0008, transparent 65%), url('+(slide?'/media/hero-editorial-model.jpg':'/media/clothing-rail.webp')+')'}}>
-        <div><p>KAPDA MAFIA / STREETWEAR</p><h1>{slide?'After dark':'The streetwear edit'}</h1><a href={collectionLink('new')}>SHOP NEW ARRIVALS ↗</a></div>
-        <div className={styles.dots}>{[0,1].map(i=><button key={i} aria-label={'Slide '+(i+1)} aria-pressed={slide===i} onClick={()=>setSlide(i)}>{slide===i?'●':'○'}</button>)}</div>
+      <section className={styles.storeScene}>
+        <div className={styles.sceneArt}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={slide ? (shoe?'/media/study/fit-sneakers.webp':'/media/hero-editorial-model.jpg') : '/media/study/store-'+world+'.webp'} alt={shoe?'Footwear gallery':'Clothing rails in the showroom'} fetchPriority="high"/>
+        </div>
+
+        {!slide && (shoe ? [[15,45,15],[78,42,16]] : [[7,47,10],[18,47,9],[28,46,9],[72,46,9],[84,46,9],[94,47,10]]).map(([left,top,width],i)=>{
+          const item=studyCatalog[shoe?[15,16][i]:[0,1,4,6,11,12][i]];
+          return <a key={i} className={styles.hotspot} style={{left:left+'%',top:top+'%',width:width+'%'}} href={productLink(item)} aria-label={'Shop '+item.name}><span>{item.name} ↗</span></a>;
+        })}
+        <div className={styles.sceneCaption}><span>{shoe?'SHOES MAFIA':'KAPDA MAFIA'}</span><h1>{slide ? (shoe?'On-foot edit':'Streetwear editorial') : (shoe?'The sneaker gallery':'The menswear floor')}</h1><a href={collectionLink(shoe?'shoes':'new')}>{shoe?'Shop footwear':'Shop menswear'} ↗</a></div>
+        <div className={styles.sceneDots}>{[0,1].map(i=><button key={i} aria-label={'Show campaign '+(i+1)} aria-pressed={slide===i} onClick={()=>setSlide(i)}>{slide===i?'●':'○'}</button>)}</div>
       </section>
+      <div className={styles.railLinks}>{(shoe?[15,16,17]:[0,1,4,7]).map(i=><a key={i} href={productLink(studyCatalog[i])}>{studyCatalog[i].name} ↗</a>)}
+        <a className={styles.mobileWorld} href={'/store/'+(shoe?'clothing':'shoes')+'?study=1'}>{shoe?'Kapda Mafia':'Shoes Mafia'} ↗</a></div>
       <div className={styles.ticker}><div>{['CLOTHING + FOOTWEAR','EXPLORE THE EDIT','KAPDA MAFIA','CLOTHING + FOOTWEAR','EXPLORE THE EDIT'].map((x,i)=><span key={i}>{x}　 •　</span>)}</div></div>
-      <section className={styles.tiles}>{['new','pants','hoodies','vests','shoes'].map((c,i)=><a key={c} href={collectionLink(c)}>
-        <span>{['new in','pants','hoodies','vests','footwear'][i]}</span>
+      <section className={styles.tiles}>{(shoe?['shoes']:['new','pants','hoodies','vests','jackets']).map((c,i)=><a key={c} href={collectionLink(c)}>
+        <span>{(shoe?['footwear']:['new in','pants','hoodies','vests','jackets'])[i]}</span>
         
         <img src={photo(studyCatalog[[0,7,4,13,15][i]])} alt="" loading="lazy"/>
       </a>)}</section>
-      {([['BASICS','basics'],['LIMITED TIME OFFER','limited'],['BAGGY PANTS','pants'],['FOOTWEAR DROPS','shoes']] as const).map(([title,slug])=>
+      {(shoe ? [['FOOTWEAR DROPS','shoes']] as const : [['TEES','tees'],['HOODIES','hoodies'],['BAGGY PANTS','pants']] as const).map(([title,slug])=>
         <section className={styles.section} key={slug}><div className={styles.sectionHead}><h2>{title}</h2><a href={collectionLink(slug)}>VIEW ALL ↗</a></div>
-          <div className={styles.carousel}>{studyCatalog.filter(x=>slug==='pants'?x.category==='pants'||x.category==='denim':slug==='shoes'?x.category==='shoes':true).slice(0,8).map(card)}</div>
+          <div className={styles.carousel}>{studyCatalog.filter(x=>x.category===slug).slice(0,8).map(card)}</div>
         </section>)}
-      <section className={styles.section}><h2>PRESS & MEDIA</h2><p>Editorial coverage will appear when approved.</p></section>
-      <section className={styles.section}><div className={styles.sectionHead}><h2>COMMUNITY</h2>
-        <div><button aria-label="Previous review" onClick={()=>setReview((review+2)%3)}>←</button>
-          <button aria-label="Next review" onClick={()=>setReview((review+1)%3)}>→</button></div></div>
-        <p>{['Review carousel layout · sample 1','Review carousel layout · sample 2','Review carousel layout · sample 3'][review]}</p>
-        <small>Illustrative review slot. Verified customer reviews are required for publication.</small>
-      </section>
+      <section className={styles.section}><p>Explore {shoe?'Shoes Mafia footwear':'Kapda Mafia menswear'}. Sample catalogue for preview.</p></section>
     </>}
     {page==='tracking' && <main className={styles.section}><h1>Track demo order</h1>
       <form className={styles.form} onSubmit={e=>{e.preventDefault();try{setFound(tracking===localStorage.getItem('km-study-order'));}catch{setFound(false);}}}>
@@ -182,7 +197,7 @@ export default function StudyStore({page,slug='new'}:{page:'home'|'collection'|'
         {!found&&tracking&&<p>Enter the ID from your demo confirmation.</p>}
       </form></main>}
     {page==='collection' && <main className={styles.collection}>
-      <div className={styles.chips}>{['new',...categories].map(c=><a key={c} href={collectionLink(c)}>{label(c)}</a>)}</div>
+      <div className={styles.chips}>{(shoe?['shoes']:['new',...categories.filter(c=>c!=='shoes')]).map(c=><a key={c} href={collectionLink(c)}>{label(c)}</a>)}</div>
       <div className={styles.toolbar}><div className={styles.desktop}><button onClick={()=>setColumns(3)}>3 cols</button><button onClick={()=>setColumns(4)}>4 cols</button></div>
         <span>{matches.length} PRODUCTS</span><button onClick={()=>setPanel('filter')}>FILTER</button>
         <select aria-label="Sort products" value={sort} onChange={e=>{setSort(e.target.value);setCurrent(1);}}>
@@ -196,13 +211,13 @@ export default function StudyStore({page,slug='new'}:{page:'home'|'collection'|'
       <div className={styles.gallery}>
         <button className={styles.mainPhoto} onClick={()=>setPanel('zoom')} aria-label="Zoom product">
           
-          <img src={photo(activeProduct,view)} alt={activeProduct.name+' '+view}/>
+          <img src={view==='fit'?fitPhoto(activeProduct):photo(activeProduct,view)} alt={activeProduct.name+' '+view}/>
         </button>
-        <div className={styles.thumbs}>{['front','back'].map(v=><button key={v} onClick={()=>setView(v)} aria-pressed={view===v}>
+        <div className={styles.thumbs}>{(fitAvailable(activeProduct)?['front','back','fit']:['front','back']).map(v=><button key={v} onClick={()=>setView(v)} aria-pressed={view===v}>
           
-          <img src={photo(activeProduct,v)} alt={v}/></button>)}</div>
+          <img src={v==='fit'?fitPhoto(activeProduct):photo(activeProduct,v)} alt={v}/></button>)}</div>
       </div>
-      <div className={styles.info}><p>KAPDA MAFIA / {activeProduct.category.toUpperCase()}</p><h1>{activeProduct.name}</h1>
+      <div className={styles.info}><p>{shoe?"SHOES MAFIA":"KAPDA MAFIA"} / {activeProduct.category.toUpperCase()}</p><h1>{activeProduct.name}</h1>
         <div className={styles.price}>{money(activeProduct.price)} <del>{money(activeProduct.mrp)}</del></div>
         <div className={styles.sizeHead}>Size <button onClick={()=>setPanel('chart')}>Size chart</button></div>
         <div className={styles.sizes} id="study-sizes">{Object.entries(activeProduct.stock).map(([s,n])=><button key={s} disabled={!n} aria-pressed={size===s} onClick={()=>{setSize(s);setNotice('');}}>{s}</button>)}</div>
@@ -213,7 +228,7 @@ export default function StudyStore({page,slug='new'}:{page:'home'|'collection'|'
         <button className={styles.outline} onClick={()=>{if(size){add(activeProduct,size,qty);}else setNotice('Select a size first');}}>BUY IT NOW</button>
         {['Fit','Fabric','Care','Shipping'].map(x=><details key={x}><summary>{x}</summary><p>Concept specification · Confirm final details before publication.</p></details>)}
       </div>
-      <div className={styles.section}><h2>COMPLETE THE FIT</h2><div className={styles.carousel}>{studyCatalog.filter(x=>x.id!==activeProduct.id).slice(0,6).map(card)}</div></div>
+      <div className={styles.section}><h2>COMPLETE THE FIT</h2><div className={styles.carousel}>{studyCatalog.filter(x=>x.id!==activeProduct.id && (shoe?x.category==='shoes':x.category!=='shoes')).slice(0,6).map(card)}</div></div>
       <div className={styles.stickyBuy}><span>{money(activeProduct.price)}</span><button onClick={()=>{if(!size){setNotice('Select a size first');document.getElementById('study-sizes')?.scrollIntoView({block:'center',behavior:'smooth'});}else add(activeProduct,size,qty);}}>ADD TO CART</button></div>
     </main>}
     <footer className={styles.footer}><strong>KAPDA MAFIA × SHOES MAFIA</strong>
@@ -226,9 +241,10 @@ export default function StudyStore({page,slug='new'}:{page:'home'|'collection'|'
         {panel==='menu' && (menu ? <><button className={styles.row} onClick={()=>setMenu('')}>← {label(menu)}</button>
           {menuLinks(menu,brand.menus.flatMap(m=>'links' in m && m.slug===menu ? [m.links] : [])[0])}
           <div className={styles.promos}>{[studyCatalog[0],studyCatalog[4]].map(x=><a key={x.id} href={productLink(x)}><img src={photo(x)} alt=""/>{x.name}</a>)}</div></> :
-          brand.menus.map(m=>'links' in m?<button className={styles.row} key={m.slug} onClick={()=>setMenu(m.slug)}>{m.label} →</button>:<a className={styles.row} key={m.slug} href={collectionLink(m.slug)}>{m.label}</a>))}
+          (shoe?[{label:'NEW FOOTWEAR',slug:'shoes'}]:brand.menus.filter(m=>m.slug!=='shoes')).map(m=>'links' in m?<button className={styles.row} key={m.slug} onClick={()=>setMenu(m.slug)}>{m.label} →</button>:<a className={styles.row} key={m.slug} href={collectionLink(m.slug)}>{m.label}</a>))}
+        {panel==='menu' && !menu && <a className={styles.row} href={'/store/'+(shoe?'clothing':'shoes')+'?study=1'}>Switch to {shoe?'Kapda Mafia':'Shoes Mafia'} ↗</a>}
         {panel==='search' && <><input autoFocus placeholder="Search products" value={query} onChange={e=>setQuery(e.target.value)}/>
-          {studyCatalog.filter(x=>(x.name+' '+x.category).toLowerCase().includes(query.toLowerCase())).slice(0,10).map(x=><a className={styles.row} key={x.id} href={productLink(x)}>{x.name} · {money(x.price)}</a>)}</>}
+          {studyCatalog.filter(x=>(shoe?x.category==='shoes':x.category!=='shoes') && (x.name+' '+x.category).toLowerCase().includes(query.toLowerCase())).slice(0,10).map(x=><a className={styles.row} key={x.id} href={productLink(x)}>{x.name} · {money(x.price)}</a>)}</>}
         {panel==='wish' && (wish.length?studyCatalog.filter(x=>wish.includes(x.id)).map(card):<p>No saved pieces yet.</p>)}
         {panel==='filter' && <div className={styles.form}>
           <label>Category<select value={category} onChange={e=>setCategory(e.target.value)}><option value="all">All</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
@@ -241,7 +257,7 @@ export default function StudyStore({page,slug='new'}:{page:'home'|'collection'|'
         {panel==='chart' && <><p>Compare your garment or foot measurements with the product chart before choosing.</p>
           <p>Illustrative sizing only. Select your usual size for this study.</p>
           <div className={styles.sizes}>{Object.keys(activeProduct.stock).map(s=><button key={s} disabled={!activeProduct.stock[s as keyof typeof activeProduct.stock]} onClick={()=>{setSize(s);close();}}>{s}</button>)}</div></>}
-        {panel==='zoom' && <><img className={styles.zoom} src={photo(activeProduct,view)} alt={activeProduct.name}/></>}
+        {panel==='zoom' && <><img className={styles.zoom} src={view==='fit'?fitPhoto(activeProduct):photo(activeProduct,view)} alt={activeProduct.name}/></>}
         {panel==='bag' && <><p>{subtotal<1000?'Add '+money(1000-subtotal)+' for the demo offer':'Demo offer unlocked'}</p>
           <progress max="3000" value={Math.min(subtotal,3000)}/><small> ₹100 OFF · FREEBIE at ₹3,000</small>
           {bag.map(i=>{const x=studyCatalog.find(v=>v.id===i.id);return x&&<div className={styles.bagItem} key={i.id+i.size}>

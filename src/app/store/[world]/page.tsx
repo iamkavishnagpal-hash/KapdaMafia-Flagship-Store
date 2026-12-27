@@ -1,3 +1,5 @@
+import StudyStore from '@/components/study/StudyStore';
+import { studyEnabled } from '@/lib/commerce/study-catalog';
 import { notFound } from 'next/navigation';
 import { readStorefrontHome } from '@/lib/commerce/storefront-home';
 import EditorialHome from '@/components/EditorialHome';
@@ -16,9 +18,10 @@ export async function generateMetadata({ params }: { params: Promise<{ world: st
 }
 
 export const dynamic = 'force-dynamic';
-export default async function StorePage({ params }: { params: Promise<{ world: string }> }) {
+export default async function StorePage({ params, searchParams }: { params: Promise<{ world: string }>; searchParams: Promise<Record<string,string|string[]|undefined>> }) {
   const { world } = await params;
   if (world !== 'clothing' && world !== 'shoes') notFound();
+  if (studyEnabled() && (await searchParams).study === "1") return <StudyStore page="home" world={world}/>;
   const home = await readStorefrontHome(world);
   return <EditorialHome world={world} {...home} />;
 }
