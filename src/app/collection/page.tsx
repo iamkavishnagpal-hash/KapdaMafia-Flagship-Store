@@ -3,6 +3,7 @@ import { COLLECTION_PAGE_SIZE, collectionPageNumber, readCollectionPage } from '
 import styles from '@/components/Collection.module.css';
 import RecentlyViewed from '@/components/RecentlyViewed';
 import CatalogCard from '@/components/CatalogCard';
+import CatalogSearchInput from '@/components/CatalogSearchInput';
 import CollectionRefine from '@/components/CollectionRefine';
 import { normalizeCatalogQuery } from '@/lib/commerce/catalog-search';
 import { catalogFilterValues } from '@/lib/commerce/catalog-filters';
@@ -37,7 +38,7 @@ export default async function CollectionPage({ searchParams }: { searchParams: P
     <h1>{world === 'shoes' ? 'Footwear edit' : world === 'clothing' ? 'Streetwear edit' : 'Shop the edit'}</h1>
     <form className={styles.search} action="/collection" method="get" role="search">
       <label htmlFor="catalog-search">Search collection</label>
-      <div><input id="catalog-search" type="search" name="q" defaultValue={query} maxLength={100} placeholder={world === 'shoes' ? 'Try sneakers, a size or a colour' : 'Try tees, denim or a colour'} />
+      <div><CatalogSearchInput key={(world || '') + ':' + query} initial={query} world={world} />
         <button type="submit">Search</button></div>
       {selected !== 'all' && <input type="hidden" name="category" value={selected} />}
       {sort && <input type="hidden" name="sort" value={sort} />}

@@ -149,6 +149,16 @@ async function main() {
     assert.equal(await gateway.getByRole('dialog').count(),0);
     await gateway.getByRole('link',{name:'Bag (1)'}).waitFor();
     await gateway.close();
+    const searchPage=await browser.newPage({viewport:{width:390,height:844}});
+    await searchPage.goto(base+'/collection?world=clothing');
+    const search=searchPage.getByRole('combobox',{name:'Search collection'});
+    await search.fill('QA garment');
+    await searchPage.getByRole('option',{name:'QA garment'}).waitFor();
+    if (process.env.KM_QA_QUICK === '1') await searchPage.screenshot({path:path.join(artifactDir,'search-suggestions-mobile.png')});
+    await search.press('ArrowDown');
+    await search.press('Enter');
+    await searchPage.waitForURL('**/product/qa-piece');
+    await searchPage.close();
     const brokenCard=await browser.newPage();
     await brokenCard.route('https://example.com/**',route=>route.abort());
     await brokenCard.goto(base+'/collection?world=clothing');

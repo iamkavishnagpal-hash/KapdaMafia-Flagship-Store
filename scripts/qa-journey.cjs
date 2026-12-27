@@ -29,7 +29,7 @@ let log=''; child.stdout.on('data',x=>log+=x);child.stderr.on('data',x=>log+=x);
    console.log('PASS',route);
   }
   await page.goto(base+'/collection');
-  await page.getByRole('searchbox',{name:'Search collection'}).fill('black tees');
+  await page.getByRole('combobox',{name:'Search collection'}).fill('black tees');
   await page.getByRole('button',{name:'Search',exact:true}).click();
   await page.waitForURL('**/collection?q=black+tees');
   await page.getByRole('heading',{name:'No matching pieces'}).waitFor();
