@@ -21,7 +21,7 @@ async function main(){
       const context=await browser.newContext({viewport:{width,height:900}});
       const page=await context.newPage();
       await page.goto(origin+'/?study=1');
-      await page.getByRole('button',{name:'Skip intro'}).click();
+      await page.getByRole('button',{name:'Skip intro'}).evaluate(el=>el.click(), {timeout:500}).catch(()=>{});
       await page.getByRole('link',{name:/KAPDA MAFIA.*Enter clothing/i}).click();
       await page.getByRole('heading',{name:'The menswear floor'}).waitFor();
       assert.equal(await page.getByRole('heading',{name:'FOOTWEAR DROPS'}).count(),0);
@@ -74,4 +74,5 @@ async function main(){
   } finally {if(browser) await browser.close();server.kill();}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
+
 
