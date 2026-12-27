@@ -129,3 +129,17 @@
 .steps a{text-decoration:underline;text-underline-offset:3px}
 .journeyHeader h1{margin-top:12px}
 @media(max-width:380px){.steps li+li::before{margin:0 5px}.steps li{gap:5px}}
+
+.confirmation{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.7fr);gap:clamp(16px,3vw,48px);align-items:start}
+.confirmationTitle{scroll-margin-top:24px}
+.receipt,.nextOrder{min-width:0;border:1px solid var(--border);background:var(--surface);padding:clamp(20px,3vw,44px)}
+.receipt{border-top:3px solid var(--red)}
+.receipt h2{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.receipt .kicker{margin:0 0 10px}
+.nextOrder h2{font-size:clamp(23px,2.5vw,34px)}
+.nextOrder .button,.nextOrder .secondary{display:flex;justify-content:center;width:100%;box-sizing:border-box}
+.nextOrder .secondary{margin-top:8px}
+.privateReference{border-top:1px solid var(--border);margin-top:16px;padding-top:10px}
+.privateReference summary{cursor:pointer;min-height:44px;display:list-item;align-content:center;font:600 14px/1.4 Arial,sans-serif}
+.privateReference summary:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+@media(max-width:760px){.confirmation{grid-template-columns:1fr;gap:14px}}

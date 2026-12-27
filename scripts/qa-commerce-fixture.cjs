@@ -304,6 +304,7 @@ async function main() {
     await galleryDialog.waitFor();
     await galleryDialog.locator('img').waitFor();
     await galleryPage.keyboard.press('Escape');
+    await galleryPage.getByRole('dialog',{name:'Enlarged product photograph',includeHidden:true}).locator('img').waitFor({state:'detached'});
     assert.equal(await galleryPage.getByRole('dialog',{name:'Enlarged product photograph',includeHidden:true}).locator('img').count(),0);
     assert.equal(await backTile.evaluate(el=>el===document.activeElement),true);
     await galleryPage.setViewportSize({width:390,height:844});
@@ -516,6 +517,10 @@ async function main() {
     await buy.getByRole('button',{name:'Review order'}).click();
     await buy.getByRole('button',{name:'Place order'}).click();
     await buy.getByRole('heading',{name:'Order received'}).waitFor();
+    await buy.waitForFunction(()=>document.activeElement?.textContent==='Order received');
+    assert.equal(await buy.getByText('View private reference',{exact:true}).isVisible(),true);
+    assert.equal(await buy.getByText('View private reference',{exact:true}).evaluate(el=>el.parentElement.open),false);
+    await buy.screenshot({path:path.join(artifactDir,'confirmation-fixture-mobile.png')});
     const referenceDownload = buy.waitForEvent('download');
     await buy.getByRole('button',{name:'Download order details'}).click();
     const file = await referenceDownload;

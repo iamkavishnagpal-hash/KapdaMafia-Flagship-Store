@@ -34,6 +34,13 @@ export default function CheckoutPage() {
   const [busy, setBusy] = useState(false);
   const [locked, setLocked] = useState(false);
   const [orderId, setOrderId] = useState('');
+  const confirmationHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (orderId) {
+      confirmationHeading.current?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [orderId]);
   const [privateReference, setPrivateReference] = useState('');
   const pending = useRef<Pending | null>(null);
   const [saved, setSaved] = useState<CheckoutRecovery | null>(null);
@@ -227,13 +234,27 @@ export default function CheckoutPage() {
     } catch { setError('Connection interrupted. Retry to check the same request without creating a duplicate.'); }
     finally { setBusy(false); }
   }
-  if (orderId) return <div className={styles.wrap}><p className={styles.kicker}>KAPDA MAFIA / ORDER</p><h1>Order received</h1>
-    <div className={styles.panel}><h2>Reference</h2><p>{orderId}</p><p>Save this private tracking reference securely.</p><p className={styles.secret}>{privateReference}</p>
-      {privateReference && <OrderReferenceActions orderId={orderId} token={privateReference} />}
+  if (orderId) return <div className={styles.wrap}><p className={styles.kicker}>KAPDA MAFIA / ORDER</p><h1 ref={confirmationHeading} tabIndex={-1} className={styles.confirmationTitle}>Order received</h1>
+    <div className={styles.confirmation}>
+      <section className={styles.receipt} aria-labelledby="receipt-title">
+        <p className={styles.kicker}>ORDER REFERENCE</p><h2 id="receipt-title">{orderId}</h2>
+        <p>Keep your private tracking reference safe. You will need it to look up this order.</p>
+        {privateReference && <>
+          <OrderReferenceActions orderId={orderId} token={privateReference} />
+          <details className={styles.privateReference}><summary>View private reference</summary>
+            <p className={styles.secret}>{privateReference}</p></details>
+        </>}
       {recovered && saved && <p>Your previous checkout was recovered. Review your bag before placing another order.</p>}
       {recovered && saved && !saved.mode && sameCheckoutItems(saved.items, items) && <button className={styles.secondary} onClick={() => { clearCart('clothing'); clearCart('shoes'); clearCheckoutRecovery(); setSaved(null); }}>Clear purchased bag</button>}
       {recovered && saved && <button className={styles.secondary} onClick={() => { if (saved.mode === 'buy') clearBuyNow(); clearCheckoutRecovery(); setSaved(null); }}>Keep current bag</button>}
-      <Link className={styles.button} href="/track-order">Track order ↗</Link></div></div>;
+      </section>
+      <section className={styles.nextOrder} aria-labelledby="next-order-title">
+        <h2 id="next-order-title">What happens next</h2>
+        <p>Check your order status and any shipment updates on the tracking page.</p>
+        <Link className={styles.button} href="/track-order">Track order ↗</Link>
+        <Link className={styles.secondary} href="/support">Contact support</Link>
+      </section>
+    </div></div>;
   return <div className={styles.wrap}><JourneyHeader stage="checkout" title="Checkout" />
     {paymentReview && saved ? <section className={styles.panel}><h2>Order needs review</h2>
       <p>Do not place another order until the store has reviewed the previous payment or reservation.</p>
