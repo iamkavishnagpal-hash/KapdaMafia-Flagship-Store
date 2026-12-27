@@ -54,3 +54,6 @@ Branch checkpoint for the customer storefront. Mafia OS remains independently ow
 Next checkpoint — apply migration 023 to an authorized staging database, configure and benchmark an approved inference service, verify real product data and device accessibility, then review the preview. No production database changes or releases were made.
 
 Rollback — revert the feature commit on its branch. The additive budget table and RPC can remain unused. Remove them only through a reviewed migration after confirming no callers.
+
+### Latest storefront checkpoint
+Accessible catalog suggestions use published products; isolated mobile Chromium keyboard and thumbnail checks passed. Featured brand facts are labelled as a subset of the catalog. Organization and published Product JSON-LD are already present. TypeScript and scoped ESLint passed. Production release and real commerce verification remain gated.

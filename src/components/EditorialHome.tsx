@@ -55,12 +55,12 @@ export default function EditorialHome({ products, unavailable, campaign, social 
           <h2 id="brand-story-title">{world === 'shoes' ? 'The footwear edit' : 'Indian streetwear, by Kapda Mafia'}</h2></div>
         <div>
           <p>{world === 'shoes'
-            ? 'Shoes Mafia brings the footwear side of the destination together. Explore the collection by style, colour and size.'
-            : 'Kapda Mafia is an Indian menswear streetwear label. Explore everyday clothing and expressive fits through the collection.'}</p>
+            ? 'Shoes Mafia is the footwear destination within the Mafia collection. Explore men’s styles by silhouette, colour and size, with product details to help you choose your pair.'
+            : 'Kapda Mafia is an Indian menswear streetwear label shaped by the culture of everyday dressing. Explore relaxed silhouettes and expressive details, from the first layer to the finishing piece.'}</p>
           {(prices.length > 0 || sizes.length > 0 || fabrics.length > 0) && <dl className={styles.facts}>
-            {prices.length > 0 && <div><dt>Price range</dt><dd>{money(Math.min(...prices))} – {money(Math.max(...prices))}</dd></div>}
-            {sizes.length > 0 && <div><dt>Listed sizes</dt><dd>{sizes.join(', ')}</dd></div>}
-            {fabrics.length > 0 && <div><dt>Materials</dt><dd>{fabrics.join(' · ')}</dd></div>}
+            {prices.length > 0 && <div><dt>Featured price range</dt><dd>{money(Math.min(...prices))} – {money(Math.max(...prices))}</dd></div>}
+            {sizes.length > 0 && <div><dt>Featured sizes</dt><dd>{sizes.join(', ')}</dd></div>}
+            {fabrics.length > 0 && <div><dt>Featured materials</dt><dd>{fabrics.join(' · ')}</dd></div>}
           </dl>}
         </div>
       </section>
