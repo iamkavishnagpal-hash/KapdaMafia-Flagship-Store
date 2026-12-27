@@ -20,6 +20,6 @@ Keep storefront work, local data, credentials, generated assets and unrelated un
 
 ## In progress
 
-Business onboarding now wraps business, location, membership, accounts and audit event in one SQLite write transaction. This change is uncommitted and awaits an injected-failure regression test. The HTTP server-restart durability test passed with a disposable database. Run `node scripts/test-bella-http-restart.cjs`. The latest committed checkpoint is 75d6a30.
+Business onboarding now wraps business, location, membership, accounts and audit event in one SQLite write transaction. The injected-failure regression test passed and is recorded in `scripts/test-bella-business-create.ts`. The HTTP server-restart durability test passed with a disposable database. Run `node scripts/test-bella-http-restart.cjs`. The latest implementation checkpoint includes atomic workspace creation and the HTTP restart regression.
 
 Business creation rollback regression passed using a synthetic late audit-write failure; no partial business, location, membership, account or audit rows remained. The existing daily report aggregates all-time sales, not a day, and excludes returns and expenses from its sales summary. UI and BELLA text now disclose this; date-scoped close and reconciliation remain pending.
