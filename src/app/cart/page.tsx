@@ -9,12 +9,15 @@ import { MAX_CART_QUANTITY } from '@/lib/commerce/cart-storage';
 import { useSavedCart, saveCartItem, removeSavedItem } from '@/lib/commerce/saved-cart';
 import type { CartItem } from '@/context/CartContext';
 import type { Product } from '@/types/ecommerce';
+import { useBagReview } from '@/components/useBagReview';
 
 const money = (paise: number) => '₹' + (paise / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 export default function CartPage() {
-  const { clothingItems, shoeItems, removeFromCart, updateQuantity, addToCart } = useCart();
+  const { clothingItems, shoeItems, removeFromCart, updateQuantity, updateCartPrices, addToCart } = useCart();
   const saved = useSavedCart();
   const items = [...clothingItems, ...shoeItems];
+  const { status: reviewStatus, review, retry } = useBagReview(items);
+  const canCheckout = reviewStatus === 'ready' && items.length <= 50 && !review.unavailable.length && !review.changed.length;
   const subtotal = items.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0);
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
   const [removing, setRemoving] = useState<string | null>(null);
@@ -65,6 +68,19 @@ export default function CartPage() {
     <JourneyHeader stage="bag" title="Your bag" />
     <h2 ref={heading} tabIndex={-1} className={styles.srOnly}>Bag contents</h2>
     {message && <p className={styles.notice} role="status">{message}</p>}
+    {!!items.length && <section className={styles.review} aria-label="Bag availability">
+      {reviewStatus === 'loading' ? <p role="status">Checking current prices and availability…</p> :
+        reviewStatus === 'failed' ? <><p role="status">Unable to check your bag. Please try again.</p><button onClick={retry}>Check again</button></> :
+        items.length > 50 ? <p role="status">Checkout supports up to 50 different pieces. Remove some items to continue.</p> :
+        <>
+          {!!review.unavailable.length && <p role="status">Some sizes are unavailable in the requested quantity. Update or remove them to continue.</p>}
+          {!!review.changed.length && <><p role="status">Prices have changed. Review the updated prices before continuing.</p>
+            <ul>{items.filter(item => review.changed.includes(item.id)).map(item =>
+              <li key={item.id}>{item.name} · {money(Math.round(item.price * 100))} → {money(Math.round(review.prices[item.id] * 100))}</li>)}</ul>
+            <button onClick={() => { updateCartPrices(review.prices); setMessage('Current prices accepted.'); }}>Accept current prices</button></>}
+          {review.unavailable.map(id => <p key={id}>{items.find(item => item.id === id)?.name} · Quantity unavailable</p>)}
+        </>}
+    </section>}
     {!items.length ? <section className={styles.empty}>
       <p className={styles.eyebrow}>YOUR BAG</p><h2>Nothing in your bag yet</h2>
       <p>Explore either collection and select a size to add a piece.</p>
@@ -109,12 +125,13 @@ export default function CartPage() {
           <dl><div><dt>Pieces</dt><dd>{count}</dd></div><div><dt>Estimated subtotal</dt><dd>{money(subtotal)}</dd></div>
             <div><dt>Delivery</dt><dd>At checkout</dd></div></dl>
           <p>Price and availability are confirmed by the store at checkout.</p>
-          <Link className={styles.checkout} href="/checkout">Continue to checkout ↗</Link>
+          {canCheckout ? <Link className={styles.checkout} href="/checkout">Continue to checkout ↗</Link> :
+            <span className={styles.blocked}>Checkout unavailable</span>}
         </aside>
       </div>
       <div className={styles.dock} data-cart-dock aria-label="Checkout summary">
         <div><small>Estimated subtotal</small><strong>{money(subtotal)}</strong></div>
-        <Link href="/checkout">Continue to checkout ↗</Link>
+        {canCheckout ? <Link href="/checkout">Continue to checkout ↗</Link> : <span className={styles.blocked}>Checkout unavailable</span>}
       </div>
     </>}
     {saved.length > 0 && <section className={styles.saved} aria-labelledby="saved-title">

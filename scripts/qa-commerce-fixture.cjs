@@ -174,6 +174,29 @@ async function main() {
     await comparePage.getByRole('button',{name:'Clear comparison'}).click();
     await comparePage.getByText(/No pieces selected/).waitFor();
     await comparePage.close();
+    const bagPage=await browser.newPage({viewport:{width:390,height:844}});
+    await bagPage.goto(base+'/product/qa-piece');
+    await bagPage.getByRole('button',{name:'M',exact:true}).click();
+    await bagPage.getByRole('button',{name:'Add to bag'}).click();
+    await bagPage.route('**/api/commerce/catalog-items?*',async route=>{
+      const response=await route.fetch();
+      const body=await response.json();
+      for (const product of body.products) for (const variant of product.variants)
+        for (const size of variant.sizes) size.price=1600;
+      return route.fulfill({response,json:body});
+    });
+    await bagPage.goto(base+'/cart');
+    await bagPage.getByText(/Prices have changed/).waitFor();
+    assert.equal(await bagPage.getByRole('link',{name:/Continue to checkout/}).count(),0);
+    await bagPage.getByRole('button',{name:'Accept current prices'}).click();
+    await bagPage.getByRole('link',{name:/Continue to checkout/}).first().waitFor();
+    await bagPage.getByRole('button',{name:'Increase quantity for QA garment'}).click();
+    await bagPage.getByRole('button',{name:'Increase quantity for QA garment'}).click();
+    await bagPage.getByText(/Some sizes are unavailable/).waitFor();
+    assert.equal(await bagPage.getByRole('link',{name:/Continue to checkout/}).count(),0);
+    await bagPage.getByRole('button',{name:'Decrease quantity for QA garment'}).click();
+    await bagPage.getByRole('link',{name:/Continue to checkout/}).first().waitFor();
+    await bagPage.close();
     const brokenCard=await browser.newPage();
     await brokenCard.route('https://example.com/**',route=>route.abort());
     await brokenCard.goto(base+'/collection?world=clothing');

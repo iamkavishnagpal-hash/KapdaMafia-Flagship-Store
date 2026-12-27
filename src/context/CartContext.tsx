@@ -28,6 +28,7 @@ interface CartContextType {
   addToCart: (item: Omit<CartItem, 'id' | 'quantity'>, quantity?: number) => void;
   removeFromCart: (id: string) => void;
   updateQuantity: (id: string, delta: number) => void;
+  updateCartPrices: (prices: Record<string, number>) => void;
   clearCart: (world?: 'clothing' | 'shoes') => void;
   clothingTotal: number;
   shoeTotal: number;
@@ -106,6 +107,13 @@ export function CartProvider({ children, currentWorld }: { children: React.React
     setShoeItems(update);
   };
 
+  const updateCartPrices = (prices: Record<string, number>) => {
+    const update = (items: CartItem[]) => items.map(item =>
+      Number.isFinite(prices[item.id]) && prices[item.id] >= 0 ? { ...item, price: prices[item.id] } : item);
+    setClothingItems(update);
+    setShoeItems(update);
+  };
+
   const clearCart = (targetWorld?: 'clothing' | 'shoes') => {
     const target = targetWorld || currentWorld;
     if (target === 'shoes') {
@@ -136,6 +144,7 @@ export function CartProvider({ children, currentWorld }: { children: React.React
         addToCart,
         removeFromCart,
         updateQuantity,
+        updateCartPrices,
         clearCart,
         clothingTotal,
         shoeTotal,

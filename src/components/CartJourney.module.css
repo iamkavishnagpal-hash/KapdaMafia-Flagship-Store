@@ -54,3 +54,8 @@
 .notice{border-left:2px solid var(--red);padding:10px 14px;margin:0 0 20px;color:var(--ink)!important;font-size:14px}
 .saved{margin-top:clamp(32px,5vw,72px);border-top:1px solid var(--border);padding-top:24px;max-width:900px}
 .saved>p:not(.eyebrow){font-size:14px}
+.review{border:1px solid var(--border);border-left:3px solid var(--red);padding:12px 18px;margin-bottom:24px}
+.review p{margin:4px 0;color:var(--ink)}
+.review ul{padding-left:20px;font-size:14px}
+.review button{min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.blocked{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 12px;color:var(--muted);font:600 14px Arial,sans-serif}

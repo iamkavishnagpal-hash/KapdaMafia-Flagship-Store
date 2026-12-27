@@ -61,3 +61,5 @@ Accessible catalog suggestions use published products; isolated mobile Chromium 
 Comparison now supports up to three published pieces across stores, with current prices, sizes and materials. Isolated mobile Chromium selection, removal and clearing passed; screenshot uses fixtures. TypeScript and scoped lint passed.
 
 Return/exchange retries now preserve the exact submitted payload and lock editing after an uncertain response. Full isolated Chromium journey and 48 viewport checks passed, including interrupted request retry. Real provider and staging checks remain pending.
+
+Bag review now checks published variant prices and available quantities before checkout. Price changes require explicit acceptance; unavailable quantities block the bag checkout link. Isolated mobile browser tests covered changed prices and stock, with TypeScript and scoped lint passing.
