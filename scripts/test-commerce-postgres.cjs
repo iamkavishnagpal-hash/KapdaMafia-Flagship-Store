@@ -97,6 +97,16 @@ async function main() {
     const final = await db.query('SELECT reserved FROM commerce.inventory_balances WHERE variant_id=$1 AND location_id=$2',[v,l]);
     if (Number(final.rows[0].reserved) !== 2) throw Error('Duplicate reservation');
     console.log('PASS concurrent idempotency: one order and one additional reservation');
+    const permit = client => client.query("SELECT public.commerce_request_permit_v1('login', repeat('d',64)) AS allowed");
+    const runPermits = async client => {
+      const results = [];
+      for (let i = 0; i < 10; i++) results.push(await permit(client));
+      return results;
+    };
+    const attempts = (await Promise.all([runPermits(first), runPermits(second)])).flat();
+    if (attempts.filter(r => r.rows[0].allowed).length !== 8)
+      throw Error('Concurrent request budget exceeded or prematurely exhausted');
+    console.log('PASS concurrent request budget: exactly eight permits');
   } finally {
     await Promise.allSettled(clients.map(c => c.end()));
     if (created) await admin.query('DROP DATABASE "' + name + '"');
