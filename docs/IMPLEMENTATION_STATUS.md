@@ -132,3 +132,5 @@ A trusted-server manual review gateway now verifies staff identity and uses loca
 Fulfillment now has a disabled-by-default authenticated staff CLI and service-only approval issuer. Independent approvers bind exact action, version and payload for five minutes; issuance is audited and retry-safe. Isolated PostgreSQL tests cover self-approval, tampering and idempotent execution. Staging permission provisioning remains pending.
 
 Refund approval now uses independently verified staff identities and a test-payment-only prepare wrapper. SQL tests rejected self-approval, modified amounts and live payment preparation; CLI tests and scoped lint passed. No provider request was made.
+
+Carrier binding now supports independent, audited approval with a five-minute expiry and exact shipment reference validation. The staff CLI requires a separate carrier opt-in. Isolated PostgreSQL and CLI tests passed. Staging permissions and carrier integration remain unconfigured.

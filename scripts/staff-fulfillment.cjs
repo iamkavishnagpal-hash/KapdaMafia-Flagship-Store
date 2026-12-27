@@ -7,6 +7,8 @@ const actions = ['confirm_cod','cancel_cod','dispatch','deliver','review_return'
 async function runFulfillment(env, action, input, request = fetch) {
   if (env.COMMERCE_STAFF_FULFILLMENT_ENABLED !== 'true') throw Error('STAFF_FULFILLMENT_DISABLED');
   const inspect = action === 'inspect' || action === 'inspect-refund';
+  const carrier = !inspect && input?.action === 'bind_carrier';
+  if (carrier && env.COMMERCE_STAFF_CARRIER_ENABLED !== 'true') throw Error('STAFF_CARRIER_DISABLED');
   const refund = action === 'inspect-refund' || (!inspect && input?.action === 'refund');
   if (refund && env.COMMERCE_STAFF_REFUND_ENABLED !== 'true') throw Error('STAFF_REFUND_DISABLED');
   const origin = workerOrigin(env.NEXT_PUBLIC_SUPABASE_URL), anon = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -14,7 +16,7 @@ async function runFulfillment(env, action, input, request = fetch) {
   if (!origin || !anon || !service || !token || token.length > 8192) throw Error('STAFF_CONFIGURATION_INVALID');
   if (inspect ? !uuid(input) : !['approve','execute'].includes(action) ||
     !input || !uuid(input.orderId) || !uuid(input.executorId) || !uuid(input.approvalId) ||
-    !uuid(input.commandKey) || !(actions.includes(input.action) || refund) || !Number.isSafeInteger(input.version) ||
+    !uuid(input.commandKey) || !(actions.includes(input.action) || refund || carrier) || !Number.isSafeInteger(input.version) ||
     input.version < 1 || !input.payload || Array.isArray(input.payload) || typeof input.payload !== 'object' ||
     JSON.stringify(input.payload).length > 4096) throw Error('STAFF_ARGUMENTS_INVALID');
   const auth = await workerFetch(origin + '/auth/v1/user', {
@@ -23,11 +25,14 @@ async function runFulfillment(env, action, input, request = fetch) {
   const user = auth.ok ? await auth.json().catch(() => null) : null;
   if (!uuid(user?.id) || !user.email_confirmed_at) throw Error('STAFF_UNAUTHENTICATED');
   const name = inspect ? (refund ? 'commerce_staff_refund_view_v1' : 'commerce_staff_order_view_v1') :
+    carrier ? (action === 'approve' ? 'commerce_staff_carrier_approval_v1' : 'commerce_bind_carrier_v1') :
     refund ? (action === 'approve' ? 'commerce_staff_refund_approval_v1' : 'commerce_staff_refund_prepare_test_v1') :
     action === 'approve' ? 'commerce_staff_approval_v1' : 'commerce_staff_command_v1';
   const payload = inspect ? { p_actor:user.id, p_order:input } :
     action === 'approve' ? { p_approver:user.id, p_executor:input.executorId, p_key:input.approvalId,
-      p_order:input.orderId, ...(refund ? {} : {p_action:input.action}), p_version:input.version, p_payload:input.payload } :
+      p_order:input.orderId, ...(refund || carrier ? {} : {p_action:input.action}), p_version:input.version, p_payload:input.payload } :
+    carrier ? {p_actor:user.id,p_key:input.commandKey,p_order:input.orderId,p_version:input.version,
+      p_approval:input.approvalId,p_carrier:input.payload.carrier,p_reference:input.payload.shipmentReference} :
     { p_actor:user.id, p_key:input.commandKey, ...(refund ? {} : {p_action:input.action}), p_order:input.orderId,
       p_version:input.version, p_approval:input.approvalId, p_payload:input.payload };
   if (action === 'execute' && user.id !== input.executorId) throw Error('STAFF_FORBIDDEN');

@@ -51,3 +51,20 @@ test('refunds require separate opt-in and use test-only RPCs', async () => {
   const payload=JSON.parse(calls[1].init.body);
   assert.equal(payload.p_action,undefined); assert.equal(payload.p_actor,id(2));
 });
+
+test('carrier binding requires opt-in and maps exact approval payload', async () => {
+  const cmd={...command,action:'bind_carrier',payload:{carrier:'test-carrier',shipmentReference:'REF-1'}};
+  await assert.rejects(runFulfillment(env,'approve',cmd,()=>{throw Error('Unexpected request');}),/CARRIER_DISABLED/);
+  const calls=[];
+  const request=async (url,init) => {
+    calls.push({url,init});
+    if (url.endsWith('/auth/v1/user')) return Response.json({id:id(2),email_confirmed_at:'now'});
+    return Response.json({version:2});
+  };
+  const enabled={...env,COMMERCE_STAFF_CARRIER_ENABLED:'true'};
+  await runFulfillment(enabled,'approve',cmd,request);
+  assert.ok(calls[1].url.endsWith('/commerce_staff_carrier_approval_v1'));
+  await runFulfillment(enabled,'execute',cmd,request);
+  assert.ok(calls[3].url.endsWith('/commerce_bind_carrier_v1'));
+  assert.equal(JSON.parse(calls[3].init.body).p_reference,'REF-1');
+});

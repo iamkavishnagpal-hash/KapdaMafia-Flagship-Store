@@ -30,8 +30,17 @@ begin
   -- Simulate an existing manual dispatch before binding its carrier.
   delete from commerce.shipment_carriers where shipment_id in (select id from commerce.shipments where order_id=oid);
   insert into commerce.staff_permissions values(actor,l,'execute.bind_carrier',true),(approver,l,'approve.bind_carrier',true);
-  insert into commerce.command_approvals(actor_id,approver_id,order_id,action,expected_version,payload,expires_at)
-    values(actor,approver,oid,'bind_carrier',3,payload,now()+interval '10 minutes') returning id into approval;
+  approval:=gen_random_uuid();
+  begin
+    perform public.commerce_staff_carrier_approval_v1(actor,actor,approval,oid,3,payload);
+    raise exception 'Self approval accepted';
+  exception when others then if sqlerrm <> 'INVALID_APPROVAL' then raise; end if; end;
+  perform public.commerce_staff_carrier_approval_v1(approver,actor,approval,oid,3,payload);
+  perform public.commerce_staff_carrier_approval_v1(approver,actor,approval,oid,3,payload);
+  begin
+    perform public.commerce_bind_carrier_v1(actor,gen_random_uuid(),oid,3,approval,'qa-carrier','OTHER');
+    raise exception 'Tampered approval accepted';
+  exception when others then if sqlerrm <> 'APPROVAL_REQUIRED' then raise; end if; end;
   key_id:=gen_random_uuid();
   perform public.commerce_bind_carrier_v1(actor,key_id,oid,3,approval,'qa-carrier','QA-AWB');
   perform public.commerce_bind_carrier_v1(actor,key_id,oid,3,approval,'qa-carrier','QA-AWB');
