@@ -9,6 +9,7 @@ import CollectionRefine from '@/components/CollectionRefine';
 import { normalizeCatalogQuery } from '@/lib/commerce/catalog-search';
 import { catalogFilterValues } from '@/lib/commerce/catalog-filters';
 import { catalogCategories } from '@/lib/commerce/catalog-categories';
+import StoreTrail from '@/components/StoreTrail';
 export const dynamic = 'force-dynamic';
 export default async function CollectionPage({ searchParams }: { searchParams: Promise<{ category?: string; sort?: string; world?: string; q?: string; size?: string; color?: string; fit?: string; available?: string; page?: string }> }) {
   const input = await searchParams;
@@ -35,6 +36,7 @@ export default async function CollectionPage({ searchParams }: { searchParams: P
     return '/collection' + (params.size ? '?' + params.toString() : '');
   };
   return <section className={styles.wrap} data-world={world === 'shoes' ? 'shoes' : 'clothing'}>
+    <StoreTrail world={world === 'shoes' || world === 'clothing' ? world : undefined} />
     <p className={styles.kicker}>{world === 'shoes' ? 'SHOES MAFIA' : 'KAPDA MAFIA'} / COLLECTION</p>
     <h1>{world === 'shoes' ? 'Footwear edit' : world === 'clothing' ? 'Streetwear edit' : 'Shop the edit'}</h1>
     <form className={styles.search} action="/collection" method="get" role="search">

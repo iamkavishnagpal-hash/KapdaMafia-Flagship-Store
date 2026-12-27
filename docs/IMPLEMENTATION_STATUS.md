@@ -119,3 +119,6 @@ Linked orders can open shipment and status details directly from the signed-in a
 
 ### Responsive clothing rail — preview
 Reviewed Genrage, Snitch and Urban Monkey at desktop and mobile viewport widths. The live Kapda homepage used a large crest and oversized mobile copy. The preview adds an original, labelled showroom concept, a single short camera settle, compact mobile copy and direct collection access. Approved campaign/product imagery takes precedence. Reduced motion disables the animation. The concept is disabled in production until owner approval. Run scripts/qa-rail-storefront.cjs after building with KM_RAIL_CONCEPT_PREVIEW=1 locally.
+
+### Shopping journey continuity
+Collection and product pages share store-aware breadcrumbs, including a direct category return from the product page. Bag, checkout and tracking use a compact consistent stage indicator; only checkout links back to the bag. Mobile collection headings and spacing are reduced. Production build, scoped lint and isolated Chromium commerce regression passed, including breadcrumb assertions and 48 viewport checks. Checkout and product screenshots were reviewed using synthetic fixtures. Real payment and staging acceptance remain pending.

@@ -23,3 +23,5 @@ The physical store visit page now uses an explicitly approved profile for direct
 Published product metadata, structured data, canonical URLs and sitemap/robots routes are implemented. Preview indexing is disabled.
 
 Checkout now requires owner-approved PIN coverage and checks shipping availability before submission. Both payment paths revalidate coverage server-side.
+
+Shopping journey checkpoint — shared store breadcrumbs and transaction-stage navigation implemented. Production build, scoped lint and isolated Chromium journey passed. Next action: verify the approved catalog and payment/shipping providers in an authorized staging environment.

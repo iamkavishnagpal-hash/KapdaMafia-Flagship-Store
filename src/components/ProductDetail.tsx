@@ -15,6 +15,7 @@ import type { Measurement } from '@/lib/commerce/size-guide';
 import { MAX_CART_QUANTITY } from '@/lib/commerce/cart-storage';
 import { saveBuyNow } from '@/lib/commerce/buy-now';
 import { readCheckoutRecovery } from '@/lib/commerce/checkout-recovery';
+import StoreTrail from './StoreTrail';
 const subscribeHydration = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
@@ -58,7 +59,7 @@ export default function ProductDetail({ product, preview = false, onPreviewAdd, 
   };
   return <div className={styles.wrap} aria-busy={!ready}>
     {!preview && <RecordProductView id={product.id} />}
-    <nav aria-label="Breadcrumb" className={styles.crumb}><Link href={product.storeWorld === 'shoes' ? '/store/shoes' : '/store/clothing'}>Home</Link> / <Link href={'/collection?world=' + (product.storeWorld === 'shoes' ? 'shoes' : 'clothing')}>Collection</Link> / {product.name}</nav>
+    <div className={styles.crumb}><StoreTrail world={product.storeWorld === 'shoes' ? 'shoes' : 'clothing'} product={product.name} category={product.category} /></div>
     <div className={styles.layout}>
       <ProductGallery images={variant.images} index={imageIndex} onIndex={setImageIndex} />
       <section className={styles.details}>

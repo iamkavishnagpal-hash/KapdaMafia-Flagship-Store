@@ -195,7 +195,7 @@ async function main() {
     await gateway.getByRole('link',{name:/Enter clothing/}).click();
     await gateway.waitForURL('**/store/clothing');
     await gateway.goto(base);
-    await gateway.getByRole('heading',{name:/Streetwear essentials/}).waitFor();
+    await gateway.getByRole('heading',{name:/The streetwear rack/i}).waitFor();
     assert.equal(await gateway.getByRole('dialog').count(),0);
     await gateway.getByRole('heading',{name:'Seen in motion'}).waitFor();
     assert.equal(await gateway.getByRole('link',{name:/Watch on Instagram: QA social edit/}).getAttribute('href'),'https://www.instagram.com/reel/QA123/');
@@ -226,6 +226,9 @@ async function main() {
     await gateway.close();
     const searchPage=await browser.newPage({viewport:{width:390,height:844}});
     await searchPage.goto(base+'/collection?world=clothing');
+    const collectionTrail=searchPage.getByRole('navigation',{name:'Store breadcrumb'});
+    assert.equal(await collectionTrail.getByText('Collection',{exact:true}).getAttribute('aria-current'),'page');
+    assert.equal(await collectionTrail.getByRole('link',{name:'Kapda Mafia'}).getAttribute('href'),'/store/clothing');
     const search=searchPage.getByRole('combobox',{name:'Search collection'});
     await search.fill('QA garment');
     await searchPage.getByRole('option',{name:'QA garment'}).waitFor();
@@ -290,6 +293,9 @@ async function main() {
     await galleryPage.route('https://example.com/**',route=>route.fulfill({contentType:'image/svg+xml',
       body:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><rect width="400" height="500" fill="#66584a"/></svg>'}));
     await galleryPage.goto(base+'/product/qa-piece');
+    const productTrail=galleryPage.getByRole('navigation',{name:'Store breadcrumb'});
+    assert.equal(await productTrail.getByRole('link',{name:'T-shirts'}).getAttribute('href'),'/collection?world=clothing&category=tees');
+    assert.equal(await productTrail.getByText('QA garment',{exact:true}).getAttribute('aria-current'),'page');
     assert.equal(await galleryPage.getByRole('dialog',{name:'Enlarged product photograph',includeHidden:true}).locator('img').count(),0);
     const backTile=galleryPage.getByRole('button',{name:'Enlarge back photograph'});
     await backTile.waitFor();

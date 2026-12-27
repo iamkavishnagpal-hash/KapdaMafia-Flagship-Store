@@ -117,3 +117,15 @@
 .checkoutError{border-left:3px solid #a91518;padding:8px 16px;background:var(--surface)}
 .checkoutError p{margin:4px 0}
 .trackingPanel:focus,.checkoutError:focus{outline:2px solid var(--red);outline-offset:3px}
+
+/* Keep transactional navigation compact and make the current stage explicit. */
+.steps{gap:0;flex-wrap:nowrap}
+.steps li{gap:7px;color:var(--muted);font:600 13px/1.4 Arial,sans-serif}
+.steps li+li::before{content:"/";margin:0 9px;color:var(--muted);font-weight:400}
+.stepNumber{font:500 10px/1.4 Arial,sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.steps li[data-current=true]{color:var(--ink)}
+.steps li[data-current=true] .stepNumber{color:var(--red)}
+.steps [aria-current=step]{border-bottom:2px solid var(--red);padding:5px 0}
+.steps a{text-decoration:underline;text-underline-offset:3px}
+.journeyHeader h1{margin-top:12px}
+@media(max-width:380px){.steps li+li::before{margin:0 5px}.steps li{gap:5px}}

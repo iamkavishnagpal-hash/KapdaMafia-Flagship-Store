@@ -63,3 +63,13 @@
  .filters nav[aria-label="Sort products"] a{min-height:44px;display:inline-flex;align-items:center}
  .grid{gap:22px 10px}
 }
+
+.wrap>nav:first-child{margin-bottom:18px}
+.wrap h1{margin-top:10px;margin-bottom:24px}
+@media(max-width:760px){
+ .wrap{padding:20px 16px 48px}
+ .wrap>nav:first-child{margin-bottom:14px}
+ .wrap h1{font-size:clamp(34px,9vw,54px);margin:10px 0 20px}
+ .filters{padding:10px 0;margin-bottom:18px;gap:8px}
+ .grid{gap:18px 10px}
+}
