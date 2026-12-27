@@ -90,3 +90,6 @@ checkout can be enabled.
 - Scoped TypeScript and ESLint passed. 27 Node tests passed after correcting a stale refund test import.
 - The full webpack production build failed in this environment because Google Fonts DNS was unavailable for the independently owned OS layout. Production build verification remains open.
 - Real AI inference, migration 023 on staging, real device and Safari testing, full accessibility and load testing remain open. No live payment, database migration or production release was initiated.
+
+## Focused shopping accessibility check
+Axe WCAG A/AA checks passed on Chromium at 390px for both stores, collection, product, bag, checkout, tracking and comparison, including populated search, comparison and price-change states. Checkout form was checked with an intercepted configuration. This automated check does not establish WCAG conformance or verify real services.

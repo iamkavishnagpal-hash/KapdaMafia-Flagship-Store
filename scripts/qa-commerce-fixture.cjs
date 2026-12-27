@@ -154,6 +154,7 @@ async function main() {
     const search=searchPage.getByRole('combobox',{name:'Search collection'});
     await search.fill('QA garment');
     await searchPage.getByRole('option',{name:'QA garment'}).waitFor();
+    if (audit) await audit(searchPage,'mobile search suggestions',auditResults);
     if (process.env.KM_QA_QUICK === '1') await searchPage.screenshot({path:path.join(artifactDir,'search-suggestions-mobile.png')});
     await search.press('ArrowDown');
     await search.press('Enter');
@@ -167,6 +168,7 @@ async function main() {
     await comparePage.getByRole('heading',{name:'Compare pieces'}).waitFor();
     await comparePage.getByRole('heading',{name:'QA garment'}).waitFor();
     await comparePage.getByRole('heading',{name:'QA sneaker'}).waitFor();
+    if (audit) await audit(comparePage,'mobile populated comparison',auditResults);
     assert.equal(await comparePage.getByText('₹1,500',{exact:true}).count(),1);
     if (process.env.KM_QA_QUICK === '1') await comparePage.screenshot({path:path.join(artifactDir,'compare-mobile.png')});
     await comparePage.getByRole('button',{name:'Remove QA garment'}).click();
@@ -187,6 +189,7 @@ async function main() {
     });
     await bagPage.goto(base+'/cart');
     await bagPage.getByText(/Prices have changed/).waitFor();
+    if (audit) await audit(bagPage,'mobile bag price change',auditResults);
     assert.equal(await bagPage.getByRole('link',{name:/Continue to checkout/}).count(),0);
     await bagPage.getByRole('button',{name:'Accept current prices'}).click();
     await bagPage.getByRole('link',{name:/Continue to checkout/}).first().waitFor();
@@ -231,6 +234,21 @@ async function main() {
     assert.equal(await prepaid.getByRole('navigation',{name:'Quick shopping navigation'}).count(),0);
     assert.equal(await prepaid.getByRole('button',{name:'Menu',exact:true}).count(),0);
     if (process.env.KM_QA_QUICK === '1') {
+      if (audit) {
+        await prepaid.getByLabel('Full name').waitFor();
+        await audit(prepaid,'checkout form',auditResults);
+      }
+      if (audit) {
+        const focusPage=await browser.newPage({viewport:{width:390,height:844}});
+        for (const route of ['/store/clothing','/store/shoes','/collection','/product/qa-piece','/cart','/checkout','/track-order','/compare']) {
+          await focusPage.goto(base+route);
+          await focusPage.waitForLoadState('networkidle');
+          await audit(focusPage,'mobile '+route,auditResults);
+        }
+        await focusPage.close();
+        if (auditResults.length) throw Error('Axe violations: '+JSON.stringify(auditResults));
+        console.log('PASS focused mobile axe checks');
+      }
       await prepaid.setViewportSize({width:390,height:844});
       await prepaid.getByLabel('Full name').waitFor();
       await prepaid.screenshot({path:path.join(artifactDir,'checkout-shell-mobile.png'),fullPage:true});
