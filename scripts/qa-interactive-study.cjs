@@ -22,6 +22,11 @@ async function main(){
       const page=await context.newPage();
       await page.goto(origin+'/?study=1');
       await page.getByRole('heading',{name:'The streetwear edit'}).waitFor();
+      const evidence='artifacts/visual-qa/interactive-study';
+      if(process.env.KM_STUDY_SCREENSHOTS==='1'){
+        fs.mkdirSync(evidence,{recursive:true});
+        await page.screenshot({path:evidence+'/home-'+width+'.png'});
+      }
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       if(width===1440) {
         await page.getByRole('link',{name:'TOPS',exact:true}).hover();
@@ -33,8 +38,10 @@ async function main(){
         await page.waitForURL('**/collections/tees');
       }
       await page.goto(origin+'/collections/tees');
+      if(process.env.KM_STUDY_SCREENSHOTS==='1') await page.screenshot({path:evidence+'/collection-'+width+'.png'});
       await page.getByRole('link',{name:'Obsidian Oversized Tee'}).first().click();
       await page.waitForURL('**/products/obsidian-oversized-tee');
+      if(process.env.KM_STUDY_SCREENSHOTS==='1') await page.screenshot({path:evidence+'/product-'+width+'.png'});
       await page.locator('#study-sizes').getByRole('button',{name:'M',exact:true}).click();
       await page.getByRole('button',{name:'ADD TO CART',exact:true}).first().click();
       await page.getByRole('button',{name:'Checkout',exact:true}).click();
@@ -47,6 +54,7 @@ async function main(){
       assert.equal(await page.getByLabel('City').inputValue(),'Mumbai');
       await page.getByLabel('Street address').fill('Test address');
       await page.getByRole('button',{name:'Continue to payment'}).click();
+      if(process.env.KM_STUDY_SCREENSHOTS==='1') await page.screenshot({path:evidence+'/payment-'+width+'.png'});
       await page.getByRole('button',{name:'Complete demo order'}).click();
       await page.getByRole('heading',{name:'Demo order confirmed'}).waitFor();
       await context.close();

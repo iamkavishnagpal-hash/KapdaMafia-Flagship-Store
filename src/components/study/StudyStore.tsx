@@ -11,12 +11,22 @@ type Product = typeof studyCatalog[number];
 type Item = { id: string; size: string; quantity: number };
 type Panel = '' | 'menu' | 'search' | 'wish' | 'bag' | 'filter' | 'chart' | 'zoom' | 'checkout';
 const money = (n: number) => '₹' + n.toLocaleString('en-IN');
-const photo = (p: Product, view = 'front') => '/api/study-image/' + p.id + '/' + view;
+const photo = (p: Product, view = 'front') => '/media/study/' + p.id + '-' + view + '.webp';
 const productLink = (p: Product) => '/products/' + p.id;
 const collectionLink = (slug: string) => '/collections/' + slug;
 const storage = 'km-interactive-study-v1';
 const categories = ['tees','hoodies','pants','denim','jackets','vests','shoes','bundles'];
 const label = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+function Icon({name}:{name:'menu'|'heart'|'search'|'bag'|'theme'}) {
+  const paths = {
+    menu:'M3 6h18 M3 12h18 M3 18h18',
+    heart:'M20.8 8.6c0 5-8.8 10.8-8.8 10.8S3.2 13.6 3.2 8.6a4.6 4.6 0 0 1 8.8-1.8 4.6 4.6 0 0 1 8.8 1.8Z',
+    search:'M16.5 16.5 21 21 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z',
+    bag:'M4 8h16l1 13H3L4 8Z M8 9V6a4 4 0 0 1 8 0v3',
+    theme:'M12 3a9 9 0 1 0 0 18V3Z M12 3a9 9 0 0 1 0 18'
+  };
+  return <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>;
+}
 
 export default function StudyStore({page,slug='new'}:{page:'home'|'collection'|'product'|'tracking';slug?:string}) {
   const [theme,setTheme] = useState<Theme>('mafia');
@@ -51,6 +61,7 @@ export default function StudyStore({page,slug='new'}:{page:'home'|'collection'|'
   const [tracking,setTracking] = useState('');
   const [found,setFound] = useState(false);
   const [scrolled,setScrolled] = useState(false);
+  const [review,setReview] = useState(0);
   const p = studyCatalog.find(x=>x.id===slug);
   useEffect(()=>{
     queueMicrotask(()=>{
@@ -122,8 +133,8 @@ export default function StudyStore({page,slug='new'}:{page:'home'|'collection'|'
   return <div className={styles.store} data-theme={theme}>
     <div className={styles.ticker}><div>{[...brand.announcement,...brand.announcement].map((x,i)=><span key={i}>{x}　 •　</span>)}</div></div>
     <header className={styles.header} data-transparent={page==='home'&&!scrolled}>
-      <button className={styles.mobile} aria-label="Open menu" onClick={()=>{setMenu('');setPanel('menu');}}>☰</button>
-      <button className={styles.mobile} aria-label="Wishlist" onClick={()=>setPanel('wish')}>♡</button>
+      <button className={styles.mobile} aria-label="Open menu" onClick={()=>{setMenu('');setPanel('menu');}}><Icon name="menu"/></button>
+      <button className={styles.mobile} aria-label="Wishlist" onClick={()=>setPanel('wish')}><Icon name="heart"/></button>
       <a className={styles.logo} href="/?study=1">KAPDA <b>MAFIA</b></a>
       <nav className={styles.desktop} aria-label="Shop navigation">{brand.menus.map(m=><div className={styles.navItem} key={m.slug}>
         <a href={collectionLink(m.slug)}>{m.label}</a>
@@ -133,10 +144,10 @@ export default function StudyStore({page,slug='new'}:{page:'home'|'collection'|'
         </div>}
       </div>)}</nav>
       <div className={styles.actions}>
-        <button className={styles.desktop} onClick={changeTheme} aria-label="Switch colour theme">◐</button>
-        <button onClick={()=>setPanel('search')} aria-label="Search">⌕</button>
-        <button className={styles.desktop} onClick={()=>setPanel('wish')} aria-label="Wishlist">♡</button>
-        <button onClick={()=>setPanel('bag')} aria-label="Bag">▢<small>{bag.reduce((n,i)=>n+i.quantity,0)}</small></button>
+        <button className={styles.desktop} onClick={changeTheme} aria-label="Switch colour theme"><Icon name="theme"/></button>
+        <button onClick={()=>setPanel('search')} aria-label="Search"><Icon name="search"/></button>
+        <button className={styles.desktop} onClick={()=>setPanel('wish')} aria-label="Wishlist"><Icon name="heart"/></button>
+        <button onClick={()=>setPanel('bag')} aria-label="Bag"><Icon name="bag"/><small>{bag.reduce((n,i)=>n+i.quantity,0)}</small></button>
       </div>
     </header>
     <div className={styles.demoNote}>Interactive concept · Illustrative products and simulated checkout</div>
@@ -155,8 +166,13 @@ export default function StudyStore({page,slug='new'}:{page:'home'|'collection'|'
         <section className={styles.section} key={slug}><div className={styles.sectionHead}><h2>{title}</h2><a href={collectionLink(slug)}>VIEW ALL ↗</a></div>
           <div className={styles.carousel}>{studyCatalog.filter(x=>slug==='pants'?x.category==='pants'||x.category==='denim':slug==='shoes'?x.category==='shoes':true).slice(0,8).map(card)}</div>
         </section>)}
-      <section className={styles.section}><h2>PRESS & MEDIA</h2><p>Explore the Kapda Mafia editorial story.</p></section>
-      <section className={styles.section}><h2>COMMUNITY</h2><p>Customer reviews will appear after verified purchases.</p></section>
+      <section className={styles.section}><h2>PRESS & MEDIA</h2><p>Editorial coverage will appear when approved.</p></section>
+      <section className={styles.section}><div className={styles.sectionHead}><h2>COMMUNITY</h2>
+        <div><button aria-label="Previous review" onClick={()=>setReview((review+2)%3)}>←</button>
+          <button aria-label="Next review" onClick={()=>setReview((review+1)%3)}>→</button></div></div>
+        <p>{['Review carousel layout · sample 1','Review carousel layout · sample 2','Review carousel layout · sample 3'][review]}</p>
+        <small>Illustrative review slot. Verified customer reviews are required for publication.</small>
+      </section>
     </>}
     {page==='tracking' && <main className={styles.section}><h1>Track demo order</h1>
       <form className={styles.form} onSubmit={e=>{e.preventDefault();try{setFound(tracking===localStorage.getItem('km-study-order'));}catch{setFound(false);}}}>

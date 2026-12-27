@@ -130,3 +130,14 @@
  .toolbar{gap:6px;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.ticker>div{animation:none}.back,.quick{transition:none}}
+
+.store{position:relative;--bg:#151515;--fg:#f4f3ef;--muted:#b9b5af;--line:#353535;--surface:#252525}
+.header[data-transparent=true]{background:transparent;border-color:transparent}
+.hero{margin-top:-80px;padding-top:120px}
+.demoNote{position:absolute;top:112px;right:12px;z-index:2;background:#151515b8;color:#fff;border:0;padding:4px 8px}
+.cardPhoto,.tiles img{background:#c8c2bd}
+.tiles img{display:block;object-fit:cover;aspect-ratio:4/5}
+.tiles a{background:#171717}
+.tiles span{padding:12px}
+.cardPhoto img{object-fit:cover}
+@media(max-width:900px){.hero{margin-top:-62px;padding-top:90px}.demoNote{top:94px;font-size:10px}}
