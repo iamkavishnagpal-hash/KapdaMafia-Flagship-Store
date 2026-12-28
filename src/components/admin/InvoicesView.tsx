@@ -122,9 +122,9 @@ export default function InvoicesView({
                     <div className="text-white font-medium">{inv.customer_name}</div>
                     <div className="text-[10px] text-[#71717a]">{inv.customer_phone}</div>
                   </td>
-                  <td className="p-3 text-right tabular-nums">₹{inv.taxable_amount.toFixed(0)}</td>
+                  <td className="p-3 text-right tabular-nums">₹{Math.round(inv.taxable_amount).toLocaleString('en-IN')}</td>
                   <td className="p-3 text-right tabular-nums">
-                    ₹{(inv.cgst_total + inv.sgst_total + inv.igst_total).toFixed(0)}
+                    ₹{Math.round(inv.cgst_total + inv.sgst_total + inv.igst_total).toLocaleString('en-IN')}
                   </td>
                   <td className="p-3 text-right font-bold text-white tabular-nums">
                     ₹{inv.grand_total.toLocaleString('en-IN')}

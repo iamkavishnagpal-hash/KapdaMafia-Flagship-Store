@@ -126,7 +126,9 @@ export default function OrdersView({
                     <div className="text-[11px] text-[#a1a1aa]">{o.customer_phone}</div>
                     {o.shipping_address?.city && (
                       <div className="text-[10px] text-[#71717a]">
-                        {o.shipping_address.city}, {o.shipping_address.pincode}
+                        {o.shipping_address.line1 ? `${o.shipping_address.line1}, ` : ''}
+                        {o.shipping_address.city}
+                        {o.shipping_address.state ? `, ${o.shipping_address.state}` : ''} — {o.shipping_address.pincode}
                       </div>
                     )}
                   </td>

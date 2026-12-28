@@ -32,7 +32,9 @@ type Panel = '' | 'menu' | 'search' | 'wish' | 'bag' | 'filter' | 'chart' | 'zoo
 const money = (n: number) => '₹' + n.toLocaleString('en-IN');
 const photo = (p: Product, view = 'front') => {
   if (view === 'front' && p.image_url) return p.image_url;
-  if (view === 'fit' && p.fit_image_url) return p.fit_image_url;
+  if (view === 'fit' && p.fit_image_url && (p.fit_image_url.startsWith('http') || p.category !== 'bundles')) {
+    return p.fit_image_url;
+  }
   return '/media/study/' + p.id + '-' + view + '.webp';
 };
 const productLink = (p: Product) => '/products/' + p.id;
@@ -108,8 +110,11 @@ export default function StudyStore({
   };
   const [fitCard,setFitCard]=useState('');
   const [sizeCard,setSizeCard]=useState('');
-  const fitAvailable=(x:Product)=>Boolean(x.fit_image_url) || studyCatalog.some(s=>s.id===x.id && studyCatalog.indexOf(s)<16);
-  const fitPhoto=(x:Product)=>x.fit_image_url || ('/media/study/'+x.id+'-fit.webp');
+  const fitAvailable=(x:Product)=>{
+    if (x.fit_image_url && x.fit_image_url.startsWith('http')) return true;
+    return x.category !== 'bundles' && studyCatalog.some(s=>s.id===x.id && studyCatalog.indexOf(s)<16);
+  };
+  const fitPhoto=(x:Product)=> (x.fit_image_url && x.fit_image_url.startsWith('http')) ? x.fit_image_url : ('/media/study/'+x.id+'-fit.webp');
   useEffect(()=>{
     queueMicrotask(()=>{
     try {

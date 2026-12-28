@@ -116,9 +116,9 @@ export default function StudyTracking() {
               )}
               <div style={{ marginTop: 12 }}>
                 {order.items.map((item, idx) => (
-                  <div className={styles.lineItem} key={idx}>
-                    <div>
-                      <strong>{item.name}</strong>
+                  <div className={styles.lineItem} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }} key={idx}>
+                    <div style={{ flex: 1 }}>
+                      <strong style={{ display: 'block' }}>{item.name}</strong>
                       <small>
                         Size {item.size} · Qty {item.qty}
                       </small>
@@ -126,7 +126,7 @@ export default function StudyTracking() {
                     <b>{item.line_total ? money(item.line_total) : ''}</b>
                   </div>
                 ))}
-                <div className={styles.total}>
+                <div className={styles.total} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--line)' }}>
                   <strong>Total</strong>
                   <strong>{money(order.grand_total)}</strong>
                 </div>
