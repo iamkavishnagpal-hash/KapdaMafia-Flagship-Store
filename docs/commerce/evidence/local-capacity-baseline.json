@@ -1,0 +1,19 @@
+{
+  "origin": "http://127.0.0.1:33220",
+  "concurrency": 10,
+  "requestedSeconds": 10,
+  "elapsedSeconds": 10,
+  "requests": 2358,
+  "errors": 0,
+  "errorRate": 0,
+  "requestsPerSecond": 235.4,
+  "latencyMs": {
+    "p50": 37.5,
+    "p95": 84.8,
+    "p99": 227.7
+  },
+  "statuses": {
+    "200": 2358
+  },
+  "sampleCount": 2358
+}

@@ -41,3 +41,10 @@ yarn-error.log*
 next-env.d.ts
 
 .vercel
+
+# Local QA build output
+/.next-*/
+/artifacts/journey-qa-final/
+
+# Loopback-only commerce staging data and generated credentials
+/.local-commerce/

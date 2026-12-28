@@ -1,16 +1,21 @@
-import { CatalogService } from '@/services/catalog';
-import DualHomePage from '@/components/DualHomePage';
+import StudyGateway from '@/components/study/StudyGateway';
+import { studyEnabled } from '@/lib/commerce/study-catalog';
+import StoreEntrance from '@/components/StoreEntrance';
+import { showroomConceptEnabled } from '@/lib/commerce/showroom-concept';
+import type { Metadata } from 'next';
+import { organizationStructuredData, safeJsonLd, siteOrigin } from '@/lib/commerce/seo';
 
-export default async function HomePage() {
-  const clothingProducts = await CatalogService.getProducts({ world: 'clothing' });
-  const shoeProducts = await CatalogService.getProducts({ world: 'shoes' });
-  const lookbooks = await CatalogService.getLookbooks();
+export const metadata: Metadata = {
+  title: 'Kapda Mafia x Shoes Mafia | Indian Menswear & Footwear',
+  description: 'Explore Kapda Mafia menswear and Shoes Mafia footwear. Choose a store to browse streetwear, clothing and sneakers.',
+  alternates: { canonical: '/' }
+};
 
-  return (
-    <DualHomePage
-      clothingProducts={clothingProducts}
-      shoeProducts={shoeProducts}
-      lookbooks={lookbooks}
-    />
-  );
+export default async function GatewayHome({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
+  void searchParams;
+  if (studyEnabled()) return <StudyGateway/>;
+  return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(organizationStructuredData(siteOrigin())) }} />
+    <StoreEntrance conceptArt={showroomConceptEnabled()} />
+  </>;
 }

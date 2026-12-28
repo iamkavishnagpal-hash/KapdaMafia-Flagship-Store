@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 :root {
+  --font-raleway: Arial, sans-serif;
+  --font-instrument-sans: Arial, sans-serif;
+  --font-playfair: Georgia, serif;
+  --font-spline-mono: monospace;
   --font-primary: var(--font-raleway), var(--font-instrument-sans), sans-serif;
   --font-display: var(--font-playfair), serif;
   --font-headline: var(--font-playfair), serif;
@@ -63,8 +67,6 @@
 }
 
 html, body {
-  overflow-x: hidden;
-  max-width: 100vw;
   background: var(--color-bg);
   color: var(--color-text-primary);
   font-family: var(--font-primary);
@@ -75,7 +77,9 @@ html, body {
 }
 
 html { 
-  scroll-behavior: smooth; 
+  /* Keep wheel, touch and history scrolling on the native viewport. */
+  overflow-x: clip;
+  scroll-behavior: auto;
 }
 
 /* ==========================================================================

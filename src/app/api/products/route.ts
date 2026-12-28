@@ -1,24 +1,14 @@
 import { NextResponse } from 'next/server';
-import { CatalogService } from '@/services/catalog';
-import { CategorySlug } from '@/types/ecommerce';
-
+import { readPublishedCatalog } from '@/lib/commerce/published-catalog';
+import { matchesCatalogQuery, normalizeCatalogQuery } from '@/lib/commerce/catalog-search';
+export const dynamic = 'force-dynamic';
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const world = searchParams.get('world') === 'shoes' ? 'shoes' : 'clothing';
-  const category = searchParams.get('category');
-  const fit = searchParams.get('fit');
-  const slug = searchParams.get('slug');
-
-  const products = await CatalogService.getProducts({
-    world,
-    category: category && category !== 'ALL' ? category.toLowerCase() as CategorySlug : undefined,
-  });
-
-  const filtered = products.filter((product) => {
-    if (slug && product.slug !== slug) return false;
-    if (fit && fit !== 'ALL' && product.fit.toUpperCase() !== fit.toUpperCase()) return false;
-    return true;
-  });
-
-  return NextResponse.json({ source: 'local-catalog', count: filtered.length, products: filtered });
+  const params = new URL(request.url).searchParams;
+  const catalog = await readPublishedCatalog();
+  if (catalog.status === 'unavailable') return NextResponse.json({ error: 'Catalog unavailable' }, { status: 503 });
+  const world=params.get('world'), category=params.get('category')?.toLowerCase(), fit=params.get('fit')?.toUpperCase(), slug=params.get('slug');
+  const products=catalog.products.filter(p => (!world || world === 'ALL' || p.storeWorld === world) &&
+    (!category || category === 'all' || p.category === category) && (!fit || fit === 'ALL' || p.fit === fit) &&
+    (!slug || p.slug === slug) && matchesCatalogQuery(p,normalizeCatalogQuery(params.get('q'))));
+  return NextResponse.json({ source: 'published-catalog', count: products.length, products });
 }

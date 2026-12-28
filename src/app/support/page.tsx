@@ -1,0 +1,35 @@
+import Link from 'next/link';
+import { readPublishedProduct } from '@/lib/commerce/published-catalog';
+import { parseStoreProfile } from '@/lib/commerce/store-profile';
+import styles from '@/components/Journey.module.css';
+export const dynamic = 'force-dynamic';
+export default async function SupportPage({ searchParams }: { searchParams: Promise<{ topic?: string; product?: string }> }) {
+  const { topic, product } = await searchParams;
+  const number = process.env.COMMERCE_SUPPORT_WHATSAPP || '';
+  const email = process.env.COMMERCE_SUPPORT_EMAIL || '';
+  const store = parseStoreProfile(process.env);
+  const address = store?.address, hours = store?.hours, map = store?.mapUrl;
+  let context = topic === 'returns' ? 'I need help with a return or exchange.' :
+    topic === 'order' ? 'I need help with an order.' : topic === 'size' ? 'I need help with sizing.' : 'I have a store enquiry.';
+  if (topic === 'product' && product && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(product)) {
+    const { product: match } = await readPublishedProduct(product);
+    if (match) context = 'I have a question about ' + match.name + '.';
+  }
+  const whatsapp = /^[1-9][0-9]{7,14}$/.test(number) ? 'https://wa.me/' + number + '?text=' + encodeURIComponent(context) : '';
+  const mail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'mailto:' + encodeURIComponent(email) : '';
+  return <div className={styles.wrap}><p className={styles.kicker}>CUSTOMER SERVICE</p><h1>Store support</h1>
+    <div className={styles.accountGrid}>
+      <section className={styles.panel}><h2>Get in touch</h2><p>{context}</p>
+        {whatsapp && <a className={styles.button} href={whatsapp} target="_blank" rel="noopener noreferrer">Open WhatsApp ↗</a>}
+        {mail && <a className={styles.secondary} href={mail}>Email support ↗</a>}
+        {!whatsapp && !mail && <p>Contact details are not available online yet.</p>}
+        <Link className={styles.secondary} href="/store">Visit the store ↗</Link>
+        <Link className={styles.secondary} href="/track-order">Track an order ↗</Link>
+        <Link className={styles.secondary} href="/returns">Returns & exchanges ↗</Link>
+      </section>
+      {(address || hours || map) && <section className={styles.panel}><h2>Visit the store</h2>
+        {address && <p>{address}</p>}{hours && <p>{hours}</p>}
+        {map && <a className={styles.button} href={map} target="_blank" rel="noopener noreferrer">Directions ↗</a>}
+      </section>}
+    </div></div>;
+}

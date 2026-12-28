@@ -1,247 +1,157 @@
 'use client';
-
-import React from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { Trash2, Plus, Minus, ArrowRight, ShieldCheck, Shirt, Footprints, ShoppingBag, ArrowLeft } from 'lucide-react';
+import ProductThumbnail from '@/components/ProductThumbnail';
 import { useCart } from '@/context/CartContext';
-import { useWorld } from '@/context/WorldContext';
+import styles from '@/components/CartJourney.module.css';
+import JourneyHeader from '@/components/JourneyHeader';
+import { MAX_CART_QUANTITY } from '@/lib/commerce/cart-storage';
+import { useSavedCart, saveCartItem, removeSavedItem } from '@/lib/commerce/saved-cart';
+import type { CartItem } from '@/context/CartContext';
+import type { Product } from '@/types/ecommerce';
+import { useBagReview } from '@/components/useBagReview';
 
-export default function DedicatedCartPage() {
-  const router = useRouter();
-  const { 
-    activeItems, 
-    clothingItems,
-    shoeItems,
-    activeTotal, 
-    activeCount, 
-    clothingCount,
-    shoeCount,
-    removeFromCart, 
-    updateQuantity, 
-    clearCart 
-  } = useCart();
-  const { world, setWorld } = useWorld();
-
-  const isShoes = world === 'shoes';
-  const freeShippingThreshold = isShoes ? 999 : 1999;
-  const amountAway = freeShippingThreshold - activeTotal;
-  const shipping = activeTotal >= freeShippingThreshold || activeTotal === 0 ? 0 : 99;
-  const finalTotal = activeTotal + shipping;
-
-  return (
-    <div className="py-10 bg-[#080808] min-h-screen text-[#F4F4F4] font-mono">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        
-        {/* Breadcrumb & Navigation */}
-        <div className="flex items-center justify-between border-b border-[#1E1E1E] pb-4">
-          <Link 
-            href="/shop" 
-            className="inline-flex items-center gap-2 text-xs text-[#888888] hover:text-[#F4F4F4] uppercase transition-colors"
-          >
-            <ArrowLeft size={14} />
-            <span>CONTINUE SHOPPING</span>
-          </Link>
-          <div className="text-[10px] text-[#888888] uppercase tracking-wider">
-            YOUR BAG · SECURE CHECKOUT
-          </div>
-        </div>
-
-        {/* Dual World Switcher in Cart */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className={`text-[10px] uppercase tracking-[0.2em] font-bold ${isShoes ? 'text-[#00695c]' : 'text-[#7D0A0A]'}`}>
-              {isShoes ? 'SHOES MAFIA FOOTWEAR BAG' : 'KAPDA MAFIA APPAREL BAG'}
-            </div>
-            <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-[#F4F4F4]">
-              SHOPPING BAG <span className="text-[#888888]">({activeCount})</span>
-            </h1>
-          </div>
-
-          {/* World Selector Tabs */}
-          <div className="inline-flex items-center bg-[#111111] p-1 border border-[#1E1E1E] text-xs">
-            <button
-              onClick={() => setWorld('clothing')}
-              className={`px-4 py-2 flex items-center gap-2 uppercase font-bold transition-all cursor-pointer ${
-                !isShoes ? 'bg-[#7D0A0A] text-white shadow-md' : 'text-[#888888] hover:text-white'
-              }`}
-            >
-              <Shirt size={14} />
-              <span>KAPDA ({clothingCount})</span>
-            </button>
-            <button
-              onClick={() => setWorld('shoes')}
-              className={`px-4 py-2 flex items-center gap-2 uppercase font-bold transition-all cursor-pointer ${
-                isShoes ? 'bg-[#00695c] text-white shadow-md' : 'text-[#888888] hover:text-white'
-              }`}
-            >
-              <Footprints size={14} />
-              <span>SHOES ({shoeCount})</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Free Shipping Progress Indicator */}
-        <div className="p-4 bg-[#111111] border border-[#1E1E1E] text-xs">
-          <div className="flex justify-between items-center mb-2">
-            <span className="text-[#888888]">
-              {amountAway > 0 
-                ? `ADD ₹${amountAway.toLocaleString('en-IN')} MORE TO QUALIFY FOR FREE EXPRESS DISPATCH` 
-                : '✓ FREE AIR DISPATCH UNLOCKED'}
-            </span>
-            <span className="text-[10px] text-[#666666]">THRESHOLD: ₹{freeShippingThreshold}</span>
-          </div>
-          <div className="w-full h-1.5 bg-[#1E1E1E] overflow-hidden">
-            <div 
-              className={`h-full transition-all duration-500 ${isShoes ? 'bg-[#00695c]' : 'bg-[#7D0A0A]'}`} 
-              style={{ width: `${Math.min(100, (activeTotal / freeShippingThreshold) * 100)}%` }} 
-            />
-          </div>
-        </div>
-
-        {/* Cart Main Content Grid */}
-        {activeItems.length === 0 ? (
-          <div className="py-24 text-center bg-[#111111] border border-[#1E1E1E] p-8 space-y-4">
-            <div className="w-16 h-16 mx-auto bg-[#080808] border border-[#1E1E1E] flex items-center justify-center text-[#888888]">
-              {isShoes ? <Footprints size={28} /> : <Shirt size={28} />}
-            </div>
-            <h2 className="text-xl font-bold uppercase text-[#F4F4F4]">
-              YOUR {isShoes ? 'SHOES MAFIA' : 'KAPDA MAFIA'} BAG IS EMPTY
-            </h2>
-            <p className="text-xs text-[#888888] max-w-sm mx-auto">
-              You haven't allocated any pieces from this store yet. Explore the releases and acquire your size.
-            </p>
-            <div className="pt-2">
-              <Link 
-                href={isShoes ? '/shoes' : '/shop'}
-                className={`inline-flex items-center gap-2 px-8 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition-all ${
-                  isShoes ? 'bg-[#00695c] hover:bg-[#00796b]' : 'bg-[#7D0A0A] hover:bg-[#991B1B]'
-                }`}
-              >
-                <span>EXPLORE {isShoes ? 'FOOTWEAR' : 'STREETWEAR'}</span>
-                <ArrowRight size={14} />
-              </Link>
-            </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            
-            {/* Items List (8 Columns) */}
-            <div className="lg:col-span-8 space-y-3">
-              {activeItems.map((item) => (
-                <div 
-                  key={item.id}
-                  className="bg-[#111111] border border-[#1E1E1E] hover:border-[#333333] p-4 flex gap-4 transition-all"
-                >
-                  <div className="w-24 h-28 bg-[#0a0a0a] overflow-hidden flex-shrink-0 border border-[#1E1E1E]">
-                    <img 
-                      src={item.image} 
-                      alt={item.name}
-                      className="w-full h-full object-cover" 
-                    />
-                  </div>
-
-                  <div className="flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="flex justify-between items-start gap-2">
-                        <h3 className="text-sm font-bold uppercase tracking-wide text-[#F4F4F4]">
-                          {item.name}
-                        </h3>
-                        <button
-                          onClick={() => removeFromCart(item.id)}
-                          className="text-[#666666] hover:text-red-400 p-1 cursor-pointer transition-colors"
-                          title="Remove item"
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                      <div className="text-[11px] text-[#888888] mt-1">
-                        SIZE: <strong className="text-white">{item.size}</strong> · {item.category.toUpperCase()}
-                      </div>
-                      <div className="text-[10px] text-[#666666] mt-0.5 uppercase">
-                        ORIGINAL {isShoes ? 'SHOES MAFIA' : 'KAPDA MAFIA'} SPEC
-                      </div>
+const money = (paise: number) => '₹' + (paise / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+export default function CartPage() {
+  const { clothingItems, shoeItems, removeFromCart, updateQuantity, updateCartPrices, addToCart } = useCart();
+  const saved = useSavedCart();
+  const items = [...clothingItems, ...shoeItems];
+  const { status: reviewStatus, review, retry } = useBagReview(items);
+  const canCheckout = reviewStatus === 'ready' && items.length <= 50 && !review.unavailable.length && !review.changed.length;
+  const subtotal = items.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0);
+  const count = items.reduce((sum, item) => sum + item.quantity, 0);
+  const [removing, setRemoving] = useState<string | null>(null);
+  const [message, setMessage] = useState('');
+  const [restoring, setRestoring] = useState(false);
+  const restoreLock = useRef(false);
+  const restoreRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => restoreRequest.current?.abort(), []);
+  const heading = useRef<HTMLHeadingElement>(null);
+  function remove(id: string, name: string) {
+    removeFromCart(id); setRemoving(null); setMessage(name + ' removed from your bag.');
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+  function save(item: CartItem) {
+    const quantity = saveCartItem(item);
+    if (!quantity) { setMessage('Could not save this piece. Your bag is unchanged.'); return; }
+    updateQuantity(item.id, -quantity);
+    setMessage(quantity === item.quantity ? item.name + ' saved for later.' : 'Some pieces were saved. The remainder stays in your bag.');
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+  async function restore(item: CartItem) {
+    if (restoreLock.current || !item.variantId) return;
+    restoreLock.current = true; setRestoring(true);
+    const controller = new AbortController();
+    restoreRequest.current = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch('/api/commerce/catalog-items?ids=' + encodeURIComponent(item.productId), { cache: 'no-store', signal: controller.signal });
+      if (!response.ok) throw Error('Catalogue unavailable');
+      const data = await response.json() as { products: Product[] };
+      const product = Array.isArray(data.products) ? data.products.find(p => p.id === item.productId && p.storeWorld === item.storeWorld) : undefined;
+      const variant = product?.variants.find(v => v.sizes.some(s => s.variantId === item.variantId));
+      const size = variant?.sizes.find(s => s.variantId === item.variantId);
+      const image = variant?.images.find(i => i.view === 'front') || variant?.images[0];
+      const existing = items.find(i => i.variantId === item.variantId)?.quantity || 0;
+      const quantity = size ? Math.min(item.quantity, MAX_CART_QUANTITY - existing, size.stock - existing) : 0;
+      if (!product || !size || !image || !Number.isInteger(quantity) || quantity < 1 || !Number.isFinite(size.price)) {
+        setMessage('This size is currently unavailable to add. Your saved item is unchanged.'); return;
+      }
+      if (!removeSavedItem(item.id, quantity)) { setMessage('Could not move this piece to your bag.'); return; }
+      addToCart({ productId: product.id, variantId: item.variantId, name: product.name, price: size.price!,
+        image: image.url, size: size.size, category: product.category, storeWorld: item.storeWorld }, quantity);
+      setMessage(quantity < item.quantity ? 'Available pieces moved to your bag. The remainder stays saved.' : product.name + ' moved to your bag.');
+    } catch { setMessage('Could not check current availability. Your saved item is unchanged.'); }
+    finally { window.clearTimeout(timeout); restoreRequest.current = null; restoreLock.current = false; setRestoring(false); }
+  }
+  return <div className={styles.wrap}>
+    <JourneyHeader stage="bag" title="Your bag" />
+    <h2 ref={heading} tabIndex={-1} className={styles.srOnly}>Bag contents</h2>
+    {message && <p className={styles.notice} role="status">{message}</p>}
+    {!!items.length && <section className={styles.review} aria-label="Bag availability">
+      {reviewStatus === 'loading' ? <p role="status">Checking current prices and availability…</p> :
+        reviewStatus === 'failed' ? <><p role="status">Unable to check your bag. Please try again.</p><button onClick={retry}>Check again</button></> :
+        items.length > 50 ? <p role="status">Checkout supports up to 50 different pieces. Remove some items to continue.</p> :
+        <>
+          {!!review.unavailable.length && <p role="status">Some sizes are unavailable in the requested quantity. Update or remove them to continue.</p>}
+          {!!review.changed.length && <><p role="status">Prices have changed. Review the updated prices before continuing.</p>
+            <ul>{items.filter(item => review.changed.includes(item.id)).map(item =>
+              <li key={item.id}>{item.name} · {money(Math.round(item.price * 100))} → {money(Math.round(review.prices[item.id] * 100))}</li>)}</ul>
+            <button onClick={() => { updateCartPrices(review.prices); setMessage('Current prices accepted.'); }}>Accept current prices</button></>}
+          {review.unavailable.map(id => <p key={id}>{items.find(item => item.id === id)?.name} · Quantity unavailable</p>)}
+        </>}
+    </section>}
+    {!items.length ? <section className={styles.empty}>
+      <p className={styles.eyebrow}>YOUR BAG</p><h2>Nothing in your bag yet</h2>
+      <p>Explore either collection and select a size to add a piece.</p>
+      <div className={styles.actions}><Link href="/collection?world=clothing">Shop clothing ↗</Link>
+        <Link href="/collection?world=shoes">Shop footwear ↗</Link></div>
+    </section> : <>
+      <div className={styles.columns}>
+        <div className={styles.lines}>
+          {(['clothing','shoes'] as const).map(world => {
+            const group = world === 'clothing' ? clothingItems : shoeItems;
+            if (!group.length) return null;
+            return <section key={world} className={styles.group}>
+              <h2>{world === 'clothing' ? 'Kapda Mafia' : 'Shoes Mafia'}</h2>
+              {group.map(item => <article key={item.id} className={styles.line}>
+                <ProductThumbnail src={item.image} className={styles.thumbnail} lazy />
+                <div className={styles.details}>
+                  <h3>{item.name}</h3><p>Size {item.size}</p>
+                  <p>{money(Math.round(item.price * 100))} each</p>
+                  <div className={styles.controls}>
+                    <div className={styles.stepper} aria-label={'Quantity for ' + item.name}>
+                      <button type="button" aria-label={'Decrease quantity for ' + item.name} disabled={restoring || item.quantity <= 1}
+                        onClick={() => { updateQuantity(item.id,-1); setMessage('Quantity updated for ' + item.name); }}>−</button>
+                      <span aria-live="off">{item.quantity}</span>
+                      <button type="button" aria-label={'Increase quantity for ' + item.name} disabled={restoring || item.quantity >= MAX_CART_QUANTITY}
+                        onClick={() => { updateQuantity(item.id,1); setMessage('Quantity updated for ' + item.name); }}>+</button>
                     </div>
-
-                    <div className="flex justify-between items-end pt-3 border-t border-[#1E1E1E]">
-                      <div className="flex items-center border border-[#1E1E1E] bg-[#0a0a0a] px-2.5 py-1 text-xs">
-                        <button
-                          onClick={() => updateQuantity(item.id, -1)}
-                          className="px-1 text-[#666666] hover:text-white cursor-pointer"
-                        >
-                          <Minus size={12} />
-                        </button>
-                        <span className="px-3 font-bold">{item.quantity}</span>
-                        <button
-                          onClick={() => updateQuantity(item.id, 1)}
-                          className="px-1 text-[#666666] hover:text-white cursor-pointer"
-                        >
-                          <Plus size={12} />
-                        </button>
-                      </div>
-
-                      <div className="text-base font-bold text-[#F4F4F4] [font-variant-numeric:tabular-nums]">
-                        ₹{(item.price * item.quantity).toLocaleString('en-IN')}
-                      </div>
-                    </div>
+                    {removing === item.id ? <div className={styles.confirm}>
+                      <button type="button" disabled={restoring} onClick={() => remove(item.id,item.name)}>Confirm remove</button>
+                      <button type="button" disabled={restoring} onClick={() => setRemoving(null)}>Cancel</button>
+                    </div> : <><button type="button" className={styles.remove} disabled={restoring} onClick={() => save(item)}>Save for later</button>
+                      <button type="button" className={styles.remove} disabled={restoring} onClick={() => setRemoving(item.id)}>Remove</button></>}
                   </div>
                 </div>
-              ))}
-            </div>
-
-            {/* Order Summary (4 Columns Sticky) */}
-            <div className="lg:col-span-4 bg-[#111111] border border-[#1E1E1E] p-6 space-y-6 sticky top-28">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-[#F4F4F4] pb-3 border-b border-[#1E1E1E]">
-                ORDER SUMMARY
-              </h2>
-
-              <div className="space-y-3 text-xs text-[#888888]">
-                <div className="flex justify-between">
-                  <span>ITEMS SUB-TOTAL</span>
-                  <span className="text-[#F4F4F4] font-bold">₹{activeTotal.toLocaleString('en-IN')}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>EXPRESS DISPATCH</span>
-                  <span className="text-[#F4F4F4]">
-                    {shipping === 0 ? <strong className="text-emerald-400">FREE</strong> : `₹${shipping}`}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span>GST &amp; TAXES</span>
-                  <span className="text-emerald-400 font-bold">INCLUDED (12%)</span>
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-[#1E1E1E] flex justify-between items-baseline">
-                <span className="text-xs uppercase text-[#888888]">TOTAL</span>
-                <span className="text-2xl font-black text-[#F4F4F4] [font-variant-numeric:tabular-nums]">
-                  ₹{finalTotal.toLocaleString('en-IN')}
-                </span>
-              </div>
-
-              <div className="space-y-3 pt-2">
-                <button
-                  onClick={() => router.push(`/checkout?store=${world}`)}
-                  className={`w-full py-4 text-xs font-bold uppercase tracking-[0.2em] text-white flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xl ${
-                    isShoes ? 'bg-[#00695c] hover:bg-[#00796b]' : 'bg-[#7D0A0A] hover:bg-[#991B1B]'
-                  }`}
-                >
-                  <span>PROCEED TO SECURE CHECKOUT</span>
-                  <ArrowRight size={14} />
-                </button>
-              </div>
-
-              <div className="p-3 bg-[#080808] border border-[#1E1E1E] text-[10px] text-[#666666] space-y-1">
-                <div>• Zero spam / 100% verified encrypted dispatch</div>
-                <div>• Pan-India tracked delivery in 3–4 business days</div>
-                <div>• 7-day hassle-free replacement guarantee</div>
-              </div>
-            </div>
-
-          </div>
-        )}
-
+                <strong className={styles.price}>{money(Math.round(item.price * 100) * item.quantity)}</strong>
+              </article>)}
+            </section>;
+          })}
+          <Link className={styles.continue} href="/collection">Continue shopping ↗</Link>
+        </div>
+        <aside className={styles.summary} aria-labelledby="bag-summary">
+          <p className={styles.eyebrow}>YOUR SELECTION</p><h2 id="bag-summary">Bag summary</h2>
+          <dl><div><dt>Pieces</dt><dd>{count}</dd></div><div><dt>Estimated subtotal</dt><dd>{money(subtotal)}</dd></div>
+            <div><dt>Delivery</dt><dd>At checkout</dd></div></dl>
+          <p>Price and availability are confirmed by the store at checkout.</p>
+          {canCheckout ? <Link className={styles.checkout} href="/checkout">Continue to checkout ↗</Link> :
+            <span className={styles.blocked}>Checkout unavailable</span>}
+        </aside>
       </div>
-    </div>
-  );
+      <div className={styles.dock} data-cart-dock aria-label="Checkout summary">
+        <div><small>Estimated subtotal</small><strong>{money(subtotal)}</strong></div>
+        {canCheckout ? <Link href="/checkout">Continue to checkout ↗</Link> : <span className={styles.blocked}>Checkout unavailable</span>}
+      </div>
+    </>}
+    {saved.length > 0 && <section className={styles.saved} aria-labelledby="saved-title">
+      <p className={styles.eyebrow}>YOUR SELECTION</p><h2 id="saved-title">Saved for later</h2>
+      <p>Prices and availability are confirmed at checkout.</p>
+      {saved.map(item => <article key={item.id} className={styles.line}>
+        <ProductThumbnail src={item.image} className={styles.thumbnail} lazy />
+        <div className={styles.details}><h3>{item.name}</h3><p>Size {item.size} · Qty {item.quantity}</p>
+          <p>{money(Math.round(item.price * 100))} each</p>
+          <div className={styles.controls}>
+            <button type="button" className={styles.remove} disabled={restoring || !item.variantId || items.some(i => i.variantId === item.variantId && i.quantity >= MAX_CART_QUANTITY)}
+              onClick={() => void restore(item)}>{restoring ? 'Checking availability…' : 'Move to bag'}</button>
+            {removing === 'saved-' + item.id ? <div className={styles.confirm}>
+              <button type="button" disabled={restoring} onClick={() => { if (removeSavedItem(item.id)) setMessage(item.name + ' removed from saved items.'); setRemoving(null); }}>Confirm remove</button>
+              <button type="button" disabled={restoring} onClick={() => setRemoving(null)}>Cancel</button>
+            </div> : <button type="button" className={styles.remove} disabled={restoring} onClick={() => setRemoving('saved-' + item.id)}>Remove</button>}
+          </div>
+          {!item.variantId && <p>Visit the collection to select this size again.</p>}
+        </div>
+      </article>)}
+    </section>}
+  </div>;
 }

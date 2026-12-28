@@ -4,7 +4,15 @@ export type CategorySlug =
   | 'cargos'
   | 'denim'
   | 'jackets'
+  | 'shirts'
+  | 'overshirts'
+  | 'sweatshirts'
+  | 'trousers'
+  | 'shorts'
   | 'sneakers'
+  | 'high-tops'
+  | 'low-tops'
+  | 'lifestyle-shoes'
   | 'caps'
   | 'accessories'
   | 'topwear'
@@ -41,8 +49,10 @@ export interface ProductMedia {
 }
 
 export interface SizeStock {
-  size: 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL' | 'UK7' | 'UK8' | 'UK9' | 'UK10' | 'ONE SIZE' | '6' | '7' | '8' | '9' | '10';
+  size: string;
   stock: number;
+  variantId?: string;
+  price?: number;
 }
 
 export interface ProductVariant {
@@ -76,7 +86,7 @@ export interface Product {
     wearingSize: string;
   };
   variants: ProductVariant[];
-  myBillBookMeta: {
+  myBillBookMeta?: {
     itemId: string;
     hsnCode: string;
     taxRatePercentage: number;

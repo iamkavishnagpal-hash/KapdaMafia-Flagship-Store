@@ -1,0 +1,56 @@
+.header{background:#141414;color:#f2efe9;border-bottom:1px solid #343230;position:sticky;top:0;z-index:30}
+.inner{max-width:1920px;margin:auto;min-height:74px;padding:0 clamp(24px,5.5vw,104px);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none;white-space:nowrap}
+.brand img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#f2efe9}
+.wordmark{font:800 clamp(18px,1.65vw,26px)/1 Arial,Helvetica,sans-serif;letter-spacing:-.045em}
+.shoeMark{display:grid;place-items:center;width:40px;height:40px;border:1px solid #a78352;color:#e2bd7c;font:800 16px/1 Arial,sans-serif}
+.nav,.actions{display:flex;align-items:center;gap:clamp(14px,2vw,32px);font:600 14px Arial,Helvetica,sans-serif}
+.nav a,.actions a{color:inherit;text-decoration:none;white-space:nowrap}
+.nav a:hover,.nav a[aria-current=page],.actions a:hover{text-decoration:underline;text-underline-offset:5px}
+.nav a,.nav summary,.actions a,.actions button,.theme{min-height:42px;display:inline-flex;align-items:center}
+.stores{position:relative}
+.stores summary{cursor:pointer;gap:6px;list-style:none}
+.stores summary::-webkit-details-marker{display:none}
+.storeList{position:absolute;top:100%;left:-16px;min-width:210px;background:#20201e;border:1px solid #514b42;padding:8px;box-shadow:0 12px 28px #0005}
+.storeList a{display:flex;justify-content:space-between;gap:12px;padding:8px;white-space:nowrap}
+.storeList small{color:#c5b9a7;font-weight:400}
+.storeList a[aria-current=true]{color:#e2bd7c}
+.theme,.menuButton{color:inherit;background:none;border:0;cursor:pointer}
+.theme{font-size:19px;min-width:36px;justify-content:center}
+.desktopSearch,.mobileSearch{justify-content:center;min-width:32px}
+.actions{gap:12px}
+.actions .bag{border:1px solid #77736e;padding:8px 14px}
+.actions .mobileSearch,.actions .menuButton{display:none}
+.header a:focus-visible,.header button:focus-visible,.header summary:focus-visible{outline:2px solid #e1b5ba;outline-offset:3px}
+@media(max-width:900px){
+  .inner{min-height:62px;padding:8px 16px;flex-wrap:wrap;gap:0}
+  .brand{gap:6px}
+  .brand img,.shoeMark{width:32px;height:32px}
+  .wordmark{font-size:18px}
+  .actions{margin-left:auto;gap:4px}
+  .actions .mobileSearch,.actions .menuButton{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+  .actions .mobileSearch{min-width:44px}
+  .menuButton{font:600 14px Arial,sans-serif;min-width:44px;padding:0 4px}
+  .nav{display:none;order:3;width:100%;align-items:stretch;gap:0;padding:8px 0;border-top:1px solid #343230}
+  .nav[data-open=true]{display:flex;flex-direction:column}
+  .nav a,.nav summary{padding:8px 4px;min-height:44px}
+  .nav .desktopSearch{display:none}
+  .storeList{position:static;box-shadow:none;margin-bottom:8px}
+  .theme{justify-content:flex-start}
+  .actions .bag{padding:6px 9px;min-height:40px}
+}
+@media(max-width:360px){
+  .inner{padding:8px 10px}
+  .brand{gap:5px}
+  .brand img,.shoeMark{display:none}
+  .wordmark{font-size:16px}
+  .actions{gap:4px}
+}
+.shop{position:relative}
+.shop summary{display:flex;align-items:center;gap:6px;min-height:42px;cursor:pointer;list-style:none}
+.shop summary::-webkit-details-marker{display:none}
+.shopPanel{position:absolute;top:100%;left:-100px;display:grid;grid-template-columns:180px 260px;gap:24px;max-width:75vw;background:#20201e;border:1px solid #514b42;padding:24px;box-shadow:0 12px 28px #0005}
+.shopPanel p{color:#c5b9a7;font:600 11px/1.4 Arial,sans-serif;letter-spacing:.12em;margin:0 0 8px}
+.shopPanel a{display:flex;min-height:36px}
+.shopPanel span{font:14px/1.4 Arial,sans-serif;color:#c5b9a7}
+@media(max-width:900px){.shopPanel{position:static;max-width:none;grid-template-columns:1fr;gap:12px;padding:12px;box-shadow:none}.shop summary{min-height:44px}}

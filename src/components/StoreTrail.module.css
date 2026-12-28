@@ -1,0 +1,8 @@
+.trail{color:var(--muted);font:500 13px/1.45 Arial,Helvetica,sans-serif}
+.trail ol{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;list-style:none;padding:0;margin:0}
+.trail li{display:flex;align-items:center;gap:9px;min-width:0;overflow-wrap:anywhere}
+.trail li+li::before{content:"/";color:var(--muted);opacity:.7}
+.trail a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.trail [aria-current]{color:var(--ink);font-weight:600}
+.trail a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+@media(max-width:760px){.trail{font-size:12px}.trail ol{gap:3px 6px}.trail li{gap:6px}}

@@ -1,55 +1,16 @@
 import './globals.css';
 import type { Metadata } from 'next';
-import { Instrument_Sans, Playfair_Display, Raleway, Spline_Sans_Mono } from 'next/font/google';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
-import CartDrawer from '@/components/CartDrawer';
-import MobileBottomBar from '@/components/MobileBottomBar';
-import CinematicEntrance from '@/components/CinematicEntrance';
-import WorldSelectorModal from '@/components/WorldSelectorModal';
+import { previewEnvironment, siteOrigin } from '@/lib/commerce/seo';
+import { StorefrontFrame } from '@/components/StorefrontFrame';
 import { AppProviders } from '@/components/AppProviders';
 
-const instrumentSans = Instrument_Sans({
-  subsets: ['latin'], 
-  variable: '--font-instrument-sans'
-});
-
-const playfairDisplay = Playfair_Display({
-  subsets: ['latin'],
-  variable: '--font-playfair'
-});
-
-const raleway = Raleway({
-  subsets: ['latin'],
-  variable: '--font-raleway'
-});
-
-const splineSansMono = Spline_Sans_Mono({
-  subsets: ['latin'],
-  variable: '--font-spline-mono'
-});
-
 export const metadata: Metadata = {
-  metadataBase: new URL('https://kapda-mafia.vercel.app'),
-  title: "KAPDA MAFIA | Heavyweight Streetwear & Shoes Mafia Portals",
-  description: "Explore 400 GSM heavyweight tees, tactical cargos, and Shoes Mafia sneaker line. Two distinct shopping worlds under one flagship.",
-  keywords: ["streetwear", "menswear", "heavyweight tees", "cargos", "hoodies", "sneakers", "Shoes Mafia", "Kapda Mafia"],
-  openGraph: {
-    title: "KAPDA MAFIA & SHOES MAFIA — Dual Shopping Worlds",
-    description: "Premium Men's Streetwear & Footwear Digital Flagship Experience.",
-    url: "https://kapda-mafia.vercel.app",
-    siteName: "KAPDA MAFIA",
-    images: [
-      {
-        url: "/media/kapda-mafia-storefront-hero.jpg",
-        width: 1200,
-        height: 675,
-        alt: "KAPDA MAFIA Menswear Campaign"
-      }
-    ],
-    locale: "en_IN",
-    type: "website"
-  }
+  metadataBase: new URL(siteOrigin()),
+  title: 'KAPDA MAFIA × SHOES MAFIA',
+  ...(previewEnvironment() ? { robots: { index: false, follow: false } } : {}),
+  description: 'Explore Kapda Mafia menswear and Shoes Mafia footwear.',
+  icons: { icon: '/brand/kapda-mafia-crest.jpg' },
+  openGraph: { title: 'KAPDA MAFIA × SHOES MAFIA', description: 'Kapda Mafia menswear and Shoes Mafia footwear.', siteName: 'KAPDA MAFIA × SHOES MAFIA', locale: 'en_IN', type: 'website' }
 };
 
 export default function RootLayout({
@@ -59,17 +20,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
-      <body className={`${instrumentSans.variable} ${playfairDisplay.variable} ${raleway.variable} ${splineSansMono.variable} bg-[#080808] text-[#F4F4F4] antialiased`}>
+      <body className={`bg-[#080808] text-[#F4F4F4] antialiased`}>
         <AppProviders>
-          {/* Premium Cinematic Physical Storefront Entrance */}
-          <CinematicEntrance />
-          {/* Global world portal modal switcher */}
-          <WorldSelectorModal />
-          <Navbar />
-          <CartDrawer />
-          <main className="min-h-screen pt-[84px] lg:pt-[106px]">{children}</main>
-          <Footer />
-          <MobileBottomBar />
+          <StorefrontFrame>
+            {children}
+          </StorefrontFrame>
         </AppProviders>
       </body>
     </html>

@@ -1,0 +1,106 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  background: #101010;
+  color: #f4f3ef;
+  z-index: 10;
+}
+.scene, .architecture, .foyer, .visual { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene { isolation: isolate; }
+.visual { display: block; pointer-events: none; }
+.shutter { transform: translateY(0); transition: transform 1s cubic-bezier(.65, 0, .18, 1); }
+.scene:not([data-phase=shutter]) .shutter { transform: translateY(-510px); }
+.door { transform-box: fill-box; transition: transform .6s cubic-bezier(.65, 0, .25, 1) 1s; }
+.scene:not([data-phase=shutter]) .doorLeft { transform: translateX(-105%); }
+.scene:not([data-phase=shutter]) .doorRight { transform: translateX(105%); }
+.foyer { background: #171410; }
+.scene[data-showroom-concept=true] .foyer { background: #171410 url('/media/flagship-foyer.webp') center / cover no-repeat; }
+.scene[data-phase=foyer] .visual, .scene[data-asset-failed=true] .visual { display: none; }
+.bays { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; visibility: hidden; }
+.scene[data-phase=foyer] .bays { visibility: visible; }
+.bay {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 0 16px max(7dvh, env(safe-area-inset-bottom));
+  color: #f4f3ef;
+  text-decoration: none;
+  border: 2px solid transparent;
+  transition: border-color .18s;
+}
+.bayTitle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+.bay:hover, .bay:focus-visible, .scene[data-selected=clothing] .bay[data-world=clothing], .scene[data-selected=shoes] .bay[data-world=shoes] { border-color: #c59b62; }
+.entry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid #b7976a;
+  background: #171410ed;
+  color: #fff2db;
+  font: 700 13px/1.3 Arial, sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.controls { position: absolute; z-index: 2; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); }
+.controls button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #b7976a;
+  background: #171410ed;
+  color: #fff2db;
+  font: 600 14px Arial, sans-serif;
+  cursor: pointer;
+}
+.bay:focus-visible, .controls button:focus-visible { outline: 3px solid #e2bd7c; outline-offset: -4px; }
+.conceptLabel { position: absolute; bottom: 8px; left: 12px; color: #fff; background: #171410e8; padding: 4px 7px; font: 10px Arial, sans-serif; pointer-events: none; }
+.bellaReaction { position: absolute; z-index: 1; bottom: 18%; width: clamp(90px, 13vw, 240px); pointer-events: none; }
+.bellaReaction[data-world=clothing] { left: 22%; }
+.bellaReaction[data-world=shoes] { right: 22%; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.scene[data-instant=true] .shutter, .scene[data-instant=true] .door { transition: none; }
+@media (max-width: 700px) {
+  .bays { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+  .bay { padding: 0 12px 4%; }
+  .scene[data-showroom-concept=true] .bay { background-image: linear-gradient(0deg, #100c0870, transparent 40%), url('/media/flagship-foyer.webp'); background-repeat: no-repeat; background-size: 100% 100%, 200% auto; }
+  .bay[data-world=clothing] { background-position: center, left 35%; }
+  .bay[data-world=shoes] { background-position: center, right 35%; }
+  .bellaReaction { width: 72px; }
+  .bellaReaction[data-world=clothing] { bottom: 56%; }
+  .bellaReaction[data-world=shoes] { bottom: 12%; }
+}
+@media (prefers-reduced-motion: reduce) { .shutter, .door, .bay { transition: none; } }
+
+.bayArt { position: absolute; inset: 0; pointer-events: none; }
+.bayArt svg { display: block; }
+.scene[data-showroom-concept=false] .bayTitle {
+  position: absolute; clip: auto; width: auto; height: auto; overflow: visible;
+  top: 8%; left: 0; right: 0; text-align: center;
+  font: 700 clamp(18px, 2.4vw, 42px)/1.1 Arial, sans-serif;
+  letter-spacing: .045em; color: #f4e4cb;
+}
+.scene[data-showroom-concept=false] .bay[data-world=shoes] .bayTitle { color: #d5e4e8; }
+.scene[data-showroom-concept=false] .entry { position: relative; }
+@media (max-width: 700px) {
+  .scene[data-showroom-concept=false] .bayTitle { top: 6%; font-size: 20px; }
+}
+
+.foyerImage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.approvedMobile { display: none; }
+@media (max-width: 700px) {
+  .foyerImage { display: none; }
+  .approvedMobile { display: block; position: absolute; inset: 0; background-size: 200% auto; background-repeat: no-repeat; pointer-events: none; }
+  .bay[data-world=clothing] .approvedMobile { background-position: left center; }
+  .bay[data-world=shoes] .approvedMobile { background-position: right center; }
+}

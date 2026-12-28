@@ -3,7 +3,6 @@
 import React from 'react';
 import { WorldProvider, useWorld } from '@/context/WorldContext';
 import { CartProvider } from '@/context/CartContext';
-import { MafiaMirrorProvider } from '@/components/MafiaMirrorDrawer';
 
 function InnerProvider({ children }: { children: React.ReactNode }) {
   const { world } = useWorld();
@@ -11,7 +10,6 @@ function InnerProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <CartProvider currentWorld={world}>
-      <MafiaMirrorProvider>
         <div 
           className={`min-h-screen transition-colors duration-500 relative ${
             isShoes ? 'bg-[#060e0a]' : 'bg-[#080808]'
@@ -20,7 +18,6 @@ function InnerProvider({ children }: { children: React.ReactNode }) {
         >
           {children}
         </div>
-      </MafiaMirrorProvider>
     </CartProvider>
   );
 }

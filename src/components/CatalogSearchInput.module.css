@@ -1,0 +1,5 @@
+.field{position:relative;flex:1;min-width:0}
+.field input{width:100%;height:100%;box-sizing:border-box}
+.list{position:absolute;top:100%;left:0;right:0;z-index:20;list-style:none;margin:0;padding:4px;background:var(--surface);border:1px solid var(--border);box-shadow:0 8px 20px #0003}
+.list li{display:flex;align-items:center;min-height:44px;padding:8px 12px;color:var(--ink);font:600 14px/1.4 Arial,sans-serif;cursor:pointer}
+.list li:hover,.list li[aria-selected=true]{background:var(--paper);outline:1px solid var(--border)}

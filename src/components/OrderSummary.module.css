@@ -1,0 +1,32 @@
+.summary{background:var(--surface);border:1px solid var(--border);padding:clamp(20px,2.5vw,38px);min-width:0}
+.heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.heading h2{font:700 clamp(23px,2.5vw,34px)/1.15 Arial,Helvetica,sans-serif;letter-spacing:-.04em;margin:0}
+.heading a{font:600 13px Arial,sans-serif;color:var(--ink);text-underline-offset:3px;white-space:nowrap}
+.items{list-style:none;margin:20px 0 0;padding:0}
+.items li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid var(--border);padding:12px 0}
+.items .thumbnail{width:56px}
+.items strong,.items li div span{display:block;font:600 14px/1.4 Arial,sans-serif;overflow-wrap:anywhere}
+.items li div span{font-weight:400;color:var(--muted);margin-top:3px}
+.amount,.totals{font-variant-numeric:tabular-nums}
+.amount{font:600 14px Arial,sans-serif;white-space:nowrap}
+.totals{border-top:1px solid var(--border);margin:0;padding:12px 0 0;font:14px/1.5 Arial,sans-serif}
+.totals div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+.totals dd{margin:0;text-align:right}
+.total{border-top:1px solid var(--border);margin-top:10px;padding-top:12px!important;font-weight:700;font-size:17px}
+.note{font:13px/1.5 Arial,sans-serif;color:var(--muted);margin:16px 0 0}
+.heading a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+@media(max-width:380px){.items li{grid-template-columns:44px minmax(0,1fr)}.items .thumbnail{width:44px;grid-row:span 2}.amount{grid-column:2}}
+
+.mobile{display:none}
+@media(max-width:760px){
+ .summary{padding:16px}
+ .desktop{display:none}
+ .mobile{display:block}
+ .mobile>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;min-height:32px;font:700 16px Arial,sans-serif;list-style:none}
+ .mobile>summary::-webkit-details-marker{display:none}
+ .mobile>summary span:after{content:" +";color:var(--red)}
+ .mobile[open]>summary span:after{content:" −"}
+ .mobile>summary small{font-weight:400;color:var(--muted)}
+ .mobile .heading{margin-top:16px;border-top:1px solid var(--border);padding-top:16px}
+ .mobile>summary:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+}

@@ -1,0 +1,32 @@
+.gallery{min-width:0}
+.desktopGrid{display:none}
+.photo{position:relative;aspect-ratio:4/5;background:var(--surface);touch-action:pan-y}
+.photo img{width:100%;height:100%;object-fit:contain}
+.unavailable{display:grid;place-items:center;width:100%;height:100%;color:var(--muted);font:14px Arial,sans-serif}
+.thumbs button span{font:12px Arial,sans-serif;color:var(--muted)}
+@media(min-width:761px){.photo{max-height:min(78vh,1000px)}}
+.zoom,.close,.arrows button{background:var(--paper);color:var(--ink);border:1px solid var(--border);cursor:pointer;min-height:42px;padding:8px 12px;font:600 13px Arial,sans-serif}
+.zoom{position:absolute;right:12px;bottom:12px}
+.controls,.thumbs,.arrows{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.controls{justify-content:space-between;margin-top:12px}
+.thumbs button{width:62px;aspect-ratio:3/4;border:1px solid var(--border);padding:2px;cursor:pointer}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs button[aria-pressed=true]{outline:1px solid var(--red);border-color:var(--red)}
+.arrows{font:13px Arial,sans-serif;color:var(--muted)}
+.dialog{position:fixed;inset:0;margin:auto;width:min(92vw,1100px);max-width:none;max-height:94vh;border:1px solid var(--border);padding:12px;background:var(--paper);color:var(--ink)}
+.dialog::backdrop{background:rgba(0,0,0,.72)}
+.dialogContent{display:flex;flex-direction:column;align-items:center;gap:10px}
+.dialogContent img{width:100%;height:min(68vh,800px);object-fit:contain}
+.close{align-self:flex-end}
+.gallery button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media(min-width:1100px){
+  .desktopGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px;align-items:start}
+  .desktopGrid figure{min-width:0;margin:0}
+  .desktopGrid button,.tileMissing{display:block;position:relative;width:100%;aspect-ratio:4/5;background:var(--surface);border:0;padding:0;overflow:hidden}
+  .desktopGrid button{cursor:zoom-in}
+  .desktopGrid button img{width:100%;height:100%;object-fit:contain;display:block}
+  .tileMissing{display:grid;place-items:center;color:var(--muted);font:14px Arial,sans-serif}
+  .desktopGrid figcaption{display:flex;justify-content:space-between;margin-top:8px;color:var(--muted);font:600 11px/1.4 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+  .gallery:has(.desktopGrid) .photo[data-multiple=true],
+  .gallery:has(.desktopGrid) .controls[data-multiple=true]{display:none}
+}

@@ -1,10 +1,13 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useHydrated } from '@/lib/use-hydrated';
+import { MAX_CART_QUANTITY, parseStoredCart } from '@/lib/commerce/cart-storage';
 
 export interface CartItem {
   id: string;
   productId: string;
+  variantId?: string;
   name: string;
   price: number;
   image: string;
@@ -22,9 +25,10 @@ interface CartContextType {
   openCart: () => void;
   closeCart: () => void;
   toggleCart: () => void;
-  addToCart: (item: Omit<CartItem, 'id' | 'quantity'>) => void;
+  addToCart: (item: Omit<CartItem, 'id' | 'quantity'>, quantity?: number) => void;
   removeFromCart: (id: string) => void;
   updateQuantity: (id: string, delta: number) => void;
+  updateCartPrices: (prices: Record<string, number>) => void;
   clearCart: (world?: 'clothing' | 'shoes') => void;
   clothingTotal: number;
   shoeTotal: number;
@@ -37,71 +41,50 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children, currentWorld }: { children: React.ReactNode; currentWorld: 'clothing' | 'shoes' }) {
-  const [clothingItems, setClothingItems] = useState<CartItem[]>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-      const savedClothing = localStorage.getItem('km_cart_clothing');
-      if (savedClothing) return JSON.parse(savedClothing);
-    } catch {
-      // fallback
-    }
-    return [];
-  });
-
-  const [shoeItems, setShoeItems] = useState<CartItem[]>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-      const savedShoes = localStorage.getItem('km_cart_shoes');
-      if (savedShoes) return JSON.parse(savedShoes);
-    } catch {
-      // fallback
-    }
-    return [];
-  });
-
+  const [clothingItems, setClothingItems] = useState<CartItem[]>([]);
+  const [shoeItems, setShoeItems] = useState<CartItem[]>([]);
+  const [ready, setReady] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const isMountedRef = useRef(false);
 
   useEffect(() => {
-    isMountedRef.current = true;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        setClothingItems(parseStoredCart(localStorage.getItem('km_cart_clothing'), 'clothing'));
+        setShoeItems(parseStoredCart(localStorage.getItem('km_cart_shoes'), 'shoes'));
+      } catch {}
+      setReady(true);
+    });
+    return () => { cancelled = true; };
   }, []);
 
-  // Save changes to localStorage
   useEffect(() => {
-    if (!isMountedRef.current) return;
-    try {
-      localStorage.setItem('km_cart_clothing', JSON.stringify(clothingItems));
-    } catch {
-      // ignore
-    }
-  }, [clothingItems]);
-
+    if (!ready) return;
+    try { localStorage.setItem('km_cart_clothing', JSON.stringify(clothingItems)); } catch {}
+  }, [clothingItems, ready]);
   useEffect(() => {
-    if (!isMountedRef.current) return;
-    try {
-      localStorage.setItem('km_cart_shoes', JSON.stringify(shoeItems));
-    } catch {
-      // ignore
-    }
-  }, [shoeItems]);
+    if (!ready) return;
+    try { localStorage.setItem('km_cart_shoes', JSON.stringify(shoeItems)); } catch {}
+  }, [shoeItems, ready]);
 
   const activeItems = currentWorld === 'shoes' ? shoeItems : clothingItems;
 
-  const addToCart = (item: Omit<CartItem, 'id' | 'quantity'>) => {
+  const addToCart = (item: Omit<CartItem, 'id' | 'quantity'>, quantity = 1) => {
+    const amount = Number.isInteger(quantity) ? Math.max(1, Math.min(MAX_CART_QUANTITY, quantity)) : 1;
     const isShoe = item.storeWorld === 'shoes';
     const updater = isShoe ? setShoeItems : setClothingItems;
 
     updater(prev => {
-      const existingIdx = prev.findIndex(p => p.productId === item.productId && p.size === item.size);
+      const existingIdx = prev.findIndex(p => item.variantId ? p.variantId === item.variantId : p.productId === item.productId && p.size === item.size);
       if (existingIdx > -1) {
-        const next = [...prev];
-        next[existingIdx].quantity += 1;
-        return next;
+        return prev.map((entry, index) => index === existingIdx
+          ? { ...entry, quantity: Math.min(MAX_CART_QUANTITY, entry.quantity + amount) } : entry);
       }
       const newItem: CartItem = {
         ...item,
         id: `${item.productId}-${item.size}-${Date.now()}`,
-        quantity: 1
+        quantity: amount
       };
       return [...prev, newItem];
     });
@@ -110,26 +93,25 @@ export function CartProvider({ children, currentWorld }: { children: React.React
   };
 
   const removeFromCart = (id: string) => {
-    if (currentWorld === 'shoes') {
-      setShoeItems(prev => prev.filter(item => item.id !== id));
-    } else {
-      setClothingItems(prev => prev.filter(item => item.id !== id));
-    }
+    setClothingItems(prev => prev.filter(item => item.id !== id));
+    setShoeItems(prev => prev.filter(item => item.id !== id));
   };
 
   const updateQuantity = (id: string, delta: number) => {
-    const updater = currentWorld === 'shoes' ? setShoeItems : setClothingItems;
-    updater(prev => {
-      return prev
-        .map(item => {
-          if (item.id === id) {
-            const newQty = item.quantity + delta;
-            return newQty > 0 ? { ...item, quantity: newQty } : null;
-          }
-          return item;
-        })
-        .filter(Boolean) as CartItem[];
+    const update = (prev: CartItem[]) => prev.flatMap(item => {
+      if (item.id !== id) return [item];
+      const quantity = item.quantity + delta;
+      return quantity > 0 ? [{ ...item, quantity: Math.min(MAX_CART_QUANTITY, quantity) }] : [];
     });
+    setClothingItems(update);
+    setShoeItems(update);
+  };
+
+  const updateCartPrices = (prices: Record<string, number>) => {
+    const update = (items: CartItem[]) => items.map(item =>
+      Number.isFinite(prices[item.id]) && prices[item.id] >= 0 ? { ...item, price: prices[item.id] } : item);
+    setClothingItems(update);
+    setShoeItems(update);
   };
 
   const clearCart = (targetWorld?: 'clothing' | 'shoes') => {
@@ -162,6 +144,7 @@ export function CartProvider({ children, currentWorld }: { children: React.React
         addToCart,
         removeFromCart,
         updateQuantity,
+        updateCartPrices,
         clearCart,
         clothingTotal,
         shoeTotal,
@@ -178,8 +161,11 @@ export function CartProvider({ children, currentWorld }: { children: React.React
 
 export function useCart() {
   const ctx = useContext(CartContext);
+  const hydrated = useHydrated();
   if (!ctx) {
     throw new Error('useCart must be used within CartProvider');
   }
+  if (!hydrated) return { ...ctx, clothingItems: [], shoeItems: [], activeItems: [], isCartOpen: false,
+    clothingTotal: 0, shoeTotal: 0, activeTotal: 0, clothingCount: 0, shoeCount: 0, activeCount: 0 };
   return ctx;
 }

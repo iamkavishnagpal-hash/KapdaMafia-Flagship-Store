@@ -1,0 +1,13 @@
+import { NextResponse } from 'next/server';
+import { hash, readBody, record, rpc, sameOrigin, token, uuid } from '@/lib/commerce/checkout-server';
+const reply = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+
+export async function POST(request: Request) {
+  if (!sameOrigin(request)) return reply({ error: 'Forbidden' }, 403);
+  let body: unknown;
+  try { body = await readBody(request); } catch { return reply({ error: 'Invalid request' }, 400); }
+  if (!record(body) || !uuid(body.key) || !token(body.trackingToken)) return reply({ error: 'Invalid reference' }, 400);
+  const result = await rpc('commerce_checkout_recover_v1', { p_key: body.key, p_hash: hash(body.trackingToken) });
+  if (!result.ok) return reply({ error: 'Recovery unavailable' }, 503);
+  return reply({ data: result.data });
+}
