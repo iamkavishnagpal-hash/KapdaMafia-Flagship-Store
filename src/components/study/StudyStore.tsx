@@ -74,6 +74,11 @@ export default function StudyStore({
   const [wish,setWish] = useState<string[]>([]);
   const [ready,setReady] = useState(false);
   const [query,setQuery] = useState('');
+  const [searchQuery,setSearchQuery] = useState('');
+  useEffect(()=>{
+    const timer=setTimeout(()=>setSearchQuery(query.trim().toLowerCase()),150);
+    return ()=>clearTimeout(timer);
+  },[query]);
   const [sort,setSort] = useState('featured');
   const [category,setCategory] = useState('all');
   const [sizeFilter,setSizeFilter] = useState('all');
@@ -203,15 +208,18 @@ export default function StudyStore({
   };
   const changeTheme=()=>setTheme(t=>t==='mafia'?'clean':'mafia');
   const activeProduct=p || catalogList[0];
+  const bagCount=bag.reduce((n,i)=>n+i.quantity,0);
+  const tickerItems=(shoe ? initialCms?.shoes_ticker || 'MEN’S FOOTWEAR • SHOES MAFIA' : initialCms?.clothing_ticker || 'INDIAN STREETWEAR • MEN’S CLOTHING')
+    .split('•').map(text=>text.trim()).filter(Boolean);
   const menuLinks=(slug:string,links?:readonly (readonly string[])[])=> <div className={styles.menuLinks}>
     {(links || [['Shop '+label(slug),slug]]).map(([name,id])=><a key={name} href={collectionLink(id)}>{name}</a>)}
   </div>;
   return <div ref={storeRef} className={styles.store} data-theme={theme}>
-    <div className={styles.ticker}><div>{[...(shoe?[initialCms?.shoes_ticker||'MEN’S FOOTWEAR • SHOES MAFIA']:[initialCms?.clothing_ticker||'INDIAN STREETWEAR • MEN’S CLOTHING']),...(shoe?[initialCms?.shoes_ticker||'MEN’S FOOTWEAR • SHOES MAFIA']:[initialCms?.clothing_ticker||'INDIAN STREETWEAR • MEN’S CLOTHING'])].map((x,i)=><span key={i}>{x}　 •　</span>)}</div></div>
+    <div className={styles.ticker}><div>{[...tickerItems,...tickerItems].map((text,i)=><span key={i}>{text}　 •　</span>)}</div></div>
     <header className={styles.header} data-transparent={page==='home'&&!scrolled}>
       <button className={styles.mobile} aria-label="Open menu" onClick={()=>{setMenu('');setPanel('menu');}}><Icon name="menu"/></button>
       <button className={styles.mobile} aria-label="Wishlist" onClick={()=>setPanel('wish')}><Icon name="heart"/></button>
-      <a className={styles.logo} href="/">{shoe?"SHOES":"KAPDA"} <b>MAFIA</b></a>
+      <a className={styles.logo} href={'/store/'+world}>{shoe?"SHOES":"KAPDA"} <b>MAFIA</b></a>
       <nav className={styles.desktop} aria-label="Shop navigation">{(shoe?[{label:'NEW FOOTWEAR',slug:'shoes'}]:brand.menus.filter(m=>m.slug!=='shoes')).map(m=><div className={styles.navItem} key={m.slug}>
         <a href={collectionLink(m.slug)}>{m.label}</a>
         {'links' in m && <div className={styles.mega}>{menuLinks(m.slug,m.links)}
@@ -224,7 +232,7 @@ export default function StudyStore({
         <button className={styles.desktop} onClick={changeTheme} aria-label="Switch colour theme"><Icon name="theme"/></button>
         <button onClick={()=>setPanel('search')} aria-label="Search"><Icon name="search"/></button>
         <button className={styles.desktop} onClick={()=>setPanel('wish')} aria-label="Wishlist"><Icon name="heart"/></button>
-        <button onClick={()=>setPanel('bag')} aria-label="Bag"><Icon name="bag"/><small>{bag.reduce((n,i)=>n+i.quantity,0)}</small></button>
+        <button onClick={()=>setPanel('bag')} aria-label="Bag"><Icon name="bag"/><small aria-live="polite" style={{visibility:ready?'visible':'hidden'}}>{ready?bagCount:''}</small></button>
       </div>
     </header>
     
@@ -308,8 +316,8 @@ export default function StudyStore({
           (shoe?[{label:'NEW FOOTWEAR',slug:'shoes'}]:brand.menus.filter(m=>m.slug!=='shoes')).map(m=>'links' in m?<button className={styles.row} key={m.slug} onClick={()=>setMenu(m.slug)}>{m.label} →</button>:<a className={styles.row} key={m.slug} href={collectionLink(m.slug)}>{m.label}</a>))}
         {panel==='menu' && !menu && <a className={styles.row} href={'/store/'+(shoe?'clothing':'shoes')}>Switch to {shoe?'Kapda Mafia':'Shoes Mafia'} ↗</a>}
         {panel==='search' && <><input autoFocus placeholder="Search products" value={query} onChange={e=>setQuery(e.target.value)}/>
-          {catalogList.filter(x=>(shoe?x.category==='shoes':x.category!=='shoes') && (x.name+' '+x.category).toLowerCase().includes(query.toLowerCase())).slice(0,10).map(x=><a className={styles.row} key={x.id} href={productLink(x)}>{x.name} · {money(x.price)}</a>)}</>}
-        {panel==='wish' && (wish.length?catalogList.filter(x=>wish.includes(x.id)).map(card):<p>No saved pieces yet.</p>)}
+          {catalogList.filter(x=>(shoe?x.category==='shoes':x.category!=='shoes') && (x.name+' '+x.category).toLowerCase().includes(searchQuery)).slice(0,10).map(x=><a className={styles.row+' '+styles.searchResult} key={x.id} href={productLink(x)}><img src={photo(x)} alt="" width="48" height="60" loading="lazy"/><span>{x.name} · {money(x.price)}</span></a>)}</>}
+        {panel==='wish' && (wish.length?catalogList.filter(x=>wish.includes(x.id)).map(card):<><p>No saved pieces yet.</p><a className={styles.primary} href="/collections/new">Explore Drops</a></>)}
         {panel==='filter' && <div className={styles.form}>
           <label>Category<select value={category} onChange={e=>setCategory(e.target.value)}><option value="all">All</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
           <label>Size<select value={sizeFilter} onChange={e=>setSizeFilter(e.target.value)}>{['all','S','M','L','XL','XXL','7','8','9','10','11'].map(s=><option key={s}>{s}</option>)}</select></label>
@@ -323,7 +331,7 @@ export default function StudyStore({
           <div className={styles.sizes}>{Object.keys(activeProduct.stock).map(s=><button key={s} disabled={!activeProduct.stock[s as keyof typeof activeProduct.stock]} onClick={()=>{setSize(s);close();}}>{s}</button>)}</div></>}
         {panel==='zoom' && <><img className={styles.zoom} src={view==='fit'?fitPhoto(activeProduct):photo(activeProduct,view)} alt={activeProduct.name}/></>}
         {panel==='bag' && <>
-          <p>{bag.length ? bag.reduce((n,i)=>n+i.quantity,0)+' items in your bag' : 'Your bag is empty.'}</p>
+          <p>{bagCount ? bagCount+' '+(bagCount===1?'item':'items')+' in your bag' : 'Your bag is empty.'}</p>
           {bag.map(i=>{const x=catalogList.find(v=>v.id===i.id);return x&&<div className={styles.bagItem} key={i.id+i.size}>
             <a href={productLink(x)}><img src={photo(x)} alt={x.name}/></a>
             <div><a href={productLink(x)}><b>{x.name}</b></a><p>Size {i.size} · {money(x.price*i.quantity)}</p>

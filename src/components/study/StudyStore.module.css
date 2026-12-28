@@ -9,7 +9,12 @@
 .ticker{height:30px;background:#090909;color:#fff;overflow:hidden;display:flex;align-items:center;font:bold 10px/1 Arial;letter-spacing:.06em}
 .ticker>div{display:flex;white-space:nowrap;width:max-content;animation:marquee 22s linear infinite}
 @keyframes marquee{to{transform:translateX(-50%)}}
-.header{position:sticky;top:0;z-index:5;height:80px;background:#101010;color:white;display:flex;align-items:center;gap:32px;padding:0 5%;border-bottom:1px solid #333}
+.header{--bg-header:#0a0a0ae6;--fg-header:#f5f0e6;position:sticky;top:0;z-index:5;height:80px;background:var(--bg-header);color:var(--fg-header);display:flex;align-items:center;gap:32px;padding:0 5%;border-bottom:1px solid var(--line)}
+.store[data-theme=clean] .header{--bg-header:#ffffffe6;--fg-header:#101010}
+.header[data-transparent=false]{background:var(--bg-header);color:var(--fg-header)}
+.searchResult{align-items:center;justify-content:flex-start;gap:12px}
+.searchResult img{width:48px;height:60px;object-fit:cover;flex-shrink:0}
+.actions small{display:inline-block;min-width:1.5ch;text-align:center}
 .header[data-transparent=true]{background:#151515d9}
 .logo{font-weight:900;font-size:23px;letter-spacing:-.07em;white-space:nowrap}
 .desktop{display:flex}
