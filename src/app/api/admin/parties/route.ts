@@ -3,7 +3,7 @@ import { requireAdmin } from '@/lib/os-db/api-guard';
 import { recordPayment, upsertParty } from '@/lib/os-db/repository';
 
 export async function POST(req: Request) {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin('parties.write');
   if ('response' in auth) return auth.response;
 
   try {
@@ -22,7 +22,7 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin('payments.record');
   if ('response' in auth) return auth.response;
 
   try {

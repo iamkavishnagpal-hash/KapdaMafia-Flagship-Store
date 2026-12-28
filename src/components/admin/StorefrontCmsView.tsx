@@ -1,49 +1,84 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, ExternalLink } from 'lucide-react';
 import type { BusinessProfileSettings, StorefrontCmsSettings } from '@/lib/os-db/types';
+import type { SiteStudioState } from '@/lib/os-db/site-studio';
 
 export default function StorefrontCmsView({
   cms,
   profile,
   onRefresh,
+  canDraft,
+  canPublish,
+  canManageBusiness,
 }: {
   cms: StorefrontCmsSettings;
   profile: BusinessProfileSettings;
   onRefresh: () => Promise<void>;
+  canDraft: boolean;
+  canPublish: boolean;
+  canManageBusiness: boolean;
 }) {
   const [cmsForm, setCmsForm] = useState<StorefrontCmsSettings>(cms);
   const [profForm, setProfForm] = useState<BusinessProfileSettings>(profile);
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState('');
+  const [site, setSite] = useState<SiteStudioState | null>(null);
+  const [previewWidth, setPreviewWidth] = useState<'desktop' | 'mobile'>('desktop');
 
-  async function saveAll(e: React.FormEvent) {
-    e.preventDefault();
+  useEffect(() => {
+    fetch('/api/admin/site', { cache: 'no-store' })
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error('Site Studio unavailable.')))
+      .then((payload: { site: SiteStudioState }) => { setSite(payload.site); setCmsForm(payload.site.draft); })
+      .catch((error: Error) => setSavedMsg(error.message));
+  }, []);
+
+  async function siteAction(action: 'draft' | 'publish' | 'rollback', revisionId?: string) {
+    if (!site) return;
     setSaving(true);
     setSavedMsg('');
-    await fetch('/api/admin/settings', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ storefrontCms: cmsForm }),
-    });
-    await fetch('/api/admin/settings', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ businessProfile: profForm }),
-    });
-    await onRefresh();
-    setSaving(false);
-    setSavedMsg('Storefront copy & GST business profile updated live.');
+    try {
+      const response = await fetch('/api/admin/site', {
+        method: action === 'draft' ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(action === 'draft'
+          ? { version: site.version, draft: cmsForm }
+          : { action, version: site.version, revisionId }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || 'Site update failed.');
+      setSite(payload.site);
+      setCmsForm(payload.site.draft);
+      if (action !== 'draft') await onRefresh();
+      setSavedMsg(action === 'draft' ? 'Draft saved. The public website has not changed.' : action === 'publish' ? 'Revision published to the storefront.' : 'Previous revision restored.');
+    } catch (error) { setSavedMsg(error instanceof Error ? error.message : 'Site update failed.'); }
+    finally { setSaving(false); }
+  }
+
+  async function saveBusinessProfile() {
+    setSaving(true);
+    setSavedMsg('');
+    try {
+      const response = await fetch('/api/admin/settings', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ businessProfile: profForm }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || 'Business settings update failed.');
+      await onRefresh();
+      setSavedMsg('Business profile saved. Confirm legal and GST details before invoicing.');
+    } catch (error) { setSavedMsg(error instanceof Error ? error.message : 'Business settings update failed.'); }
+    finally { setSaving(false); }
   }
 
   return (
-    <form onSubmit={saveAll} className="space-y-6 max-w-4xl">
+    <div className="space-y-6 max-w-5xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-white">Storefront CMS & Business Settings</h2>
+          <h2 className="text-xl font-bold text-white">BELLA Website Studio</h2>
           <p className="text-xs text-[#a1a1aa]">
-            Edit live hero headlines, tickers, store policies, and GST invoice details.
+            Edit storefront copy as a draft. The owner reviews and publishes each revision.
           </p>
         </div>
         <a
@@ -52,7 +87,7 @@ export default function StorefrontCmsView({
           rel="noreferrer"
           className="px-3.5 py-2 text-xs border border-[#27272a] text-white hover:border-white flex items-center gap-1.5"
         >
-          Preview Live Store <ExternalLink className="h-3.5 w-3.5" />
+          Open Published Store <ExternalLink className="h-3.5 w-3.5" />
         </a>
       </div>
 
@@ -63,7 +98,7 @@ export default function StorefrontCmsView({
       )}
 
       {/* Storefront CMS */}
-      <section className="bg-[#111114] border border-[#232329] p-5 space-y-4 text-xs">
+      <fieldset disabled={!canDraft || saving || !site} className="bg-[#111114] border border-[#232329] p-5 space-y-4 text-xs disabled:opacity-70">
         <h3 className="text-sm font-bold text-white border-b border-[#232329] pb-2">
           Storefront Hero & Announcements
         </h3>
@@ -117,10 +152,40 @@ export default function StorefrontCmsView({
             />
           </div>
         </div>
+      </fieldset>
+
+      <section className="bg-[#111114] border border-[#232329] p-5 space-y-4 text-xs">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-sm font-bold text-white">Draft copy preview</h3>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setPreviewWidth('desktop')} aria-pressed={previewWidth === 'desktop'} className="border border-[#3f3f46] px-2 py-1">Desktop</button>
+            <button type="button" onClick={() => setPreviewWidth('mobile')} aria-pressed={previewWidth === 'mobile'} className="border border-[#3f3f46] px-2 py-1">Mobile</button>
+          </div>
+        </div>
+        <div className={`${previewWidth === 'mobile' ? 'max-w-[390px]' : 'w-full'} mx-auto border border-[#3f3f46] bg-[#09090b] p-6 space-y-5`}>
+          <div className="border-b border-[#3f3f46] pb-3 text-[10px] tracking-widest text-[#a1a1aa]">{cmsForm.clothing_ticker}</div>
+          <p className="text-[#dc2626] uppercase tracking-widest">{cmsForm.clothing_eyebrow}</p>
+          <h4 className="text-3xl font-black text-white">{cmsForm.clothing_headline}</h4>
+          <p className="inline-block border border-white px-3 py-2 text-white">{cmsForm.clothing_cta}</p>
+          <div className="border-t border-[#3f3f46] pt-4 text-[#a1a1aa]">{cmsForm.shipping_note}</div>
+        </div>
+        <p className="text-[#a1a1aa]">Copy preview only. Open the published store for the full layout.</p>
       </section>
 
+      <div className="flex flex-wrap gap-3">
+        {canDraft && <button type="button" disabled={saving || !site} onClick={() => siteAction('draft')} className="bg-[#dc2626] text-white text-xs font-bold px-5 py-3 disabled:opacity-50">Save Draft</button>}
+        {canPublish && <button type="button" disabled={saving || !site} onClick={() => siteAction('publish')} className="border border-white text-white text-xs font-bold px-5 py-3 disabled:opacity-50">Publish Saved Draft</button>}
+      </div>
+      {canPublish && site && site.history.length > 0 && <section className="border border-[#232329] p-5 text-xs space-y-3">
+        <h3 className="font-bold text-white">Published revisions</h3>
+        {[...site.history].reverse().map((revision) => <div key={revision.id} className="flex justify-between gap-3 border-t border-[#232329] pt-2 text-[#a1a1aa]">
+          <span>{new Date(revision.publishedAt).toLocaleString('en-IN')} · {revision.content.clothing_headline}</span>
+          <button type="button" disabled={saving} onClick={() => siteAction('rollback', revision.id)} className="text-white underline">Restore</button>
+        </div>)}
+      </section>}
+
       {/* GST Business Profile */}
-      <section className="bg-[#111114] border border-[#232329] p-5 space-y-4 text-xs">
+      {canManageBusiness && <section className="bg-[#111114] border border-[#232329] p-5 space-y-4 text-xs">
         <h3 className="text-sm font-bold text-white border-b border-[#232329] pb-2">
           Business & GST Tax Invoice Profile
         </h3>
@@ -183,16 +248,11 @@ export default function StorefrontCmsView({
             className="w-full bg-[#09090b] border border-[#27272a] px-3 py-2 text-white"
           />
         </div>
-      </section>
+      </section>}
 
-      <button
-        type="submit"
-        disabled={saving}
-        className="bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs font-bold px-6 py-3 flex items-center gap-2 cursor-pointer"
-      >
-        <Check className="h-4 w-4" />
-        {saving ? 'Saving…' : 'Save & Publish Live Changes'}
-      </button>
-    </form>
+      {canManageBusiness && <button type="button" onClick={saveBusinessProfile} disabled={saving} className="border border-[#3f3f46] text-white text-xs font-bold px-6 py-3 flex items-center gap-2 disabled:opacity-50">
+        <Check className="h-4 w-4" /> Save Business Profile
+      </button>}
+    </div>
   );
 }

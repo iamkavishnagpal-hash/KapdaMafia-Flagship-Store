@@ -1,7 +1,8 @@
 import crypto from 'crypto';
 import { dbAll, dbExec, dbOne } from './client';
 import { computeGstBill, type BillLineInput } from './gst';
-import { DEFAULT_BUSINESS_PROFILE, DEFAULT_STOREFRONT_CMS } from './seed';
+import { DEFAULT_BUSINESS_PROFILE } from './seed';
+import { getPublishedSiteCms } from './site-studio';
 import type {
   BusinessProfileSettings,
   DocType,
@@ -129,10 +130,7 @@ export async function saveBusinessProfile(patch: Partial<BusinessProfileSettings
 }
 
 export async function getStorefrontCms(): Promise<StorefrontCmsSettings> {
-  const row = await dbOne<{ value_json: string }>('SELECT value_json FROM os_settings WHERE key = ?', [
-    'storefront_cms',
-  ]);
-  return { ...DEFAULT_STOREFRONT_CMS, ...parseJson<Partial<StorefrontCmsSettings>>(row?.value_json, {}) };
+  return getPublishedSiteCms();
 }
 
 export async function saveStorefrontCms(patch: Partial<StorefrontCmsSettings>): Promise<StorefrontCmsSettings> {

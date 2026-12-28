@@ -3,7 +3,7 @@ import { requireAdmin } from '@/lib/os-db/api-guard';
 import { createExpense, createPurchase } from '@/lib/os-db/repository';
 
 export async function POST(req: Request) {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin('purchases.write');
   if ('response' in auth) return auth.response;
 
   try {

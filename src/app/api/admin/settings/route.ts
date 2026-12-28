@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/os-db/api-guard';
-import { saveBusinessProfile, saveStorefrontCms } from '@/lib/os-db/repository';
+import { saveBusinessProfile } from '@/lib/os-db/repository';
 
 export async function POST(req: Request) {
   const auth = await requireAdmin();
@@ -9,12 +9,14 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     if (body?.businessProfile) {
+      if (auth.session.role !== 'owner' && auth.session.role !== 'manager') {
+        return NextResponse.json({ error: 'Business settings require owner or manager access.' }, { status: 403 });
+      }
       const businessProfile = await saveBusinessProfile(body.businessProfile);
       return NextResponse.json({ businessProfile });
     }
     if (body?.storefrontCms) {
-      const storefrontCms = await saveStorefrontCms(body.storefrontCms);
-      return NextResponse.json({ storefrontCms });
+      return NextResponse.json({ error: 'Use Site Studio draft and owner publish.' }, { status: 410 });
     }
     return NextResponse.json({ error: 'No settings payload provided.' }, { status: 400 });
   } catch (err) {

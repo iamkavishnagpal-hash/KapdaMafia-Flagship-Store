@@ -210,7 +210,7 @@ export interface OsUser {
   id: string;
   name: string;
   email: string;
-  role: 'owner' | 'manager' | 'cashier';
+  role: import('./permissions').OsRole;
   active: boolean;
   created_at: string;
 }

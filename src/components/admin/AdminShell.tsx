@@ -27,6 +27,7 @@ import PartiesView from './PartiesView';
 import PurchasesExpensesView from './PurchasesExpensesView';
 import ReportsView from './ReportsView';
 import StorefrontCmsView from './StorefrontCmsView';
+import TeamAccessView from './TeamAccessView';
 import type {
   BusinessProfileSettings,
   OsExpense,
@@ -36,7 +37,9 @@ import type {
   OsProduct,
   OsPurchase,
   StorefrontCmsSettings,
+  OsUser,
 } from '@/lib/os-db/types';
+import type { OsPermission } from '@/lib/os-db/permissions';
 
 type TabKey =
   | 'overview'
@@ -47,10 +50,12 @@ type TabKey =
   | 'parties'
   | 'purchases'
   | 'reports'
-  | 'settings';
+  | 'settings'
+  | 'team';
 
 interface BootstrapData {
   user: { name: string; email: string; role: string };
+  permissions: OsPermission[];
   dbStatus: { driver: string; persistent: boolean; label: string };
   products: OsProduct[];
   invoices: OsInvoice[];
@@ -58,20 +63,22 @@ interface BootstrapData {
   purchases: OsPurchase[];
   expenses: OsExpense[];
   payments: OsPayment[];
-  businessProfile: BusinessProfileSettings;
-  storefrontCms: StorefrontCmsSettings;
+  businessProfile: BusinessProfileSettings | null;
+  storefrontCms: StorefrontCmsSettings | null;
+  users: OsUser[];
 }
 
-const NAV_ITEMS: Array<{ key: TabKey; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { key: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { key: 'pos', label: 'POS & GST Billing', icon: Receipt },
-  { key: 'invoices', label: 'Sales & Invoices', icon: FileText },
-  { key: 'orders', label: 'Online Orders', icon: ShoppingBag },
-  { key: 'products', label: 'Products & Catalog', icon: Package },
-  { key: 'parties', label: 'Parties & Khata', icon: Users },
-  { key: 'purchases', label: 'Purchases & Expenses', icon: Wallet },
-  { key: 'reports', label: 'Reports & GSTR-1', icon: BarChart3 },
-  { key: 'settings', label: 'Storefront & Settings', icon: Settings },
+const NAV_ITEMS: Array<{ key: TabKey; label: string; icon: React.ComponentType<{ className?: string }>; permission: OsPermission }> = [
+  { key: 'overview', label: 'Overview', icon: LayoutDashboard, permission: 'dashboard.read' },
+  { key: 'pos', label: 'POS & GST Billing', icon: Receipt, permission: 'sales.create' },
+  { key: 'invoices', label: 'Sales & Invoices', icon: FileText, permission: 'sales.read' },
+  { key: 'orders', label: 'Online Orders', icon: ShoppingBag, permission: 'sales.read' },
+  { key: 'products', label: 'Products & Catalog', icon: Package, permission: 'catalog.write' },
+  { key: 'parties', label: 'Parties & Khata', icon: Users, permission: 'parties.read' },
+  { key: 'purchases', label: 'Purchases & Expenses', icon: Wallet, permission: 'purchases.read' },
+  { key: 'reports', label: 'Reports & GSTR-1', icon: BarChart3, permission: 'reports.read' },
+  { key: 'settings', label: 'Website Studio & Settings', icon: Settings, permission: 'site.read' },
+  { key: 'team', label: 'Team & Access', icon: Users, permission: 'team.manage' },
 ];
 
 export default function AdminShell({ initialAuthenticated }: { initialAuthenticated: boolean }) {
@@ -100,9 +107,9 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
   }, []);
 
   useEffect(() => {
-    if (authed) {
-      loadData();
-    }
+    if (!authed) return;
+    const timer = setTimeout(() => { void loadData(); }, 0);
+    return () => clearTimeout(timer);
   }, [authed, loadData]);
 
   async function handleLogout() {
@@ -143,6 +150,7 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
       .filter(([, count]) => count <= p.low_stock_threshold)
       .map(([size, count]) => ({ id: p.id, name: p.name, size, count }))
   );
+  const can = (permission: OsPermission) => data.permissions.includes(permission);
 
   return (
     <div className="min-h-screen bg-[#08080a] text-[#f4f4f5] flex flex-col md:flex-row">
@@ -171,7 +179,7 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
         </div>
 
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {NAV_ITEMS.map((item) => {
+          {NAV_ITEMS.filter((item) => can(item.permission)).map((item) => {
             const Icon = item.icon;
             const active = tab === item.key;
             return (
@@ -242,60 +250,61 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <button
+                {can('sales.create') && <button
                   onClick={() => setTab('pos')}
                   className="bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs font-bold px-4 py-2.5 cursor-pointer"
                 >
                   + New GST Bill (POS)
-                </button>
-                <button
+                </button>}
+                {can('catalog.write') && <button
                   onClick={() => setTab('products')}
                   className="bg-[#1c1c21] hover:bg-[#27272a] border border-[#27272a] text-white text-xs font-semibold px-4 py-2.5 cursor-pointer"
                 >
                   + Publish Product
-                </button>
+                </button>}
               </div>
             </div>
 
             {/* KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-[#111114] border border-[#232329] p-4">
+              {can('sales.read') && <div className="bg-[#111114] border border-[#232329] p-4">
                 <p className="text-[10px] uppercase tracking-wider text-[#a1a1aa]">Today&apos;s Sales</p>
                 <p className="text-2xl font-black text-white mt-1 tabular-nums">
                   ₹{todaySales.toLocaleString('en-IN')}
                 </p>
                 <p className="text-[11px] text-[#71717a] mt-1">Total: ₹{totalSales.toLocaleString('en-IN')}</p>
-              </div>
-              <div className="bg-[#111114] border border-[#232329] p-4">
+              </div>}
+              {can('parties.read') && <div className="bg-[#111114] border border-[#232329] p-4">
                 <p className="text-[10px] uppercase tracking-wider text-[#a1a1aa]">To Collect (Khata)</p>
                 <p className="text-2xl font-black text-emerald-400 mt-1 tabular-nums">
                   ₹{toCollect.toLocaleString('en-IN')}
                 </p>
                 <p className="text-[11px] text-[#71717a] mt-1">{data.parties.length} active parties</p>
-              </div>
-              <div className="bg-[#111114] border border-[#232329] p-4">
+              </div>}
+              {can('sales.read') && <div className="bg-[#111114] border border-[#232329] p-4">
                 <p className="text-[10px] uppercase tracking-wider text-[#a1a1aa]">Pending Online Orders</p>
                 <p className="text-2xl font-black text-amber-300 mt-1 tabular-nums">{pendingOrders.length}</p>
                 <p className="text-[11px] text-[#71717a] mt-1">Ready for pack & dispatch</p>
-              </div>
-              <div className="bg-[#111114] border border-[#232329] p-4">
+              </div>}
+              {can('catalog.read') && <div className="bg-[#111114] border border-[#232329] p-4">
                 <p className="text-[10px] uppercase tracking-wider text-[#a1a1aa]">Live Catalog</p>
                 <p className="text-2xl font-black text-white mt-1 tabular-nums">
                   {data.products.filter((p) => p.status === 'published').length} / {data.products.length}
                 </p>
                 <p className="text-[11px] text-[#71717a] mt-1">Published SKUs on storefront</p>
-              </div>
+              </div>}
             </div>
 
             {/* Low Stock + Recent Activity */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              {can('catalog.read') &&
               <div className="bg-[#111114] border border-[#232329] p-4">
                 <div className="flex items-center justify-between border-b border-[#232329] pb-2.5 mb-3">
                   <h3 className="text-sm font-bold text-white flex items-center gap-2">
                     <AlertTriangle className="h-4 w-4 text-amber-400" />
                     Low Stock Alerts ({lowStockItems.length})
                   </h3>
-                  <button onClick={() => setTab('products')} className="text-[11px] text-[#a1a1aa] hover:text-white cursor-pointer">
+                  <button onClick={() => setTab(can('catalog.write') ? 'products' : 'overview')} disabled={!can('catalog.write')} className="text-[11px] text-[#a1a1aa] hover:text-white cursor-pointer disabled:opacity-50">
                     Manage →
                   </button>
                 </div>
@@ -311,9 +320,9 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
                     </div>
                   ))}
                 </div>
-              </div>
+              </div>}
 
-              <div className="bg-[#111114] border border-[#232329] p-4">
+              {can('sales.read') && <div className="bg-[#111114] border border-[#232329] p-4">
                 <div className="flex items-center justify-between border-b border-[#232329] pb-2.5 mb-3">
                   <h3 className="text-sm font-bold text-white">Recent Invoices & Online Orders</h3>
                   <button onClick={() => setTab('invoices')} className="text-[11px] text-[#a1a1aa] hover:text-white cursor-pointer">
@@ -341,12 +350,12 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
                     ))
                   )}
                 </div>
-              </div>
+              </div>}
             </div>
           </div>
         )}
 
-        {tab === 'pos' && (
+        {tab === 'pos' && can('sales.create') && data.businessProfile && (
           <PosBillingView
             products={data.products}
             parties={data.parties}
@@ -354,17 +363,17 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
             onRefresh={loadData}
           />
         )}
-        {tab === 'invoices' && (
+        {tab === 'invoices' && can('sales.read') && data.businessProfile && (
           <InvoicesView invoices={data.invoices} profile={data.businessProfile} onRefresh={loadData} />
         )}
-        {tab === 'orders' && (
+        {tab === 'orders' && can('sales.read') && data.businessProfile && (
           <OrdersView invoices={data.invoices} profile={data.businessProfile} onRefresh={loadData} />
         )}
-        {tab === 'products' && <ProductsCmsView products={data.products} onRefresh={loadData} />}
-        {tab === 'parties' && (
+        {tab === 'products' && can('catalog.write') && <ProductsCmsView products={data.products} onRefresh={loadData} />}
+        {tab === 'parties' && can('parties.read') && (
           <PartiesView parties={data.parties} payments={data.payments} onRefresh={loadData} />
         )}
-        {tab === 'purchases' && (
+        {tab === 'purchases' && can('purchases.read') && (
           <PurchasesExpensesView
             purchases={data.purchases}
             expenses={data.expenses}
@@ -373,7 +382,7 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
             onRefresh={loadData}
           />
         )}
-        {tab === 'reports' && (
+        {tab === 'reports' && can('reports.read') && (
           <ReportsView
             invoices={data.invoices}
             products={data.products}
@@ -381,9 +390,12 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
             expenses={data.expenses}
           />
         )}
-        {tab === 'settings' && (
-          <StorefrontCmsView cms={data.storefrontCms} profile={data.businessProfile} onRefresh={loadData} />
+        {tab === 'settings' && can('site.read') && data.storefrontCms && data.businessProfile && (
+          <StorefrontCmsView cms={data.storefrontCms} profile={data.businessProfile} onRefresh={loadData}
+            canDraft={can('site.draft')} canPublish={data.user.role === 'owner' && can('site.publish')}
+            canManageBusiness={can('business.settings')} />
         )}
+        {tab === 'team' && can('team.manage') && <TeamAccessView users={data.users} onRefresh={loadData} />}
       </main>
     </div>
   );

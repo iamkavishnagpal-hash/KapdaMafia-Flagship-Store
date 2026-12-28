@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
+import type { OsRole } from './permissions';
 
 export const SESSION_COOKIE = 'km_os_session';
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
@@ -8,7 +9,7 @@ export interface AdminSession {
   userId: string;
   email: string;
   name: string;
-  role: 'owner' | 'manager' | 'cashier';
+  role: OsRole;
   exp: number;
 }
 

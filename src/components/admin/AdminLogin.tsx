@@ -94,12 +94,6 @@ export default function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
           </button>
         </form>
 
-        <div className="mt-6 pt-5 border-t border-[#232329] text-xs text-[#71717a] space-y-1">
-          <p className="text-[#a1a1aa] font-medium">Default Credentials (change in Settings):</p>
-          <p>Owner: <code className="text-[#e4e4e7]">owner@kapdamafia.in</code> / <code className="text-[#e4e4e7]">admin123</code></p>
-          <p>Cashier: <code className="text-[#e4e4e7]">cashier@kapdamafia.in</code> / <code className="text-[#e4e4e7]">pos123</code></p>
-        </div>
-
         <div className="mt-4 text-center">
           <a href="/store/clothing" className="text-xs text-[#a1a1aa] hover:text-white underline">
             ← Back to Live Storefront

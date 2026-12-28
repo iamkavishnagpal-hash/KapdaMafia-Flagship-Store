@@ -5,7 +5,7 @@ import path from 'path';
 import crypto from 'crypto';
 
 export async function POST(req: Request) {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin('media.upload');
   if ('response' in auth) return auth.response;
 
   try {

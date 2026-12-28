@@ -3,7 +3,7 @@ import { requireAdmin } from '@/lib/os-db/api-guard';
 import { adjustProductStock, deleteProduct, upsertProduct } from '@/lib/os-db/repository';
 
 export async function POST(req: Request) {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin('catalog.write');
   if ('response' in auth) return auth.response;
 
   try {
@@ -22,7 +22,7 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin('stock.adjust');
   if ('response' in auth) return auth.response;
 
   try {
@@ -50,7 +50,7 @@ export async function PATCH(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin('catalog.write');
   if ('response' in auth) return auth.response;
 
   const { searchParams } = new URL(req.url);
