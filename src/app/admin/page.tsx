@@ -3,7 +3,7 @@ import { getAdminSession } from '@/lib/os-db/auth';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Kapda Mafia OS | Admin, POS & GST Billing',
+  title: 'BELLA Business OS | Kapda Mafia',
   robots: { index: false, follow: false },
 };
 

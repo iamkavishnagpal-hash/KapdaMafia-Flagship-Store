@@ -63,10 +63,19 @@ async function main() {
   const cleaned = await request('/api/admin/site', { method: 'POST', cookie: owner, body: { action: 'publish', version: cleanup.json.site.version } });
   assert.equal(cleaned.status, 200);
   assert.equal((await request('/api/storefront/catalog?world=clothing')).json.cms.clothing_headline, original);
+  const importResult = await request('/api/admin/products/bulk', { method: 'POST', cookie: owner, body: {
+    products: [{ name: `Synthetic import ${Date.now()}`, world: 'clothing', price: 100, stock: { M: 99 }, status: 'published' }],
+  } });
+  assert.equal(importResult.status, 200, JSON.stringify(importResult.json));
+  assert.equal(importResult.json.products[0].status, 'draft');
+  assert.deepEqual(importResult.json.products[0].stock, {});
+  assert.equal((await request('/api/admin/products?id=' + encodeURIComponent(importResult.json.products[0].id), { method: 'DELETE', cookie: owner })).status, 200);
+  const afterArchive = await request('/api/admin/bootstrap', { cookie: owner });
+  assert.equal(afterArchive.json.products.find((product) => product.id === importResult.json.products[0].id).status, 'archived');
   const disabled = await request('/api/admin/team', { method: 'PATCH', cookie: owner, body: { id: staff.json.user.id, active: false } });
   assert.equal(disabled.status, 200);
   assert.equal((await request('/api/admin/site', { cookie: editor })).status, 401);
-  console.log('PASS: role filtering, owner-only publishing, draft isolation, version conflict, rollback, immediate revocation');
+  console.log('PASS: role filtering, owner-only publishing, draft isolation, version conflict, rollback, archive, safe draft import, immediate revocation');
 }
 
 module.exports = { main };

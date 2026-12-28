@@ -5,6 +5,7 @@ import { DEFAULT_BUSINESS_PROFILE } from './seed';
 import { getPublishedSiteCms } from './site-studio';
 import type {
   BusinessProfileSettings,
+  DataReadiness,
   DocType,
   FulfillmentStatus,
   InvoiceItem,
@@ -110,6 +111,12 @@ function mapInvoice(row: Record<string, unknown>): OsInvoice {
 
 // ─── SETTINGS ───────────────────────────────────────────────────────────────
 
+export async function getDataReadiness(): Promise<DataReadiness> {
+  const row = await dbOne<{ value_json: string }>('SELECT value_json FROM os_settings WHERE key = ?', ['data_readiness']);
+  const saved = parseJson<Partial<DataReadiness>>(row?.value_json, {});
+  return { catalog: saved.catalog === true, tax: saved.tax === true, accounting: saved.accounting === true };
+}
+
 export async function getBusinessProfile(): Promise<BusinessProfileSettings> {
   const row = await dbOne<{ value_json: string }>('SELECT value_json FROM os_settings WHERE key = ?', [
     'business_profile',
@@ -200,9 +207,9 @@ export async function upsertProduct(input: Partial<OsProduct> & { name: string }
     image_url: input.image_url ?? existing?.image_url ?? '',
     fit_image_url: input.fit_image_url ?? existing?.fit_image_url ?? '',
     gallery: input.gallery ?? existing?.gallery ?? [],
-    stock: input.stock ?? existing?.stock ?? { S: 5, M: 5, L: 5, XL: 5 },
+    stock: input.stock ?? existing?.stock ?? {},
     low_stock_threshold: Number(input.low_stock_threshold ?? existing?.low_stock_threshold ?? 3),
-    status: input.status ?? existing?.status ?? 'published',
+    status: input.status ?? existing?.status ?? 'draft',
     featured: input.featured ?? existing?.featured ?? false,
     created_at: existing?.created_at ?? now,
     updated_at: now,

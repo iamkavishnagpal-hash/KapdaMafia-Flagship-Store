@@ -1,38 +1,28 @@
 'use client';
 
 import { Download } from 'lucide-react';
-import type { OsExpense, OsInvoice, OsProduct, OsPurchase } from '@/lib/os-db/types';
+import type { DataReadiness, OsExpense, OsInvoice, OsProduct, OsPurchase } from '@/lib/os-db/types';
 
 export default function ReportsView({
   invoices,
   products,
   purchases,
   expenses,
+  readiness,
 }: {
   invoices: OsInvoice[];
   products: OsProduct[];
   purchases: OsPurchase[];
   expenses: OsExpense[];
+  readiness: DataReadiness;
 }) {
   const taxInvoices = invoices.filter((i) => i.doc_type === 'tax_invoice' && i.fulfillment_status !== 'cancelled');
   const totalSales = taxInvoices.reduce((s, i) => s + i.grand_total, 0);
   const totalTaxable = taxInvoices.reduce((s, i) => s + i.taxable_amount, 0);
   const totalGstOut = taxInvoices.reduce((s, i) => s + i.cgst_total + i.sgst_total + i.igst_total, 0);
   const totalInputGst = purchases.reduce((s, p) => s + (p.gst_total || 0), 0);
-  const netGstPayable = Math.max(0, totalGstOut - totalInputGst);
   const totalExpenses = expenses.reduce((s, e) => s + e.amount, 0);
   const totalPurchases = purchases.reduce((s, p) => s + p.grand_total, 0);
-
-  const estimatedCogs = taxInvoices.reduce((sum, inv) => {
-    return (
-      sum +
-      inv.items.reduce((s, it) => {
-        const prod = products.find((p) => p.id === it.product_id);
-        return s + (prod?.cost_price || Math.round(it.unit_price * 0.48)) * it.qty;
-      }, 0)
-    );
-  }, 0);
-  const netProfit = totalTaxable - estimatedCogs - totalExpenses;
 
   const stockValuationCost = products.reduce((s, p) => {
     const qty = Object.values(p.stock || {}).reduce((a, b) => a + Number(b || 0), 0);
@@ -91,7 +81,7 @@ export default function ReportsView({
         <div>
           <h2 className="text-xl font-bold text-white">GST & Financial Reports</h2>
           <p className="text-xs text-[#a1a1aa]">
-            GSTR-1 HSN summary, Profit & Loss snapshot, and live inventory valuation.
+            Recorded figures only. Tax filing, profit and stock valuation require reconciliation.
           </p>
         </div>
         <button
@@ -123,11 +113,14 @@ export default function ReportsView({
           </p>
         </div>
         <div className="bg-[#111114] border border-[#232329] p-4">
-          <p className="text-[10px] uppercase tracking-wider text-[#a1a1aa]">Stock Valuation (Retail)</p>
-          <p className="text-2xl font-black text-emerald-400 mt-1 tabular-nums">
-            ₹{stockValuationRetail.toLocaleString('en-IN')}
-          </p>
-          <p className="text-[11px] text-[#71717a] mt-1">Cost Value: ₹{stockValuationCost.toLocaleString('en-IN')}</p>
+          <p className="text-[10px] uppercase tracking-wider text-[#a1a1aa]">Catalog stock · list value</p>
+          {readiness.catalog ? <>
+            <p className="text-2xl font-black text-emerald-400 mt-1 tabular-nums">₹{stockValuationRetail.toLocaleString('en-IN')}</p>
+            <p className="text-[11px] text-[#a1a1aa] mt-1">Recorded item cost: ₹{stockValuationCost.toLocaleString('en-IN')} · not a GL valuation</p>
+          </> : <>
+            <p className="text-sm font-semibold text-amber-200 mt-2">Awaiting stock verification</p>
+            <p className="text-[11px] text-[#a1a1aa] mt-1">Opening quantities and costs need owner reconciliation.</p>
+          </>}
         </div>
       </div>
 
@@ -135,31 +128,23 @@ export default function ReportsView({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="bg-[#111114] border border-[#232329] p-4 space-y-2 text-xs">
           <h3 className="text-sm font-bold text-white border-b border-[#232329] pb-2">
-            Profit & Loss Statement (Estimated)
+            Profit & Loss · pending ledger
           </h3>
           <div className="flex justify-between">
             <span className="text-[#a1a1aa]">Net Sales (Excl. GST)</span>
             <span className="text-white font-semibold tabular-nums">₹{totalTaxable.toFixed(2)}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-[#a1a1aa]">Less: Cost of Goods Sold (COGS)</span>
-            <span className="text-red-400 tabular-nums">−₹{estimatedCogs.toFixed(2)}</span>
-          </div>
+          <div className="flex justify-between"><span className="text-[#a1a1aa]">Cost of Goods Sold</span><span className="text-amber-200">Needs posted COGS ledger</span></div>
           <div className="flex justify-between">
             <span className="text-[#a1a1aa]">Less: Shop Expenses</span>
             <span className="text-red-400 tabular-nums">−₹{totalExpenses.toFixed(2)}</span>
           </div>
-          <div className="flex justify-between border-t border-[#232329] pt-2 text-sm font-black">
-            <span className="text-white">Net Profit</span>
-            <span className={netProfit >= 0 ? 'text-emerald-400 tabular-nums' : 'text-red-400 tabular-nums'}>
-              ₹{netProfit.toFixed(2)}
-            </span>
-          </div>
+          <div className="flex justify-between border-t border-[#232329] pt-2 text-sm font-black"><span className="text-white">Net Profit</span><span className="text-amber-200">Not available</span></div>
         </div>
 
         <div className="bg-[#111114] border border-[#232329] p-4 space-y-2 text-xs">
           <h3 className="text-sm font-bold text-white border-b border-[#232329] pb-2">
-            GSTR-3B & ITC Reconciliation
+            GST working view · not filing-ready
           </h3>
           <div className="flex justify-between">
             <span className="text-[#a1a1aa]">Output GST (Sales)</span>
@@ -171,8 +156,9 @@ export default function ReportsView({
           </div>
           <div className="flex justify-between border-t border-[#232329] pt-2 text-sm font-black">
             <span className="text-white">Net GST Payable</span>
-            <span className="text-amber-300 tabular-nums">₹{netGstPayable.toFixed(2)}</span>
+            <span className="text-amber-200">Needs tax review</span>
           </div>
+          {!readiness.tax && <p className="text-[11px] text-amber-200">Legal entity, GST registration and input credit eligibility have not been verified.</p>}
         </div>
       </div>
 

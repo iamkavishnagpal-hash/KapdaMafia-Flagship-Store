@@ -195,6 +195,12 @@ export interface BusinessProfileSettings {
   terms_and_conditions: string;
 }
 
+export interface DataReadiness {
+  catalog: boolean;
+  tax: boolean;
+  accounting: boolean;
+}
+
 export interface StorefrontCmsSettings {
   clothing_ticker: string;
   shoes_ticker: string;

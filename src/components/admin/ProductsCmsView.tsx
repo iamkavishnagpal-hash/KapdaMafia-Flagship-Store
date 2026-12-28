@@ -72,20 +72,20 @@ export default function ProductsCmsView({
       name: '',
       world: 'clothing',
       category: 'tees',
-      price: 1490,
-      mrp: 1990,
-      cost_price: 700,
-      hsn_code: '6109',
-      gst_rate: 5,
-      gsm: '280 GSM',
-      fabric: '100% Combed Loopback Cotton',
-      fit: 'Boxy Drop-Shoulder',
-      care: 'Cold machine wash inside out.',
-      shipping: 'Dispatched within 24–48 hrs.',
+      price: 0,
+      mrp: 0,
+      cost_price: 0,
+      hsn_code: '',
+      gst_rate: 0,
+      gsm: '',
+      fabric: '',
+      fit: '',
+      care: '',
+      shipping: '',
       image_url: '',
-      stock: { S: 5, M: 8, L: 8, XL: 6, XXL: 4 },
+      stock: {},
       low_stock_threshold: 3,
-      status: 'published',
+      status: 'draft',
       featured: false,
     });
   }
@@ -121,7 +121,7 @@ export default function ProductsCmsView({
       if (!res.ok) throw new Error(data.error || 'Failed to save product');
       await onRefresh();
       setEditing(null);
-      setMsg('Product saved & synced to live storefront.');
+      setMsg(data.product?.status === 'published' ? 'Published product updated.' : 'Product saved as draft.');
     } catch (err) {
       setMsg(err instanceof Error ? err.message : 'Save failed');
     } finally {
@@ -130,7 +130,7 @@ export default function ProductsCmsView({
   }
 
   async function handleDelete(id: string) {
-    if (!confirm('Delete this product permanently?')) return;
+    if (!confirm('Archive this product? It will be removed from the published catalog.')) return;
     await fetch('/api/admin/products?id=' + encodeURIComponent(id), { method: 'DELETE' });
     await onRefresh();
   }
@@ -153,7 +153,7 @@ export default function ProductsCmsView({
         <div>
           <h2 className="text-xl font-bold text-white">Products & Storefront Catalog</h2>
           <p className="text-xs text-[#a1a1aa]">
-            Publish, edit, and manage stock across Kapda Mafia & Shoes Mafia. Changes go live immediately.
+            Edit the catalog for Kapda Mafia and Shoes Mafia. New products start as drafts; stock requires verification.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -321,7 +321,7 @@ export default function ProductsCmsView({
                       </button>
                       <button
                         onClick={() => handleDelete(p.id)}
-                        title="Delete product"
+                        title="Archive product"
                         className="p-1.5 text-red-400 hover:text-red-300 border border-[#27272a] cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -411,7 +411,7 @@ export default function ProductsCmsView({
                     const w = e.target.value as WorldType;
                     const defaultSizes = w === 'shoes' ? SHOE_SIZES : APPAREL_SIZES;
                     const nextStock: Record<string, number> = {};
-                    defaultSizes.forEach((s) => (nextStock[s] = editing.stock?.[s] ?? 5));
+                    defaultSizes.forEach((s) => (nextStock[s] = editing.stock?.[s] ?? 0));
                     setEditing({
                       ...editing,
                       world: w,

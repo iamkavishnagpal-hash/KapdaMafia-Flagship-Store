@@ -30,6 +30,7 @@ import StorefrontCmsView from './StorefrontCmsView';
 import TeamAccessView from './TeamAccessView';
 import type {
   BusinessProfileSettings,
+  DataReadiness,
   OsExpense,
   OsInvoice,
   OsParty,
@@ -66,6 +67,7 @@ interface BootstrapData {
   businessProfile: BusinessProfileSettings | null;
   storefrontCms: StorefrontCmsSettings | null;
   users: OsUser[];
+  dataReadiness: DataReadiness;
 }
 
 const NAV_ITEMS: Array<{ key: TabKey; label: string; icon: React.ComponentType<{ className?: string }>; permission: OsPermission }> = [
@@ -125,7 +127,7 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
   if (loading && !data) {
     return (
       <div className="min-h-screen bg-[#08080a] text-white flex items-center justify-center text-sm">
-        Loading Kapda Mafia Live OS…
+        Opening BELLA Business OS…
       </div>
     );
   }
@@ -156,8 +158,8 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
     <div className="min-h-screen bg-[#08080a] text-[#f4f4f5] flex flex-col md:flex-row">
       {/* Mobile Header */}
       <div className="md:hidden flex items-center justify-between px-4 py-3 border-b border-[#232329] bg-[#111114]">
-        <div className="font-bold tracking-wider text-sm">KAPDA MAFIA OS</div>
-        <button onClick={() => setMobileNav(!mobileNav)} className="p-1.5 text-white">
+        <div className="font-bold tracking-[0.2em] text-sm text-[#ead5b7]">BELLA <span className="text-white/50 text-[10px]">OS</span></div>
+        <button aria-label={mobileNav ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileNav} onClick={() => setMobileNav(!mobileNav)} className="p-2 text-white">
           {mobileNav ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
@@ -168,14 +170,19 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
           mobileNav ? 'flex flex-col' : 'hidden'
         } md:flex md:w-64 md:flex-col md:sticky md:top-0 md:h-screen md:shrink-0 border-r border-[#232329] bg-[#0c0c0f] z-40`}
       >
-        <div className="p-5 border-b border-[#232329]">
-          <p className="text-[10px] uppercase tracking-[0.22em] text-[#dc2626] font-bold">
-            Live Retail & Billing OS
-          </p>
-          <h1 className="text-base font-black tracking-tight text-white mt-0.5">
-            KAPDA MAFIA × SHOES
-          </h1>
-          <p className="text-[11px] text-[#71717a] mt-1 truncate">{data.user.email}</p>
+        <div className="p-5 border-b border-[#232329] space-y-5">
+          <div className="flex items-center gap-3">
+            <div aria-hidden="true" className="h-10 w-10 shrink-0 border border-[#bba27f]/50 bg-[#d9c5a5]/10 text-[#ead5b7] flex items-center justify-center font-serif text-2xl">B</div>
+            <div>
+              <h1 className="text-lg font-semibold tracking-[0.24em] text-[#f3e9d9] leading-none">BELLA</h1>
+              <p className="text-[9px] uppercase tracking-[0.22em] text-[#a99b88] mt-1.5">Business OS</p>
+            </div>
+          </div>
+          <div className="border-l border-[#bba27f]/50 pl-3">
+            <p className="text-[9px] uppercase tracking-[0.19em] text-[#88888f]">Current workspace</p>
+            <p className="text-xs font-semibold text-white mt-1">Kapda Mafia × Shoes Mafia</p>
+            <p className="text-[10px] text-[#88888f] mt-1 truncate">{data.user.name} · {data.user.role.replace('_', ' ')}</p>
+          </div>
         </div>
 
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
@@ -240,13 +247,20 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
           </div>
         )}
 
+        {(!data.dataReadiness.catalog || !data.dataReadiness.tax || !data.dataReadiness.accounting) && (
+          <div role="status" className="mb-5 border border-[#8b754c]/50 bg-[#2c2418] text-[#ecd8ae] px-4 py-3 text-xs leading-relaxed">
+            <strong className="block text-[10px] uppercase tracking-[0.16em] mb-1">Data verification required</strong>
+            Catalog stock, legal/GST profile and accounting figures are not reconciled. Review imported records before using POS, filing reports or treating valuations as real.
+          </div>
+        )}
+
         {tab === 'overview' && (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-2xl font-black text-white tracking-tight">Owner Cockpit</h2>
+                <h2 className="text-2xl font-semibold text-white tracking-tight">Business overview</h2>
                 <p className="text-xs text-[#a1a1aa]">
-                  Unified Shopify Storefront Control + MyBillBook GST Billing & Khata
+                  Storefront, counter sales and operations in one workspace
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -291,7 +305,7 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
                 <p className="text-2xl font-black text-white mt-1 tabular-nums">
                   {data.products.filter((p) => p.status === 'published').length} / {data.products.length}
                 </p>
-                <p className="text-[11px] text-[#71717a] mt-1">Published SKUs on storefront</p>
+                <p className="text-[11px] text-[#71717a] mt-1">Published catalog records · stock unverified</p>
               </div>}
             </div>
 
@@ -302,14 +316,14 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
                 <div className="flex items-center justify-between border-b border-[#232329] pb-2.5 mb-3">
                   <h3 className="text-sm font-bold text-white flex items-center gap-2">
                     <AlertTriangle className="h-4 w-4 text-amber-400" />
-                    Low Stock Alerts ({lowStockItems.length})
+                    {data.dataReadiness.catalog ? `Low Stock Alerts (${lowStockItems.length})` : 'Stock alerts pending verification'}
                   </h3>
                   <button onClick={() => setTab(can('catalog.write') ? 'products' : 'overview')} disabled={!can('catalog.write')} className="text-[11px] text-[#a1a1aa] hover:text-white cursor-pointer disabled:opacity-50">
                     Manage →
                   </button>
                 </div>
                 <div className="space-y-2 max-h-64 overflow-y-auto text-xs">
-                  {lowStockItems.slice(0, 12).map((item, idx) => (
+                  {!data.dataReadiness.catalog ? <p className="text-[#a1a1aa] py-5">Reconcile opening stock before low-stock alerts are used for replenishment.</p> : lowStockItems.slice(0, 12).map((item, idx) => (
                     <div key={idx} className="flex justify-between items-center border-b border-[#1e1e24] pb-1.5">
                       <span className="text-[#e4e4e7]">
                         {item.name} <strong className="text-[#a1a1aa]">({item.size})</strong>
@@ -388,6 +402,7 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
             products={data.products}
             purchases={data.purchases}
             expenses={data.expenses}
+            readiness={data.dataReadiness}
           />
         )}
         {tab === 'settings' && can('site.read') && data.storefrontCms && data.businessProfile && (

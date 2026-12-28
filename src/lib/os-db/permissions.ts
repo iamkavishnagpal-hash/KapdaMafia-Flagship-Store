@@ -22,7 +22,7 @@ const ALL: OsPermission[] = [
 
 export const ROLE_PERMISSIONS: Record<OsRole, readonly OsPermission[]> = {
   owner: ALL,
-  manager: ALL.filter((permission) => permission !== 'team.manage' && permission !== 'site.publish'),
+  manager: ALL.filter((permission) => permission !== 'team.manage' && permission !== 'site.publish' && permission !== 'catalog.write'),
   cashier: ['dashboard.read', 'catalog.read', 'sales.read', 'sales.create', 'parties.read'],
   accountant: ['dashboard.read', 'catalog.read', 'catalog.cost', 'sales.read', 'parties.read', 'payments.record', 'purchases.read', 'purchases.write', 'reports.read'],
   stock: ['dashboard.read', 'catalog.read', 'catalog.cost', 'stock.adjust', 'purchases.read'],

@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { Lock, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 
 export default function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
-  const [email, setEmail] = useState('owner@kapdamafia.in');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -35,15 +36,15 @@ export default function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
     <div className="min-h-screen bg-[#08080a] text-[#f4f4f5] flex items-center justify-center p-4">
       <div className="w-full max-w-md border border-[#232329] bg-[#111114] p-8 shadow-2xl">
         <div className="flex items-center gap-3 mb-6">
-          <div className="h-10 w-10 bg-[#9e1010] text-white flex items-center justify-center">
-            <Lock className="h-5 w-5" />
+          <div className="h-11 w-11 border border-[#bba27f]/50 bg-[#d9c5a5]/10 text-[#ead5b7] flex items-center justify-center font-serif text-2xl" aria-hidden="true">
+            B
           </div>
           <div>
             <p className="text-[11px] uppercase tracking-[0.22em] text-[#a1a1aa]">
-              Kapda Mafia × Shoes Mafia
+              Kapda Mafia workspace
             </p>
             <h1 className="text-xl font-bold tracking-tight text-white">
-              Retail & Billing OS
+              BELLA Business OS
             </h1>
           </div>
         </div>
@@ -56,6 +57,7 @@ export default function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
             <input
               type="email"
               required
+              autoFocus
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full bg-[#09090b] border border-[#27272a] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#dc2626]"
@@ -70,7 +72,6 @@ export default function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
             <input
               type="password"
               required
-              autoFocus
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full bg-[#09090b] border border-[#27272a] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#dc2626]"
@@ -89,15 +90,15 @@ export default function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
             disabled={loading}
             className="w-full bg-[#dc2626] hover:bg-[#b91c1c] disabled:opacity-50 text-white font-semibold text-sm py-3 px-4 flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
-            {loading ? 'Signing in…' : 'Open Live OS'}
+            {loading ? 'Signing in…' : 'Open BELLA'}
             <ArrowRight className="h-4 w-4" />
           </button>
         </form>
 
         <div className="mt-4 text-center">
-          <a href="/store/clothing" className="text-xs text-[#a1a1aa] hover:text-white underline">
+          <Link href="/store/clothing" className="text-xs text-[#a1a1aa] hover:text-white underline">
             ← Back to Live Storefront
-          </a>
+          </Link>
         </div>
       </div>
     </div>

@@ -4,6 +4,7 @@ import { getDbStatusInfo } from '@/lib/os-db/client';
 import { can, ROLE_PERMISSIONS } from '@/lib/os-db/permissions';
 import {
   getBusinessProfile,
+  getDataReadiness,
   getStorefrontCms,
   listExpenses,
   listInvoices,
@@ -23,7 +24,7 @@ export async function GET() {
   try {
     const allowed = (permission: Parameters<typeof can>[1]) => can(auth.session.role, permission);
     const [
-      products: allowed('catalog.cost') ? products : products.map((product) => ({ ...product, cost_price: 0 })),
+      products,
       invoices,
       parties,
       purchases,
@@ -32,6 +33,7 @@ export async function GET() {
       businessProfile,
       storefrontCms,
       users,
+      dataReadiness,
     ] = await Promise.all([
       allowed('catalog.read') ? listProducts() : [],
       allowed('sales.read') ? listInvoices({ limit: 300 }) : [],
@@ -42,13 +44,14 @@ export async function GET() {
       allowed('sales.create') || allowed('business.settings') || allowed('reports.read') || allowed('site.read') ? getBusinessProfile() : null,
       allowed('site.read') ? getStorefrontCms() : null,
       allowed('team.manage') ? listUsers() : [],
+      getDataReadiness(),
     ]);
 
     return NextResponse.json({
       user: auth.session,
       permissions: ROLE_PERMISSIONS[auth.session.role],
       dbStatus: getDbStatusInfo(),
-      products,
+      products: allowed('catalog.cost') ? products : products.map((product) => ({ ...product, cost_price: 0 })),
       invoices,
       parties,
       purchases,
@@ -57,6 +60,7 @@ export async function GET() {
       businessProfile,
       storefrontCms,
       users,
+      dataReadiness,
     });
   } catch (err) {
     return NextResponse.json(

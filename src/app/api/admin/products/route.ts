@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/os-db/api-guard';
-import { adjustProductStock, deleteProduct, upsertProduct } from '@/lib/os-db/repository';
+import { adjustProductStock, getProductById, upsertProduct } from '@/lib/os-db/repository';
 
 export async function POST(req: Request) {
   const auth = await requireAdmin('catalog.write');
@@ -58,6 +58,8 @@ export async function DELETE(req: Request) {
   if (!id) {
     return NextResponse.json({ error: 'Product id is required.' }, { status: 400 });
   }
-  await deleteProduct(id);
-  return NextResponse.json({ ok: true });
+  const product = await getProductById(id);
+  if (!product) return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
+  await upsertProduct({ ...product, status: 'archived' });
+  return NextResponse.json({ ok: true, archived: true });
 }
