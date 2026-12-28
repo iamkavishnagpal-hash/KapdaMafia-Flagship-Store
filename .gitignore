@@ -48,3 +48,5 @@ next-env.d.ts
 
 # Loopback-only commerce staging data and generated credentials
 /.local-commerce/
+
+data/kapda-os.db*

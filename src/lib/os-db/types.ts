@@ -1,0 +1,216 @@
+export type WorldType = 'clothing' | 'shoes';
+export type ProductStatus = 'published' | 'draft' | 'archived';
+export type PartyType = 'customer' | 'supplier' | 'both';
+export type DocType = 'tax_invoice' | 'estimate' | 'credit_note';
+export type PaymentMode = 'cash' | 'upi' | 'card' | 'cod' | 'credit' | 'split';
+export type PaymentStatus = 'paid' | 'partial' | 'unpaid' | 'refunded';
+export type FulfillmentStatus =
+  | 'pending'
+  | 'confirmed'
+  | 'packed'
+  | 'shipped'
+  | 'delivered'
+  | 'cancelled'
+  | 'returned';
+
+export interface OsProduct {
+  id: string;
+  sku: string;
+  barcode: string;
+  name: string;
+  world: WorldType;
+  category: string;
+  description: string;
+  price: number;
+  mrp: number;
+  cost_price: number;
+  hsn_code: string;
+  gst_rate: number;
+  color: string;
+  gsm: string;
+  fabric: string;
+  fit: string;
+  care: string;
+  shipping: string;
+  image_url: string;
+  fit_image_url: string;
+  gallery: string[];
+  stock: Record<string, number>;
+  low_stock_threshold: number;
+  status: ProductStatus;
+  featured: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OsParty {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  gstin: string;
+  type: PartyType;
+  billing_address: string;
+  state_code: string;
+  opening_balance: number;
+  balance: number;
+  credit_limit: number;
+  notes: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface InvoiceItem {
+  product_id: string;
+  sku: string;
+  name: string;
+  size: string;
+  hsn_code: string;
+  qty: number;
+  unit_price: number;
+  mrp: number;
+  discount_pct: number;
+  gst_rate: number;
+  taxable_amount: number;
+  cgst_amount: number;
+  sgst_amount: number;
+  igst_amount: number;
+  line_total: number;
+}
+
+export interface ShippingAddress {
+  name?: string;
+  phone?: string;
+  line1?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+}
+
+export interface OsInvoice {
+  id: string;
+  invoice_no: string;
+  source: 'pos' | 'online';
+  doc_type: DocType;
+  party_id: string | null;
+  customer_name: string;
+  customer_phone: string;
+  customer_gstin: string;
+  place_of_supply: string;
+  is_interstate: boolean;
+  shipping_address: ShippingAddress;
+  items: InvoiceItem[];
+  subtotal: number;
+  discount_total: number;
+  taxable_amount: number;
+  cgst_total: number;
+  sgst_total: number;
+  igst_total: number;
+  round_off: number;
+  grand_total: number;
+  paid_amount: number;
+  balance_due: number;
+  payment_mode: PaymentMode;
+  payment_status: PaymentStatus;
+  fulfillment_status: FulfillmentStatus;
+  courier_name: string;
+  tracking_no: string;
+  notes: string;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OsPurchaseItem {
+  product_id: string;
+  name: string;
+  size: string;
+  qty: number;
+  cost_price: number;
+  gst_rate: number;
+  line_total: number;
+}
+
+export interface OsPurchase {
+  id: string;
+  bill_no: string;
+  supplier_id: string | null;
+  supplier_name: string;
+  supplier_gstin: string;
+  items: OsPurchaseItem[];
+  subtotal: number;
+  gst_total: number;
+  grand_total: number;
+  paid_amount: number;
+  payment_status: PaymentStatus;
+  notes: string;
+  created_at: string;
+}
+
+export interface OsExpense {
+  id: string;
+  category: string;
+  title: string;
+  amount: number;
+  payment_mode: PaymentMode;
+  party_name: string;
+  notes: string;
+  expense_date: string;
+  created_at: string;
+}
+
+export interface OsPayment {
+  id: string;
+  party_id: string | null;
+  party_name: string;
+  invoice_id: string | null;
+  purchase_id: string | null;
+  direction: 'in' | 'out';
+  amount: number;
+  mode: PaymentMode;
+  reference: string;
+  notes: string;
+  created_at: string;
+}
+
+export interface BusinessProfileSettings {
+  legal_name: string;
+  trade_name: string;
+  gstin: string;
+  phone: string;
+  whatsapp: string;
+  email: string;
+  address: string;
+  state_name: string;
+  state_code: string;
+  upi_id: string;
+  invoice_prefix: string;
+  next_invoice_seq: number;
+  terms_and_conditions: string;
+}
+
+export interface StorefrontCmsSettings {
+  clothing_ticker: string;
+  shoes_ticker: string;
+  clothing_eyebrow: string;
+  clothing_headline: string;
+  clothing_cta: string;
+  shoes_eyebrow: string;
+  shoes_headline: string;
+  shoes_cta: string;
+  store_address: string;
+  store_hours: string;
+  support_email: string;
+  support_whatsapp: string;
+  shipping_note: string;
+  return_policy_note: string;
+}
+
+export interface OsUser {
+  id: string;
+  name: string;
+  email: string;
+  role: 'owner' | 'manager' | 'cashier';
+  active: boolean;
+  created_at: string;
+}

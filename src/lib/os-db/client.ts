@@ -1,0 +1,265 @@
+import { createClient, type Client as LibsqlClient, type InValue } from '@libsql/client';
+import { Pool } from 'pg';
+import fs from 'fs';
+import path from 'path';
+import { seedDatabase } from './seed';
+
+export type DbDriver = 'postgres' | 'libsql';
+
+let pgPool: Pool | null = null;
+let libsqlClient: LibsqlClient | null = null;
+let initPromise: Promise<void> | null = null;
+
+export function getDbDriver(): DbDriver {
+  if (process.env.POSTGRES_URL || process.env.DATABASE_URL) {
+    return 'postgres';
+  }
+  return 'libsql';
+}
+
+export function getDbStatusInfo() {
+  const driver = getDbDriver();
+  if (driver === 'postgres') {
+    return { driver: 'postgres', persistent: true, label: 'Cloud PostgreSQL' };
+  }
+  if (process.env.TURSO_DATABASE_URL) {
+    return { driver: 'libsql', persistent: true, label: 'Turso Cloud libSQL' };
+  }
+  const onVercel = Boolean(process.env.VERCEL);
+  return {
+    driver: 'libsql',
+    persistent: !onVercel,
+    label: onVercel ? 'Ephemeral /tmp SQLite (Connect POSTGRES_URL for cloud persistence)' : 'Local SQLite (data/kapda-os.db)',
+  };
+}
+
+function getPgPool(): Pool {
+  if (!pgPool) {
+    const conn = process.env.POSTGRES_URL || process.env.DATABASE_URL;
+    pgPool = new Pool({
+      connectionString: conn,
+      ssl: conn?.includes('localhost') || conn?.includes('127.0.0.1') ? false : { rejectUnauthorized: false },
+      max: 5,
+    });
+  }
+  return pgPool;
+}
+
+function getLibsql(): LibsqlClient {
+  if (!libsqlClient) {
+    if (process.env.TURSO_DATABASE_URL) {
+      libsqlClient = createClient({
+        url: process.env.TURSO_DATABASE_URL,
+        authToken: process.env.TURSO_AUTH_TOKEN,
+      });
+    } else {
+      const baseDir = process.env.VERCEL ? '/tmp' : path.join(process.cwd(), 'data');
+      if (!fs.existsSync(baseDir)) {
+        fs.mkdirSync(baseDir, { recursive: true });
+      }
+      const dbPath = path.join(baseDir, 'kapda-os.db');
+      libsqlClient = createClient({ url: `file:${dbPath}` });
+    }
+  }
+  return libsqlClient;
+}
+
+function toPgSql(sql: string): string {
+  let idx = 0;
+  return sql.replace(/\?/g, () => `$${++idx}`);
+}
+
+const SCHEMA_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS os_users (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'cashier',
+    active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS os_settings (
+    key TEXT PRIMARY KEY,
+    value_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS os_products (
+    id TEXT PRIMARY KEY,
+    sku TEXT NOT NULL,
+    barcode TEXT NOT NULL DEFAULT '',
+    name TEXT NOT NULL,
+    world TEXT NOT NULL DEFAULT 'clothing',
+    category TEXT NOT NULL DEFAULT 'tees',
+    description TEXT NOT NULL DEFAULT '',
+    price REAL NOT NULL DEFAULT 0,
+    mrp REAL NOT NULL DEFAULT 0,
+    cost_price REAL NOT NULL DEFAULT 0,
+    hsn_code TEXT NOT NULL DEFAULT '6109',
+    gst_rate REAL NOT NULL DEFAULT 5,
+    color TEXT NOT NULL DEFAULT '#1c1c1c',
+    gsm TEXT NOT NULL DEFAULT '',
+    fabric TEXT NOT NULL DEFAULT '',
+    fit TEXT NOT NULL DEFAULT '',
+    care TEXT NOT NULL DEFAULT '',
+    shipping TEXT NOT NULL DEFAULT '',
+    image_url TEXT NOT NULL DEFAULT '',
+    fit_image_url TEXT NOT NULL DEFAULT '',
+    gallery_json TEXT NOT NULL DEFAULT '[]',
+    stock_json TEXT NOT NULL DEFAULT '{}',
+    low_stock_threshold INTEGER NOT NULL DEFAULT 3,
+    status TEXT NOT NULL DEFAULT 'published',
+    featured INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS os_parties (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    phone TEXT NOT NULL DEFAULT '',
+    email TEXT NOT NULL DEFAULT '',
+    gstin TEXT NOT NULL DEFAULT '',
+    type TEXT NOT NULL DEFAULT 'customer',
+    billing_address TEXT NOT NULL DEFAULT '',
+    state_code TEXT NOT NULL DEFAULT '06',
+    opening_balance REAL NOT NULL DEFAULT 0,
+    balance REAL NOT NULL DEFAULT 0,
+    credit_limit REAL NOT NULL DEFAULT 0,
+    notes TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS os_invoices (
+    id TEXT PRIMARY KEY,
+    invoice_no TEXT NOT NULL UNIQUE,
+    source TEXT NOT NULL DEFAULT 'pos',
+    doc_type TEXT NOT NULL DEFAULT 'tax_invoice',
+    party_id TEXT,
+    customer_name TEXT NOT NULL,
+    customer_phone TEXT NOT NULL DEFAULT '',
+    customer_gstin TEXT NOT NULL DEFAULT '',
+    place_of_supply TEXT NOT NULL DEFAULT '06-Haryana',
+    is_interstate INTEGER NOT NULL DEFAULT 0,
+    shipping_address_json TEXT NOT NULL DEFAULT '{}',
+    items_json TEXT NOT NULL DEFAULT '[]',
+    subtotal REAL NOT NULL DEFAULT 0,
+    discount_total REAL NOT NULL DEFAULT 0,
+    taxable_amount REAL NOT NULL DEFAULT 0,
+    cgst_total REAL NOT NULL DEFAULT 0,
+    sgst_total REAL NOT NULL DEFAULT 0,
+    igst_total REAL NOT NULL DEFAULT 0,
+    round_off REAL NOT NULL DEFAULT 0,
+    grand_total REAL NOT NULL DEFAULT 0,
+    paid_amount REAL NOT NULL DEFAULT 0,
+    balance_due REAL NOT NULL DEFAULT 0,
+    payment_mode TEXT NOT NULL DEFAULT 'cash',
+    payment_status TEXT NOT NULL DEFAULT 'paid',
+    fulfillment_status TEXT NOT NULL DEFAULT 'delivered',
+    courier_name TEXT NOT NULL DEFAULT '',
+    tracking_no TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    created_by TEXT NOT NULL DEFAULT 'owner',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS os_purchases (
+    id TEXT PRIMARY KEY,
+    bill_no TEXT NOT NULL,
+    supplier_id TEXT,
+    supplier_name TEXT NOT NULL,
+    supplier_gstin TEXT NOT NULL DEFAULT '',
+    items_json TEXT NOT NULL DEFAULT '[]',
+    subtotal REAL NOT NULL DEFAULT 0,
+    gst_total REAL NOT NULL DEFAULT 0,
+    grand_total REAL NOT NULL DEFAULT 0,
+    paid_amount REAL NOT NULL DEFAULT 0,
+    payment_status TEXT NOT NULL DEFAULT 'paid',
+    notes TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS os_expenses (
+    id TEXT PRIMARY KEY,
+    category TEXT NOT NULL,
+    title TEXT NOT NULL,
+    amount REAL NOT NULL DEFAULT 0,
+    payment_mode TEXT NOT NULL DEFAULT 'cash',
+    party_name TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    expense_date TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS os_payments (
+    id TEXT PRIMARY KEY,
+    party_id TEXT,
+    party_name TEXT NOT NULL DEFAULT '',
+    invoice_id TEXT,
+    purchase_id TEXT,
+    direction TEXT NOT NULL DEFAULT 'in',
+    amount REAL NOT NULL DEFAULT 0,
+    mode TEXT NOT NULL DEFAULT 'cash',
+    reference TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS os_stock_ledger (
+    id TEXT PRIMARY KEY,
+    product_id TEXT NOT NULL,
+    size TEXT NOT NULL,
+    delta INTEGER NOT NULL,
+    reason TEXT NOT NULL,
+    ref_id TEXT NOT NULL DEFAULT '',
+    created_by TEXT NOT NULL DEFAULT 'system',
+    created_at TEXT NOT NULL
+  )`,
+];
+
+async function rawExecute(sql: string, params: unknown[] = []): Promise<void> {
+  if (getDbDriver() === 'postgres') {
+    await getPgPool().query(toPgSql(sql), params);
+  } else {
+    await getLibsql().execute({ sql, args: params as InValue[] });
+  }
+}
+
+async function rawQueryAll<T>(sql: string, params: unknown[] = []): Promise<T[]> {
+  if (getDbDriver() === 'postgres') {
+    const res = await getPgPool().query(toPgSql(sql), params);
+    return res.rows as T[];
+  } else {
+    const res = await getLibsql().execute({ sql, args: params as InValue[] });
+    return res.rows as unknown as T[];
+  }
+}
+
+export async function ensureDbReady(): Promise<void> {
+  if (!initPromise) {
+    initPromise = (async () => {
+      for (const stmt of SCHEMA_STATEMENTS) {
+        await rawExecute(stmt);
+      }
+      await seedDatabase({
+        queryAll: rawQueryAll,
+        execute: rawExecute,
+      });
+    })().catch((err) => {
+      initPromise = null;
+      throw err;
+    });
+  }
+  await initPromise;
+}
+
+export async function dbAll<T = Record<string, unknown>>(sql: string, params: unknown[] = []): Promise<T[]> {
+  await ensureDbReady();
+  return rawQueryAll<T>(sql, params);
+}
+
+export async function dbOne<T = Record<string, unknown>>(sql: string, params: unknown[] = []): Promise<T | null> {
+  const rows = await dbAll<T>(sql, params);
+  return rows[0] ?? null;
+}
+
+export async function dbExec(sql: string, params: unknown[] = []): Promise<void> {
+  await ensureDbReady();
+  await rawExecute(sql, params);
+}

@@ -133,6 +133,7 @@
 
 .store{position:relative;--bg:#151515;--fg:#f4f3ef;--muted:#b9b5af;--line:#353535;--surface:#252525}
 .header[data-transparent=true]{background:transparent;border-color:transparent}
+.store[data-theme=clean] .header[data-transparent=true]{background:rgba(255,255,255,0.94);color:#101010;border-bottom:1px solid #dedede}
 .hero{margin-top:-80px;padding-top:120px}
 .demoNote{position:absolute;top:112px;right:12px;z-index:2;background:#151515b8;color:#fff;border:0;padding:4px 8px}
 .cardPhoto,.tiles img{background:#c8c2bd}
@@ -245,3 +246,9 @@
 .storeScene[data-scene=editorial] .sceneArt img{object-position:center top}
 .storeScene[data-scene=editorial] .sceneCaption h1{font-size:clamp(38px,4.8vw,82px);font-weight:700;max-width:none;letter-spacing:-.06em}
 @media(max-width:760px){.storeScene[data-scene=editorial] .sceneCaption h1{font-size:clamp(32px,9vw,50px)}}
+.sceneDots button{min-height:44px;font-size:12px;font-weight:600}
+@media(max-width:760px){
+ .storeScene[data-scene=editorial] .sceneCaption{padding-bottom:64px}
+ .storeScene[data-scene=editorial] .sceneDots{bottom:5px}
+ .fitToggle{min-height:36px}
+}

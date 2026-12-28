@@ -2,6 +2,7 @@
 const nextConfig = {
   devIndicators: false,
   distDir: process.env.KM_NEXT_DIST_DIR || '.next',
+  serverExternalPackages: ['@libsql/client', 'pg'],
   async headers() {
     const routes = ['/', '/gateway', '/store/:path*', '/product/:path*', '/collection/:path*',
       '/cart', '/checkout', '/track-order', '/account', '/wishlist', '/bella',

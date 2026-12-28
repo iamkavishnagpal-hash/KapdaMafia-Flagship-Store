@@ -7,13 +7,34 @@ import StudyTracking from './StudyTracking';
 import { brand } from '../../../config/brand';
 import { themeStorageKey, type Theme } from '../../../config/theme';
 import { studyCatalog } from '@/lib/commerce/study-catalog';
+import type { OsProduct, StorefrontCmsSettings } from '@/lib/os-db/types';
 import styles from './StudyStore.module.css';
 
-type Product = typeof studyCatalog[number];
+type Product = {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  mrp: number;
+  color: string;
+  world: string;
+  stock: Record<string, number | undefined>;
+  image_url?: string;
+  fit_image_url?: string;
+  fit?: string;
+  gsm?: string;
+  fabric?: string;
+  care?: string;
+  shipping?: string;
+};
 type Item = { id: string; size: string; quantity: number };
 type Panel = '' | 'menu' | 'search' | 'wish' | 'bag' | 'filter' | 'chart' | 'zoom' | 'checkout';
 const money = (n: number) => '₹' + n.toLocaleString('en-IN');
-const photo = (p: Product, view = 'front') => '/media/study/' + p.id + '-' + view + '.webp';
+const photo = (p: Product, view = 'front') => {
+  if (view === 'front' && p.image_url) return p.image_url;
+  if (view === 'fit' && p.fit_image_url) return p.fit_image_url;
+  return '/media/study/' + p.id + '-' + view + '.webp';
+};
 const productLink = (p: Product) => '/products/' + p.id;
 const collectionLink = (slug: string) => '/collections/' + slug;
 const storage = 'km-interactive-study-v1';
@@ -30,7 +51,20 @@ function Icon({name}:{name:'menu'|'heart'|'search'|'bag'|'theme'}) {
   return <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>;
 }
 
-export default function StudyStore({page,slug='new',world:storeWorld}:{page:'home'|'collection'|'product'|'tracking';slug?:string;world?:'clothing'|'shoes'}) {
+export default function StudyStore({
+  page,
+  slug = 'new',
+  world: storeWorld,
+  initialCatalog,
+  initialCms,
+}: {
+  page: 'home' | 'collection' | 'product' | 'tracking';
+  slug?: string;
+  world?: 'clothing' | 'shoes';
+  initialCatalog?: OsProduct[];
+  initialCms?: StorefrontCmsSettings;
+}) {
+  const catalogList: Product[] = initialCatalog && initialCatalog.length ? initialCatalog : studyCatalog;
   const [theme,setTheme] = useState<Theme>('mafia');
   const [panel,setPanel] = useState<Panel>('');
   const [menu,setMenu] = useState('');
@@ -63,19 +97,19 @@ export default function StudyStore({page,slug='new',world:storeWorld}:{page:'hom
   const dialogRef=useRef<HTMLElement>(null);
   const storeRef=useRef<HTMLDivElement>(null);
   const [scrolled,setScrolled] = useState(false);
-  const p = studyCatalog.find(x=>x.id===slug);
+  const p = catalogList.find(x=>x.id===slug);
   const world=storeWorld || (slug==='shoes' || p?.category==='shoes' ? 'shoes' : 'clothing');
   const shoe=world==='shoes';
-  const featureFor=(category:string)=>studyCatalog.find(x=>x.category===category) || studyCatalog[0];
+  const featureFor=(category:string)=>catalogList.find(x=>x.category===category) || catalogList[0];
   const menuFeatures=(slug:string)=>{
-    if(slug==='bundles') return studyCatalog.filter(x=>x.category==='bundles').slice(0,2);
+    if(slug==='bundles') return catalogList.filter(x=>x.category==='bundles').slice(0,2);
     const categories=slug==='bottoms'?['pants','denim']:['tees','hoodies'];
     return categories.map(featureFor);
   };
   const [fitCard,setFitCard]=useState('');
   const [sizeCard,setSizeCard]=useState('');
-  const fitAvailable=(x:Product)=>studyCatalog.indexOf(x)<16;
-  const fitPhoto=(x:Product)=>'/media/study/'+x.id+'-fit.webp';
+  const fitAvailable=(x:Product)=>Boolean(x.fit_image_url) || studyCatalog.some(s=>s.id===x.id && studyCatalog.indexOf(s)<16);
+  const fitPhoto=(x:Product)=>x.fit_image_url || ('/media/study/'+x.id+'-fit.webp');
   useEffect(()=>{
     queueMicrotask(()=>{
     try {
@@ -114,8 +148,8 @@ export default function StudyStore({page,slug='new',world:storeWorld}:{page:'hom
     document.addEventListener('keydown',handler);
     return ()=>{cancelAnimationFrame(frame);document.removeEventListener('keydown',handler);document.body.style.overflow=overflow;background.forEach(el=>{el.inert=false;});if(previous?.isConnected)previous.focus();};
   },[panel]);
-  const subtotal=bag.reduce((n,i)=>n+(studyCatalog.find(x=>x.id===i.id)?.price || 0)*i.quantity,0);
-  const savings=bag.reduce((n,i)=>{const x=studyCatalog.find(v=>v.id===i.id);return n+(x ? x.mrp-x.price : 0)*i.quantity;},0);
+  const subtotal=bag.reduce((n,i)=>n+(catalogList.find(x=>x.id===i.id)?.price || 0)*i.quantity,0);
+  const savings=bag.reduce((n,i)=>{const x=catalogList.find(v=>v.id===i.id);return n+(x ? x.mrp-x.price : 0)*i.quantity;},0);
   const add=(item:Product,s:string,n=1)=>{
     if (!s || !item.stock[s as keyof typeof item.stock]) {setNotice('Select a size first');return;}
     const limit=item.stock[s as keyof typeof item.stock] || 0;
@@ -125,11 +159,11 @@ export default function StudyStore({page,slug='new',world:storeWorld}:{page:'hom
     setNotice('');setPanel('bag');
   };
   const change=(i:Item,delta:number)=>{
-    const limit=studyCatalog.find(x=>x.id===i.id)?.stock[i.size as keyof Product['stock']] || 0;
+    const limit=catalogList.find(x=>x.id===i.id)?.stock[i.size as keyof Product['stock']] || 0;
     setBag(old=>old.map(x=>x===i?{...x,quantity:Math.min(limit,x.quantity+delta)}:x).filter(x=>x.quantity>0));
   };
   const save=(id:string)=>setWish(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
-  const matches=studyCatalog.filter(x=>
+  const matches=catalogList.filter(x=>
     (slug==='new'||slug==='all'||slug==='basics'||slug==='limited'||(slug==='tops'&&['tees','hoodies','vests','jackets'].includes(x.category))||
       (slug==='bottoms'&&['pants','denim'].includes(x.category))||x.category===slug) &&
     (shoe ? x.category==='shoes' : x.category!=='shoes') &&
@@ -163,16 +197,16 @@ export default function StudyStore({page,slug='new',world:storeWorld}:{page:'hom
     setCheckoutItems([{id:item.id,size:s,quantity:n}]);setCheckoutFromBag(false);setNotice('');setPanel('checkout');
   };
   const changeTheme=()=>setTheme(t=>t==='mafia'?'clean':'mafia');
-  const activeProduct=p || studyCatalog[0];
+  const activeProduct=p || catalogList[0];
   const menuLinks=(slug:string,links?:readonly (readonly string[])[])=> <div className={styles.menuLinks}>
     {(links || [['Shop '+label(slug),slug]]).map(([name,id])=><a key={name} href={collectionLink(id)}>{name}</a>)}
   </div>;
   return <div ref={storeRef} className={styles.store} data-theme={theme}>
-    <div className={styles.ticker}><div>{[...(shoe?['MEN’S FOOTWEAR','SHOES MAFIA']:['INDIAN STREETWEAR','MEN’S CLOTHING']),...(shoe?['MEN’S FOOTWEAR','SHOES MAFIA']:['INDIAN STREETWEAR','MEN’S CLOTHING'])].map((x,i)=><span key={i}>{x}　 •　</span>)}</div></div>
+    <div className={styles.ticker}><div>{[...(shoe?[initialCms?.shoes_ticker||'MEN’S FOOTWEAR • SHOES MAFIA']:[initialCms?.clothing_ticker||'INDIAN STREETWEAR • MEN’S CLOTHING']),...(shoe?[initialCms?.shoes_ticker||'MEN’S FOOTWEAR • SHOES MAFIA']:[initialCms?.clothing_ticker||'INDIAN STREETWEAR • MEN’S CLOTHING'])].map((x,i)=><span key={i}>{x}　 •　</span>)}</div></div>
     <header className={styles.header} data-transparent={page==='home'&&!scrolled}>
       <button className={styles.mobile} aria-label="Open menu" onClick={()=>{setMenu('');setPanel('menu');}}><Icon name="menu"/></button>
       <button className={styles.mobile} aria-label="Wishlist" onClick={()=>setPanel('wish')}><Icon name="heart"/></button>
-      <a className={styles.logo} href="/?study=1">{shoe?"SHOES":"KAPDA"} <b>MAFIA</b></a>
+      <a className={styles.logo} href="/">{shoe?"SHOES":"KAPDA"} <b>MAFIA</b></a>
       <nav className={styles.desktop} aria-label="Shop navigation">{(shoe?[{label:'NEW FOOTWEAR',slug:'shoes'}]:brand.menus.filter(m=>m.slug!=='shoes')).map(m=><div className={styles.navItem} key={m.slug}>
         <a href={collectionLink(m.slug)}>{m.label}</a>
         {'links' in m && <div className={styles.mega}>{menuLinks(m.slug,m.links)}
@@ -181,7 +215,7 @@ export default function StudyStore({page,slug='new',world:storeWorld}:{page:'hom
         </div>}
       </div>)}</nav>
       <div className={styles.actions}>
-        <a className={styles.worldSwitch} href={'/store/'+(shoe?'clothing':'shoes')+'?study=1'} aria-label={shoe?'Switch to Kapda Mafia':'Switch to Shoes Mafia'}>{shoe?'KAPDA MAFIA':'SHOES MAFIA'} ↗</a>
+        <a className={styles.worldSwitch} href={'/store/'+(shoe?'clothing':'shoes')} aria-label={shoe?'Switch to Kapda Mafia':'Switch to Shoes Mafia'}>{shoe?'KAPDA MAFIA':'SHOES MAFIA'} ↗</a>
         <button className={styles.desktop} onClick={changeTheme} aria-label="Switch colour theme"><Icon name="theme"/></button>
         <button onClick={()=>setPanel('search')} aria-label="Search"><Icon name="search"/></button>
         <button className={styles.desktop} onClick={()=>setPanel('wish')} aria-label="Wishlist"><Icon name="heart"/></button>
@@ -199,15 +233,15 @@ export default function StudyStore({page,slug='new',world:storeWorld}:{page:'hom
         </div>
 
         {!!slide && (shoe ? [[15,45,15],[78,42,16]] : [[7,47,10],[18,47,9],[28,46,9],[72,46,9],[84,46,9],[94,47,10]]).map(([left,top,width],i)=>{
-          const item=studyCatalog[shoe?[15,16][i]:[0,1,4,6,11,12][i]];
-          return <a key={i} className={styles.hotspot} style={{left:left+'%',top:top+'%',width:width+'%'}} href={productLink(item)} aria-label={'Shop '+item.name}><span>{item.name} ↗</span></a>;
+          const item=catalogList[shoe?Math.min(15+i,catalogList.length-1):Math.min([0,1,4,6,11,12][i],catalogList.length-1)];
+          return item ? <a key={i} className={styles.hotspot} style={{left:left+'%',top:top+'%',width:width+'%'}} href={productLink(item)} aria-label={'Shop '+item.name}><span>{item.name} ↗</span></a> : null;
         })}
-        <div className={styles.sceneCaption}><span>{shoe?'SHOES MAFIA':'KAPDA MAFIA'}</span><h1>{slide ? (shoe?'The sneaker gallery':'The menswear floor') : (shoe?'The on-foot edit.':'Streetwear edit.')}</h1><a href={collectionLink(shoe?'shoes':'new')}>{shoe?'Shop footwear':'Shop menswear'} ↗</a></div>
+        <div className={styles.sceneCaption}><span>{shoe?(initialCms?.shoes_eyebrow||'SHOES MAFIA'):(initialCms?.clothing_eyebrow||'KAPDA MAFIA')}</span><h1>{slide ? (shoe?'The sneaker gallery':'The menswear floor') : (shoe?(initialCms?.shoes_headline||'The on-foot edit.'):(initialCms?.clothing_headline||'Streetwear edit.'))}</h1><a href={collectionLink(shoe?'shoes':'new')}>{shoe?(initialCms?.shoes_cta||'Shop footwear'):(initialCms?.clothing_cta||'Shop menswear')} ↗</a></div>
         <div className={styles.sceneDots}>{[0,1].map(i=><button key={i} aria-label={'Show campaign '+(i+1)} aria-pressed={slide===i} onClick={()=>setSlide(i)}>{i===0?'Edit':'Shop the showroom'}</button>)}</div>
       </section>
       <section className={styles.section}><div className={styles.sectionHead}>
         <h2>{shoe?'FOOTWEAR EDIT':'NEW DROPS'}</h2><a href={collectionLink(shoe?'shoes':'new')}>VIEW ALL ↗</a></div>
-        <div className={styles.carousel}>{studyCatalog.filter(x=>shoe?x.category==='shoes':x.category!=='shoes'&&x.category!=='bundles').slice(0,8).map(card)}</div>
+        <div className={styles.carousel}>{catalogList.filter(x=>shoe?x.category==='shoes':x.category!=='shoes'&&x.category!=='bundles').slice(0,8).map(card)}</div>
       </section>
       <section className={styles.tiles}>{(shoe?['shoes']:['new','pants','hoodies','vests','jackets']).map((c,i)=><a key={c} href={collectionLink(c)}>
         <span>{(shoe?['footwear']:['new in','pants','hoodies','vests','jackets'])[i]}</span>
@@ -216,9 +250,9 @@ export default function StudyStore({page,slug='new',world:storeWorld}:{page:'hom
       </a>)}</section>
       {(shoe ? [['FOOTWEAR DROPS','shoes']] as const : [['TEES','tees'],['HOODIES','hoodies'],['BAGGY PANTS','pants']] as const).map(([title,slug])=>
         <section className={styles.section} key={slug}><div className={styles.sectionHead}><h2>{title}</h2><a href={collectionLink(slug)}>VIEW ALL ↗</a></div>
-          <div className={styles.carousel}>{studyCatalog.filter(x=>x.category===slug).slice(0,8).map(card)}</div>
+          <div className={styles.carousel}>{catalogList.filter(x=>x.category===slug).slice(0,8).map(card)}</div>
         </section>)}
-      <section className={styles.section}><p>Explore {shoe?'Shoes Mafia footwear':'Kapda Mafia menswear'}. Sample catalogue for preview.</p></section>
+      <section className={styles.section}><p>{initialCms?.store_address || 'NIT-5, Faridabad'} · {initialCms?.shipping_note || 'Dispatched within 24–48 hrs across India.'}</p></section>
     </>}
     {page==='tracking' && <StudyTracking/>}
     {page==='collection' && <main className={styles.collection}>
@@ -251,26 +285,26 @@ export default function StudyStore({page,slug='new',world:storeWorld}:{page:'hom
         {notice && <p role="alert">{notice}</p>}
         <button className={styles.primary} onClick={()=>add(activeProduct,size,qty)}>ADD TO CART</button>
         <button className={styles.outline} onClick={()=>buyNow(activeProduct,size,qty)}>BUY IT NOW</button>
-        {['Fit','Fabric','Care','Shipping'].map(x=><details key={x}><summary>{x}</summary><p>Concept specification · Confirm final details before publication.</p></details>)}
+        {[['Fit', activeProduct.fit || 'Oversized streetwear fit.'], ['Fabric', (activeProduct.gsm ? activeProduct.gsm + ' · ' : '') + (activeProduct.fabric || 'Heavyweight combed cotton.')], ['Care', activeProduct.care || 'Cold machine wash inside out.'], ['Shipping', activeProduct.shipping || initialCms?.shipping_note || 'Dispatched within 24–48 hrs.']].map(([x, desc])=><details key={x}><summary>{x}</summary><p>{desc}</p></details>)}
       </div>
-      <div className={styles.section}><h2>COMPLETE THE FIT</h2><div className={styles.carousel}>{studyCatalog.filter(x=>x.id!==activeProduct.id && (shoe?x.category==='shoes':x.category!=='shoes')).slice(0,6).map(card)}</div></div>
+      <div className={styles.section}><h2>COMPLETE THE FIT</h2><div className={styles.carousel}>{catalogList.filter(x=>x.id!==activeProduct.id && (shoe?x.category==='shoes':x.category!=='shoes')).slice(0,6).map(card)}</div></div>
       <div className={styles.stickyBuy}><span>{money(activeProduct.price)}</span><button onClick={()=>{if(!size){setNotice('Select a size first');document.getElementById('study-sizes')?.scrollIntoView({block:'center',behavior:'smooth'});}else add(activeProduct,size,qty);}}>ADD TO CART</button></div>
     </main>}
     <footer className={styles.footer}><strong>KAPDA MAFIA × SHOES MAFIA</strong>
       <div><b>Shop</b>{categories.map(c=><a key={c} href={collectionLink(c)}>{label(c)}</a>)}</div>
-      <div><b>Customer care</b><a href="/track-order?study=1">Track demo order</a><button onClick={changeTheme}>Switch theme</button></div>
+      <div><b>Customer care</b><a href="/track-order">Track order</a><button onClick={changeTheme}>Switch theme</button><a href="/admin">Admin OS</a></div>
     </footer>
     {panel && <div className={styles.overlay} onMouseDown={e=>{if(e.target===e.currentTarget) close();}}>
       <section ref={dialogRef} role="dialog" aria-modal="true" aria-label={panel} className={panel==='checkout'||panel==='zoom'||panel==='chart'?styles.modal:styles.drawer}>
         <div className={styles.panelHead}><strong>{({menu:'Menu',search:'Search',wish:'Wishlist',bag:'Your bag',filter:'Filters',chart:'Size guide',zoom:'Product image',checkout:'Demo checkout'} as const)[panel]}</strong><button aria-label="Close" onClick={close}>×</button></div>
         {panel==='menu' && (menu ? <><button className={styles.row} onClick={()=>setMenu('')}>← {label(menu)}</button>
           {menuLinks(menu,brand.menus.flatMap(m=>'links' in m && m.slug===menu ? [m.links] : [])[0])}
-          <div className={styles.promos}>{[studyCatalog[0],studyCatalog[4]].map(x=><a key={x.id} href={productLink(x)}><img src={photo(x)} alt=""/>{x.name}</a>)}</div></> :
+          <div className={styles.promos}>{catalogList.slice(0,2).map(x=><a key={x.id} href={productLink(x)}><img src={photo(x)} alt=""/>{x.name}</a>)}</div></> :
           (shoe?[{label:'NEW FOOTWEAR',slug:'shoes'}]:brand.menus.filter(m=>m.slug!=='shoes')).map(m=>'links' in m?<button className={styles.row} key={m.slug} onClick={()=>setMenu(m.slug)}>{m.label} →</button>:<a className={styles.row} key={m.slug} href={collectionLink(m.slug)}>{m.label}</a>))}
-        {panel==='menu' && !menu && <a className={styles.row} href={'/store/'+(shoe?'clothing':'shoes')+'?study=1'}>Switch to {shoe?'Kapda Mafia':'Shoes Mafia'} ↗</a>}
+        {panel==='menu' && !menu && <a className={styles.row} href={'/store/'+(shoe?'clothing':'shoes')}>Switch to {shoe?'Kapda Mafia':'Shoes Mafia'} ↗</a>}
         {panel==='search' && <><input autoFocus placeholder="Search products" value={query} onChange={e=>setQuery(e.target.value)}/>
-          {studyCatalog.filter(x=>(shoe?x.category==='shoes':x.category!=='shoes') && (x.name+' '+x.category).toLowerCase().includes(query.toLowerCase())).slice(0,10).map(x=><a className={styles.row} key={x.id} href={productLink(x)}>{x.name} · {money(x.price)}</a>)}</>}
-        {panel==='wish' && (wish.length?studyCatalog.filter(x=>wish.includes(x.id)).map(card):<p>No saved pieces yet.</p>)}
+          {catalogList.filter(x=>(shoe?x.category==='shoes':x.category!=='shoes') && (x.name+' '+x.category).toLowerCase().includes(query.toLowerCase())).slice(0,10).map(x=><a className={styles.row} key={x.id} href={productLink(x)}>{x.name} · {money(x.price)}</a>)}</>}
+        {panel==='wish' && (wish.length?catalogList.filter(x=>wish.includes(x.id)).map(card):<p>No saved pieces yet.</p>)}
         {panel==='filter' && <div className={styles.form}>
           <label>Category<select value={category} onChange={e=>setCategory(e.target.value)}><option value="all">All</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
           <label>Size<select value={sizeFilter} onChange={e=>setSizeFilter(e.target.value)}>{['all','S','M','L','XL','XXL','7','8','9','10','11'].map(s=><option key={s}>{s}</option>)}</select></label>
@@ -285,7 +319,7 @@ export default function StudyStore({page,slug='new',world:storeWorld}:{page:'hom
         {panel==='zoom' && <><img className={styles.zoom} src={view==='fit'?fitPhoto(activeProduct):photo(activeProduct,view)} alt={activeProduct.name}/></>}
         {panel==='bag' && <>
           <p>{bag.length ? bag.reduce((n,i)=>n+i.quantity,0)+' items in your bag' : 'Your bag is empty.'}</p>
-          {bag.map(i=>{const x=studyCatalog.find(v=>v.id===i.id);return x&&<div className={styles.bagItem} key={i.id+i.size}>
+          {bag.map(i=>{const x=catalogList.find(v=>v.id===i.id);return x&&<div className={styles.bagItem} key={i.id+i.size}>
             <a href={productLink(x)}><img src={photo(x)} alt={x.name}/></a>
             <div><a href={productLink(x)}><b>{x.name}</b></a><p>Size {i.size} · {money(x.price*i.quantity)}</p>
               <button aria-label={'Decrease '+x.name} onClick={()=>change(i,-1)}>−</button> {i.quantity} <button aria-label={'Increase '+x.name} onClick={()=>change(i,1)}>+</button>
@@ -294,7 +328,7 @@ export default function StudyStore({page,slug='new',world:storeWorld}:{page:'hom
           <button className={styles.primary} onClick={openCheckout}>Checkout</button></>}
           <button className={styles.outline} onClick={close}>Continue shopping</button>
         </>}
-        {panel==='checkout' && <StudyCheckout items={checkoutItems} onClose={close} onComplete={()=>{
+        {panel==='checkout' && <StudyCheckout items={checkoutItems} catalog={initialCatalog} onClose={close} onComplete={()=>{
           if(checkoutFromBag)setBag(old=>old.map(i=>({...i,quantity:i.quantity-(checkoutItems.find(x=>x.id===i.id&&x.size===i.size)?.quantity||0)})).filter(i=>i.quantity>0));
         }}/>}
         {notice && panel!=='checkout' && <p role="alert">{notice}</p>}
