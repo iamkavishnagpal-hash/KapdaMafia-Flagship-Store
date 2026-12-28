@@ -1,8 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus, Search, Upload, Edit3, Trash2, ExternalLink, X, Check } from 'lucide-react';
+import * as XLSX from 'xlsx';
+import { Plus, Search, Upload, Edit3, Trash2, ExternalLink, X, Check, FileSpreadsheet, Barcode, Download } from 'lucide-react';
 import type { OsProduct, ProductStatus, WorldType } from '@/lib/os-db/types';
+import BulkUploadModal from './BulkUploadModal';
+import BarcodeLabelModal from './BarcodeLabelModal';
 
 const CATEGORIES = ['tees', 'hoodies', 'pants', 'denim', 'jackets', 'vests', 'shoes', 'bundles'];
 const APPAREL_SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
@@ -19,9 +22,41 @@ export default function ProductsCmsView({
   const [worldFilter, setWorldFilter] = useState<'all' | WorldType>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | ProductStatus>('all');
   const [editing, setEditing] = useState<Partial<OsProduct> | null>(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [labelsOpen, setLabelsOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [msg, setMsg] = useState('');
+
+  function exportCatalogExcel() {
+    const exportRows = products.map((p) => ({
+      name: p.name,
+      sku: p.sku,
+      barcode: p.barcode,
+      world: p.world,
+      category: p.category,
+      price: p.price,
+      mrp: p.mrp,
+      cost_price: p.cost_price,
+      hsn_code: p.hsn_code,
+      gst_rate: p.gst_rate,
+      gsm: p.gsm,
+      fabric: p.fabric,
+      fit: p.fit,
+      stock_s: p.stock?.S ?? 0,
+      stock_m: p.stock?.M ?? 0,
+      stock_l: p.stock?.L ?? 0,
+      stock_xl: p.stock?.XL ?? 0,
+      stock_xxl: p.stock?.XXL ?? 0,
+      low_stock_threshold: p.low_stock_threshold,
+      status: p.status,
+      image_url: p.image_url,
+    }));
+    const ws = XLSX.utils.json_to_sheet(exportRows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Catalog');
+    XLSX.writeFile(wb, `kapda-mafia-catalog-${new Date().toISOString().slice(0, 10)}.xlsx`);
+  }
 
   const filtered = products.filter((p) => {
     const q = search.toLowerCase();
@@ -121,12 +156,32 @@ export default function ProductsCmsView({
             Publish, edit, and manage stock across Kapda Mafia & Shoes Mafia. Changes go live immediately.
           </p>
         </div>
-        <button
-          onClick={openNew}
-          className="bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs font-semibold px-4 py-2.5 flex items-center gap-2 cursor-pointer"
-        >
-          <Plus className="h-4 w-4" /> Add Product
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => setBulkOpen(true)}
+            className="bg-[#1c1c21] hover:bg-[#27272a] border border-[#27272a] text-white text-xs font-semibold px-3.5 py-2.5 flex items-center gap-2 cursor-pointer"
+          >
+            <FileSpreadsheet className="h-4 w-4 text-emerald-400" /> Upload Your Files
+          </button>
+          <button
+            onClick={exportCatalogExcel}
+            className="bg-[#1c1c21] hover:bg-[#27272a] border border-[#27272a] text-white text-xs font-semibold px-3.5 py-2.5 flex items-center gap-2 cursor-pointer"
+          >
+            <Download className="h-4 w-4" /> Export Excel
+          </button>
+          <button
+            onClick={() => setLabelsOpen(true)}
+            className="bg-[#1c1c21] hover:bg-[#27272a] border border-[#27272a] text-white text-xs font-semibold px-3.5 py-2.5 flex items-center gap-2 cursor-pointer"
+          >
+            <Barcode className="h-4 w-4" /> Barcode Labels
+          </button>
+          <button
+            onClick={openNew}
+            className="bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs font-semibold px-4 py-2.5 flex items-center gap-2 cursor-pointer"
+          >
+            <Plus className="h-4 w-4" /> Add Product
+          </button>
+        </div>
       </div>
 
       {msg && (
@@ -316,6 +371,39 @@ export default function ProductsCmsView({
                 />
               </div>
               <div>
+                <label className="block text-[#a1a1aa] mb-1">Barcode (EAN-13 / Code 128)</label>
+                <div className="flex gap-1.5">
+                  <input
+                    value={editing.barcode || ''}
+                    onChange={(e) => setEditing({ ...editing, barcode: e.target.value })}
+                    placeholder="890..."
+                    className="flex-1 bg-[#09090b] border border-[#27272a] px-3 py-2 text-white font-mono"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditing({
+                        ...editing,
+                        barcode: '890' + String(Math.floor(1000000000 + Math.random() * 8999999999)).slice(0, 10),
+                      })
+                    }
+                    className="px-2.5 py-2 bg-[#1c1c21] border border-[#27272a] text-white hover:bg-[#27272a] cursor-pointer text-[11px]"
+                  >
+                    Auto
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label className="block text-[#a1a1aa] mb-1">Low Stock Alert Threshold</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={editing.low_stock_threshold ?? 3}
+                  onChange={(e) => setEditing({ ...editing, low_stock_threshold: Math.max(0, Number(e.target.value)) })}
+                  className="w-full bg-[#09090b] border border-[#27272a] px-3 py-2 text-white"
+                />
+              </div>
+              <div>
                 <label className="block text-[#a1a1aa] mb-1">World</label>
                 <select
                   value={editing.world || 'clothing'}
@@ -401,6 +489,7 @@ export default function ProductsCmsView({
                   <option value={5}>5%</option>
                   <option value={12}>12%</option>
                   <option value={18}>18%</option>
+                  <option value={28}>28%</option>
                 </select>
               </div>
             </div>
@@ -550,6 +639,17 @@ export default function ProductsCmsView({
           </form>
         </div>
       )}
+      {bulkOpen && (
+        <BulkUploadModal
+          onClose={() => setBulkOpen(false)}
+          onImported={async () => {
+            await onRefresh();
+            setMsg('Bulk Excel/CSV products imported & synced to live storefront.');
+          }}
+        />
+      )}
+
+      {labelsOpen && <BarcodeLabelModal products={products} onClose={() => setLabelsOpen(false)} />}
     </div>
   );
 }

@@ -18,8 +18,21 @@ export default function ReportsView({
   const totalSales = taxInvoices.reduce((s, i) => s + i.grand_total, 0);
   const totalTaxable = taxInvoices.reduce((s, i) => s + i.taxable_amount, 0);
   const totalGstOut = taxInvoices.reduce((s, i) => s + i.cgst_total + i.sgst_total + i.igst_total, 0);
+  const totalInputGst = purchases.reduce((s, p) => s + (p.gst_total || 0), 0);
+  const netGstPayable = Math.max(0, totalGstOut - totalInputGst);
   const totalExpenses = expenses.reduce((s, e) => s + e.amount, 0);
   const totalPurchases = purchases.reduce((s, p) => s + p.grand_total, 0);
+
+  const estimatedCogs = taxInvoices.reduce((sum, inv) => {
+    return (
+      sum +
+      inv.items.reduce((s, it) => {
+        const prod = products.find((p) => p.id === it.product_id);
+        return s + (prod?.cost_price || Math.round(it.unit_price * 0.48)) * it.qty;
+      }, 0)
+    );
+  }, 0);
+  const netProfit = totalTaxable - estimatedCogs - totalExpenses;
 
   const stockValuationCost = products.reduce((s, p) => {
     const qty = Object.values(p.stock || {}).reduce((a, b) => a + Number(b || 0), 0);
@@ -115,6 +128,51 @@ export default function ReportsView({
             ₹{stockValuationRetail.toLocaleString('en-IN')}
           </p>
           <p className="text-[11px] text-[#71717a] mt-1">Cost Value: ₹{stockValuationCost.toLocaleString('en-IN')}</p>
+        </div>
+      </div>
+
+      {/* Profit & Loss + GSTR-3B Summary */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="bg-[#111114] border border-[#232329] p-4 space-y-2 text-xs">
+          <h3 className="text-sm font-bold text-white border-b border-[#232329] pb-2">
+            Profit & Loss Statement (Estimated)
+          </h3>
+          <div className="flex justify-between">
+            <span className="text-[#a1a1aa]">Net Sales (Excl. GST)</span>
+            <span className="text-white font-semibold tabular-nums">₹{totalTaxable.toFixed(2)}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-[#a1a1aa]">Less: Cost of Goods Sold (COGS)</span>
+            <span className="text-red-400 tabular-nums">−₹{estimatedCogs.toFixed(2)}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-[#a1a1aa]">Less: Shop Expenses</span>
+            <span className="text-red-400 tabular-nums">−₹{totalExpenses.toFixed(2)}</span>
+          </div>
+          <div className="flex justify-between border-t border-[#232329] pt-2 text-sm font-black">
+            <span className="text-white">Net Profit</span>
+            <span className={netProfit >= 0 ? 'text-emerald-400 tabular-nums' : 'text-red-400 tabular-nums'}>
+              ₹{netProfit.toFixed(2)}
+            </span>
+          </div>
+        </div>
+
+        <div className="bg-[#111114] border border-[#232329] p-4 space-y-2 text-xs">
+          <h3 className="text-sm font-bold text-white border-b border-[#232329] pb-2">
+            GSTR-3B & ITC Reconciliation
+          </h3>
+          <div className="flex justify-between">
+            <span className="text-[#a1a1aa]">Output GST (Sales)</span>
+            <span className="text-white font-semibold tabular-nums">₹{totalGstOut.toFixed(2)}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-[#a1a1aa]">Input Tax Credit (Purchases)</span>
+            <span className="text-emerald-400 tabular-nums">−₹{totalInputGst.toFixed(2)}</span>
+          </div>
+          <div className="flex justify-between border-t border-[#232329] pt-2 text-sm font-black">
+            <span className="text-white">Net GST Payable</span>
+            <span className="text-amber-300 tabular-nums">₹{netGstPayable.toFixed(2)}</span>
+          </div>
         </div>
       </div>
 

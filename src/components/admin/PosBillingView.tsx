@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Search, Plus, Trash2, Printer, UserPlus } from 'lucide-react';
+import { Search, Plus, Trash2, Printer, UserPlus, Camera } from 'lucide-react';
 import { computeGstBill } from '@/lib/os-db/gst';
 import type {
   BusinessProfileSettings,
@@ -12,11 +12,13 @@ import type {
   PaymentMode,
 } from '@/lib/os-db/types';
 import InvoicePrintModal from './InvoicePrintModal';
+import BarcodeScannerModal from './BarcodeScannerModal';
 
 interface CartLine {
   product: OsProduct;
   size: string;
   qty: number;
+  unit_price: number;
   discount_pct: number;
 }
 
@@ -45,6 +47,7 @@ export default function PosBillingView({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [createdInv, setCreatedInv] = useState<OsInvoice | null>(null);
+  const [scannerOpen, setScannerOpen] = useState(false);
   const [quickPartyOpen, setQuickPartyOpen] = useState(false);
   const [newParty, setNewParty] = useState({ name: '', phone: '', gstin: '', state_code: '06' });
 
@@ -71,8 +74,24 @@ export default function PosBillingView({
       if (idx >= 0) {
         return prev.map((l, i) => (i === idx ? { ...l, qty: l.qty + 1 } : l));
       }
-      return [...prev, { product, size, qty: 1, discount_pct: 0 }];
+      return [...prev, { product, size, qty: 1, unit_price: product.price, discount_pct: 0 }];
     });
+  }
+
+  function handleBarcodeScan(rawCode: string) {
+    const q = rawCode.trim().toLowerCase();
+    if (!q) return;
+    const match = products.find(
+      (p) => p.barcode.toLowerCase() === q || p.sku.toLowerCase() === q || p.id.toLowerCase() === q
+    );
+    if (!match) {
+      setError(`No product found for barcode/SKU: ${rawCode}`);
+      return;
+    }
+    const availableSizes = Object.entries(match.stock || {}).filter(([, c]) => c > 0);
+    const chosenSize = availableSizes[0]?.[0] || Object.keys(match.stock || {})[0] || 'M';
+    addToBill(match, chosenSize);
+    setSearch('');
   }
 
   const bill = useMemo(
@@ -85,14 +104,14 @@ export default function PosBillingView({
           size: c.size,
           hsn_code: c.product.hsn_code,
           qty: c.qty,
-          unit_price: c.product.price,
+          unit_price: c.unit_price,
           mrp: c.product.mrp,
           discount_pct: c.discount_pct,
-          gst_rate: c.product.gst_rate,
+          gst_rate: docType === 'bill_of_supply' ? 0 : c.product.gst_rate,
         })),
         { isInterstate, extraDiscount, taxInclusive: true }
       ),
-    [cart, isInterstate, extraDiscount]
+    [cart, isInterstate, extraDiscount, docType]
   );
 
   async function handleQuickParty(e: React.FormEvent) {
@@ -148,10 +167,10 @@ export default function PosBillingView({
             size: c.size,
             hsn_code: c.product.hsn_code,
             qty: c.qty,
-            unit_price: c.product.price,
+            unit_price: c.unit_price,
             mrp: c.product.mrp,
             discount_pct: c.discount_pct,
-            gst_rate: c.product.gst_rate,
+            gst_rate: docType === 'bill_of_supply' ? 0 : c.product.gst_rate,
           })),
           extra_discount: extraDiscount,
           paid_amount: effectivePaid,
@@ -179,17 +198,33 @@ export default function PosBillingView({
       {/* Left: Product Picker */}
       <div className="space-y-4">
         <div className="bg-[#111114] border border-[#232329] p-3 space-y-3">
-          <div className="relative">
-            <Search className="h-4 w-4 text-[#71717a] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Scan barcode or search product name / SKU…"
-              className="w-full bg-[#09090b] border border-[#27272a] pl-9 pr-3 py-2.5 text-xs text-white focus:outline-none focus:border-[#dc2626]"
-            />
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <Search className="h-4 w-4 text-[#71717a] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && search.trim()) {
+                    e.preventDefault();
+                    handleBarcodeScan(search);
+                  }
+                }}
+                placeholder="Scan barcode (press Enter) or search name / SKU…"
+                className="w-full bg-[#09090b] border border-[#27272a] pl-9 pr-3 py-2.5 text-xs text-white focus:outline-none focus:border-[#dc2626]"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setScannerOpen(true)}
+              className="px-3 py-2 bg-[#1c1c21] hover:bg-[#27272a] border border-[#27272a] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              title="Open Camera Barcode Scanner"
+            >
+              <Camera className="h-4 w-4 text-[#dc2626]" /> Scan
+            </button>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {['all', 'tees', 'hoodies', 'pants', 'denim', 'jackets', 'shoes', 'bundles'].map((c) => (
+            {['all', 'tees', 'hoodies', 'pants', 'denim', 'jackets', 'vests', 'shoes', 'bundles'].map((c) => (
               <button
                 key={c}
                 onClick={() => setCategory(c)}
@@ -264,6 +299,10 @@ export default function PosBillingView({
           >
             <option value="tax_invoice">GST Tax Invoice</option>
             <option value="estimate">Estimate / Quotation</option>
+            <option value="proforma">Proforma Invoice</option>
+            <option value="credit_note">Credit Note / Return</option>
+            <option value="delivery_challan">Delivery Challan</option>
+            <option value="bill_of_supply">Bill of Supply (Non-GST)</option>
           </select>
         </div>
 
@@ -336,45 +375,84 @@ export default function PosBillingView({
             </p>
           ) : (
             cart.map((line, idx) => (
-              <div key={`${line.product.id}-${line.size}`} className="flex items-center justify-between gap-2 text-xs bg-[#09090b] p-2 border border-[#1e1e24]">
-                <div className="min-w-0 flex-1">
-                  <div className="font-semibold text-white truncate">
-                    {line.product.name} <span className="text-[#a1a1aa]">({line.size})</span>
+              <div key={`${line.product.id}-${line.size}`} className="bg-[#09090b] p-2.5 border border-[#1e1e24] space-y-2 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-white truncate">
+                      {line.product.name} <span className="text-[#a1a1aa]">({line.size})</span>
+                    </div>
+                    <div className="text-[10px] text-[#71717a]">
+                      {line.product.sku} · GST {docType === 'bill_of_supply' ? 0 : line.product.gst_rate}%
+                    </div>
                   </div>
-                  <div className="text-[10px] text-[#71717a]">
-                    ₹{line.product.price} · GST {line.product.gst_rate}%
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() =>
+                        setCart((prev) =>
+                          prev
+                            .map((l, i) => (i === idx ? { ...l, qty: l.qty - 1 } : l))
+                            .filter((l) => l.qty > 0)
+                        )
+                      }
+                      className="w-6 h-6 border border-[#27272a] text-white cursor-pointer"
+                    >
+                      −
+                    </button>
+                    <span className="w-5 text-center tabular-nums text-white">{line.qty}</span>
+                    <button
+                      onClick={() =>
+                        setCart((prev) =>
+                          prev.map((l, i) => (i === idx ? { ...l, qty: l.qty + 1 } : l))
+                        )
+                      }
+                      className="w-6 h-6 border border-[#27272a] text-white cursor-pointer"
+                    >
+                      <Plus className="h-3 w-3 mx-auto" />
+                    </button>
+                    <button
+                      onClick={() => setCart((prev) => prev.filter((_, i) => i !== idx))}
+                      className="p-1 text-red-400 hover:text-red-300 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    onClick={() =>
-                      setCart((prev) =>
-                        prev
-                          .map((l, i) => (i === idx ? { ...l, qty: l.qty - 1 } : l))
-                          .filter((l) => l.qty > 0)
-                      )
-                    }
-                    className="w-6 h-6 border border-[#27272a] text-white cursor-pointer"
-                  >
-                    −
-                  </button>
-                  <span className="w-5 text-center tabular-nums text-white">{line.qty}</span>
-                  <button
-                    onClick={() =>
-                      setCart((prev) =>
-                        prev.map((l, i) => (i === idx ? { ...l, qty: l.qty + 1 } : l))
-                      )
-                    }
-                    className="w-6 h-6 border border-[#27272a] text-white cursor-pointer"
-                  >
-                    <Plus className="h-3 w-3 mx-auto" />
-                  </button>
-                  <button
-                    onClick={() => setCart((prev) => prev.filter((_, i) => i !== idx))}
-                    className="p-1 text-red-400 hover:text-red-300 cursor-pointer"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                <div className="grid grid-cols-2 gap-2 text-[10px]">
+                  <label className="flex items-center justify-between bg-[#111114] border border-[#232329] px-2 py-1 text-[#a1a1aa]">
+                    <span>Rate ₹</span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={line.unit_price}
+                      onChange={(e) =>
+                        setCart((prev) =>
+                          prev.map((l, i) =>
+                            i === idx ? { ...l, unit_price: Math.max(0, Number(e.target.value)) } : l
+                          )
+                        )
+                      }
+                      className="w-16 bg-transparent text-right text-white font-semibold focus:outline-none tabular-nums"
+                    />
+                  </label>
+                  <label className="flex items-center justify-between bg-[#111114] border border-[#232329] px-2 py-1 text-[#a1a1aa]">
+                    <span>Disc %</span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={line.discount_pct}
+                      onChange={(e) =>
+                        setCart((prev) =>
+                          prev.map((l, i) =>
+                            i === idx
+                              ? { ...l, discount_pct: Math.min(100, Math.max(0, Number(e.target.value))) }
+                              : l
+                          )
+                        )
+                      }
+                      className="w-12 bg-transparent text-right text-white font-semibold focus:outline-none tabular-nums"
+                    />
+                  </label>
                 </div>
               </div>
             ))
@@ -500,6 +578,16 @@ export default function PosBillingView({
 
       {createdInv && (
         <InvoicePrintModal invoice={createdInv} profile={profile} onClose={() => setCreatedInv(null)} />
+      )}
+
+      {scannerOpen && (
+        <BarcodeScannerModal
+          onDetected={(code) => {
+            handleBarcodeScan(code);
+            setScannerOpen(false);
+          }}
+          onClose={() => setScannerOpen(false)}
+        />
       )}
     </div>
   );

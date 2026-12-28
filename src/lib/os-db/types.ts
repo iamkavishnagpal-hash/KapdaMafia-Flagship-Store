@@ -1,7 +1,13 @@
 export type WorldType = 'clothing' | 'shoes';
 export type ProductStatus = 'published' | 'draft' | 'archived';
 export type PartyType = 'customer' | 'supplier' | 'both';
-export type DocType = 'tax_invoice' | 'estimate' | 'credit_note';
+export type DocType =
+  | 'tax_invoice'
+  | 'estimate'
+  | 'proforma'
+  | 'credit_note'
+  | 'delivery_challan'
+  | 'bill_of_supply';
 export type PaymentMode = 'cash' | 'upi' | 'card' | 'cod' | 'credit' | 'split';
 export type PaymentStatus = 'paid' | 'partial' | 'unpaid' | 'refunded';
 export type FulfillmentStatus =

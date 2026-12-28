@@ -418,23 +418,39 @@ export async function createInvoiceOrOrder(input: CreateInvoiceInput): Promise<O
   const docType: DocType = input.doc_type || 'tax_invoice';
 
   const seq = profile.next_invoice_seq || 101;
-  const prefix = docType === 'estimate' ? 'EST-' : profile.invoice_prefix || 'KM/26-27/';
+  const prefixMap: Record<DocType, string> = {
+    tax_invoice: profile.invoice_prefix || 'KM/26-27/',
+    estimate: 'EST-',
+    proforma: 'PI-',
+    credit_note: 'CN-',
+    delivery_challan: 'DC-',
+    bill_of_supply: 'BOS-',
+  };
+  const prefix = prefixMap[docType] || profile.invoice_prefix || 'KM/26-27/';
   const invoiceNo = `${prefix}${String(seq).padStart(4, '0')}`;
   await saveBusinessProfile({ next_invoice_seq: seq + 1 });
 
-  const bill = computeGstBill(input.lines, {
+  const effectiveLines =
+    docType === 'bill_of_supply'
+      ? input.lines.map((l) => ({ ...l, gst_rate: 0 }))
+      : input.lines;
+
+  const bill = computeGstBill(effectiveLines, {
     isInterstate: input.is_interstate,
     extraDiscount: input.extra_discount,
     taxInclusive: true,
   });
 
+  const nonFinancialDoc = ['estimate', 'proforma', 'delivery_challan'].includes(docType);
   const paymentMode: PaymentMode = input.payment_mode || (input.source === 'online' ? 'cod' : 'cash');
-  let paidAmount = input.paid_amount ?? (paymentMode === 'credit' || paymentMode === 'cod' ? 0 : bill.grand_total);
+  let paidAmount = nonFinancialDoc
+    ? 0
+    : input.paid_amount ?? (paymentMode === 'credit' || paymentMode === 'cod' ? 0 : bill.grand_total);
   paidAmount = Math.min(bill.grand_total, Math.max(0, Number(paidAmount)));
   const balanceDue = Math.max(0, Math.round((bill.grand_total - paidAmount) * 100) / 100);
 
   const paymentStatus: PaymentStatus =
-    docType === 'estimate'
+    nonFinancialDoc
       ? 'unpaid'
       : balanceDue <= 0
       ? 'paid'
@@ -488,14 +504,15 @@ export async function createInvoiceOrOrder(input: CreateInvoiceInput): Promise<O
     ]
   );
 
-  // Deduct stock & log ledger if not an estimate
-  if (docType !== 'estimate') {
+  // Deduct stock (or restore for credit_note) & log ledger if financial doc
+  if (!nonFinancialDoc) {
+    const stockSign = docType === 'credit_note' ? 1 : -1;
     for (const item of bill.items) {
       await adjustProductStock(
         item.product_id,
         item.size,
-        -item.qty,
-        input.source === 'online' ? 'online_order' : 'pos_sale',
+        stockSign * item.qty,
+        docType === 'credit_note' ? 'sales_return' : input.source === 'online' ? 'online_order' : 'pos_sale',
         invoiceNo,
         input.created_by || 'system'
       );
