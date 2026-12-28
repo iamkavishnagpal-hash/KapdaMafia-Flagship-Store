@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { seedDatabase } from './seed';
 
-export type DbDriver = 'postgres' | 'libsql';
+export type DbDriver = 'postgres' | 'supabase_bridge' | 'libsql';
 
 let pgPool: Pool | null = null;
 let libsqlClient: LibsqlClient | null = null;
@@ -14,6 +14,13 @@ export function getDbDriver(): DbDriver {
   if (process.env.POSTGRES_URL || process.env.DATABASE_URL) {
     return 'postgres';
   }
+  if (
+    process.env.SUPABASE_DB_BRIDGE_URL &&
+    process.env.SUPABASE_DB_BRIDGE_KEY &&
+    process.env.SUPABASE_ANON_KEY
+  ) {
+    return 'supabase_bridge';
+  }
   return 'libsql';
 }
 
@@ -21,6 +28,9 @@ export function getDbStatusInfo() {
   const driver = getDbDriver();
   if (driver === 'postgres') {
     return { driver: 'postgres', persistent: true, label: 'Cloud PostgreSQL' };
+  }
+  if (driver === 'supabase_bridge') {
+    return { driver: 'supabase_bridge', persistent: true, label: 'Supabase Cloud PostgreSQL (ap-south-1)' };
   }
   if (process.env.TURSO_DATABASE_URL) {
     return { driver: 'libsql', persistent: true, label: 'Turso Cloud libSQL' };
@@ -67,6 +77,27 @@ function getLibsql(): LibsqlClient {
 function toPgSql(sql: string): string {
   let idx = 0;
   return sql.replace(/\?/g, () => `$${++idx}`);
+}
+
+async function bridgeQuery<T>(sql: string, params: unknown[] = []): Promise<T[]> {
+  const url = process.env.SUPABASE_DB_BRIDGE_URL!;
+  const bridgeKey = process.env.SUPABASE_DB_BRIDGE_KEY!;
+  const anonKey = process.env.SUPABASE_ANON_KEY!;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${anonKey}`,
+      'x-km-bridge-key': bridgeKey,
+    },
+    body: JSON.stringify({ sql: toPgSql(sql), params }),
+    cache: 'no-store',
+  });
+  const data = (await res.json()) as { rows?: T[]; error?: string };
+  if (!res.ok) {
+    throw new Error(data.error || `Supabase bridge error (${res.status})`);
+  }
+  return data.rows ?? [];
 }
 
 const SCHEMA_STATEMENTS = [
@@ -214,17 +245,23 @@ const SCHEMA_STATEMENTS = [
 ];
 
 async function rawExecute(sql: string, params: unknown[] = []): Promise<void> {
-  if (getDbDriver() === 'postgres') {
+  const driver = getDbDriver();
+  if (driver === 'postgres') {
     await getPgPool().query(toPgSql(sql), params);
+  } else if (driver === 'supabase_bridge') {
+    await bridgeQuery(sql, params);
   } else {
     await getLibsql().execute({ sql, args: params as InValue[] });
   }
 }
 
 async function rawQueryAll<T>(sql: string, params: unknown[] = []): Promise<T[]> {
-  if (getDbDriver() === 'postgres') {
+  const driver = getDbDriver();
+  if (driver === 'postgres') {
     const res = await getPgPool().query(toPgSql(sql), params);
     return res.rows as T[];
+  } else if (driver === 'supabase_bridge') {
+    return bridgeQuery<T>(sql, params);
   } else {
     const res = await getLibsql().execute({ sql, args: params as InValue[] });
     return res.rows as unknown as T[];
@@ -234,8 +271,10 @@ async function rawQueryAll<T>(sql: string, params: unknown[] = []): Promise<T[]>
 export async function ensureDbReady(): Promise<void> {
   if (!initPromise) {
     initPromise = (async () => {
-      for (const stmt of SCHEMA_STATEMENTS) {
-        await rawExecute(stmt);
+      if (getDbDriver() !== 'supabase_bridge') {
+        for (const stmt of SCHEMA_STATEMENTS) {
+          await rawExecute(stmt);
+        }
       }
       await seedDatabase({
         queryAll: rawQueryAll,
