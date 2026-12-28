@@ -157,8 +157,8 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
       {/* Sidebar */}
       <aside
         className={`${
-          mobileNav ? 'block' : 'hidden'
-        } md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 border-r border-[#232329] bg-[#0c0c0f] z-40`}
+          mobileNav ? 'flex flex-col' : 'hidden'
+        } md:flex md:w-64 md:flex-col md:sticky md:top-0 md:h-screen md:shrink-0 border-r border-[#232329] bg-[#0c0c0f] z-40`}
       >
         <div className="p-5 border-b border-[#232329]">
           <p className="text-[10px] uppercase tracking-[0.22em] text-[#dc2626] font-bold">
@@ -219,7 +219,7 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 md:ml-64 p-4 sm:p-6 lg:p-8 max-w-7xl w-full">
+      <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl w-full">
         {/* Persistence Notice if ephemeral */}
         {!data.dbStatus.persistent && (
           <div className="mb-5 bg-amber-950/40 border border-amber-800/60 text-amber-200 px-4 py-2.5 text-xs flex items-center justify-between gap-3">
