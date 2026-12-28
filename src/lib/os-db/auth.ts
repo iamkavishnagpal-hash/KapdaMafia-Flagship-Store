@@ -13,12 +13,17 @@ export interface AdminSession {
 }
 
 function getSecret(): string {
-  return (
+  const envSecret =
     process.env.OS_SESSION_SECRET ||
     process.env.ADMIN_SESSION_SECRET ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    'km-flagship-os-live-secret-2026-nit5'
-  );
+    process.env.SUPABASE_DB_BRIDGE_KEY;
+  if (envSecret && envSecret.length >= 24) {
+    return envSecret;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('OS_SESSION_SECRET is not configured in production.');
+  }
+  return 'km-local-dev-ephemeral-signing-key-only';
 }
 
 export function hashPassword(password: string): string {

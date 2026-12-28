@@ -1,8 +1,16 @@
 import { NextResponse } from 'next/server';
 import { createInvoiceOrOrder, getProductById } from '@/lib/os-db/repository';
+import { checkRateLimit, getClientIp } from '@/lib/os-db/security';
 import type { BillLineInput } from '@/lib/os-db/gst';
 
 export async function POST(req: Request) {
+  const rl = checkRateLimit(`checkout:${getClientIp(req)}`, 10, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Too many checkout attempts. Please wait ${rl.retryAfterSec}s.` },
+      { status: 429 }
+    );
+  }
   try {
     const body = (await req.json()) as {
       customer_name: string;

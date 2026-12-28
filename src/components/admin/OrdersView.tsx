@@ -20,7 +20,7 @@ export default function OrdersView({
   const [printInv, setPrintInv] = useState<OsInvoice | null>(null);
   const [editingTrack, setEditingTrack] = useState<{ id: string; courier: string; awb: string } | null>(null);
 
-  const onlineOrders = invoices.filter((i) => i.source === 'online');
+  const onlineOrders = invoices.filter((i) => i.source !== 'pos');
   const visible = onlineOrders.filter((o) => filter === 'all' || o.fulfillment_status === filter);
 
   async function updateStatus(id: string, fulfillment_status: FulfillmentStatus) {
@@ -28,6 +28,16 @@ export default function OrdersView({
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id, fulfillment_status }),
+    });
+    await onRefresh();
+  }
+
+  async function markRefunded(o: OsInvoice) {
+    if (!confirm(`Process Return & Refund for ${o.invoice_no}? This marks it returned/refunded.`)) return;
+    await fetch('/api/admin/invoices', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: o.id, fulfillment_status: 'returned', payment_status: 'refunded' }),
     });
     await onRefresh();
   }
@@ -179,6 +189,15 @@ export default function OrdersView({
                       >
                         <Printer className="h-3.5 w-3.5" />
                       </button>
+                      {o.fulfillment_status !== 'returned' && (
+                        <button
+                          onClick={() => markRefunded(o)}
+                          title="Process Return & Refund"
+                          className="px-2 py-1 border border-red-900/50 text-[10px] text-red-400 hover:bg-red-950/40 cursor-pointer"
+                        >
+                          Refund
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

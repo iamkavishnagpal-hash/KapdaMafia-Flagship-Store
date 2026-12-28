@@ -6,6 +6,7 @@ const nextConfig = {
   async headers() {
     const routes = ['/', '/gateway', '/store/:path*', '/product/:path*', '/collection/:path*',
       '/cart', '/checkout', '/track-order', '/account', '/wishlist', '/bella',
+      '/admin', '/admin/:path*', '/api/admin/:path*', '/api/storefront/:path*', '/api/webhooks/:path*',
       '/api/commerce/:path*', '/api/account/:path*'];
     const headers = [
       { key: 'X-Content-Type-Options', value: 'nosniff' },

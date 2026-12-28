@@ -7,6 +7,7 @@ import type {
   DocType,
   FulfillmentStatus,
   InvoiceItem,
+  OsChannel,
   OsExpense,
   OsInvoice,
   OsParty,
@@ -15,6 +16,8 @@ import type {
   OsPurchase,
   OsPurchaseItem,
   OsUser,
+  OsWhatsAppMessage,
+  OrderSource,
   PartyType,
   PaymentMode,
   PaymentStatus,
@@ -72,10 +75,12 @@ function mapProduct(row: Record<string, unknown>): OsProduct {
 }
 
 function mapInvoice(row: Record<string, unknown>): OsInvoice {
+  const validSources: OrderSource[] = ['pos', 'online', 'amazon', 'flipkart', 'meesho', 'whatsapp'];
+  const src = validSources.includes(row.source as OrderSource) ? (row.source as OrderSource) : 'pos';
   return {
     id: String(row.id),
     invoice_no: String(row.invoice_no),
-    source: row.source === 'online' ? 'online' : 'pos',
+    source: src,
     doc_type: (row.doc_type || 'tax_invoice') as DocType,
     party_id: row.party_id ? String(row.party_id) : null,
     customer_name: String(row.customer_name || ''),
@@ -371,7 +376,7 @@ export async function upsertParty(input: Partial<OsParty> & { name: string }): P
 
 // ─── INVOICES & ONLINE ORDERS ───────────────────────────────────────────────
 
-export async function listInvoices(filters: { source?: 'pos' | 'online'; limit?: number } = {}): Promise<OsInvoice[]> {
+export async function listInvoices(filters: { source?: OrderSource; limit?: number } = {}): Promise<OsInvoice[]> {
   const where: string[] = [];
   const params: unknown[] = [];
   if (filters.source) {
@@ -395,7 +400,7 @@ export async function getInvoiceByIdOrNo(idOrNo: string): Promise<OsInvoice | nu
 }
 
 export interface CreateInvoiceInput {
-  source: 'pos' | 'online';
+  source: OrderSource;
   doc_type?: DocType;
   party_id?: string | null;
   customer_name: string;
@@ -798,4 +803,137 @@ export async function listUsers(): Promise<OsUser[]> {
     active: Boolean(Number(r.active)),
     created_at: String(r.created_at),
   }));
+}
+
+export async function createStaffUser(input: {
+  name: string;
+  email: string;
+  password_hash: string;
+  role: OsUser['role'];
+}): Promise<OsUser> {
+  const id = uid('usr');
+  const now = new Date().toISOString();
+  await dbExec(
+    `INSERT INTO os_users (id, name, email, password_hash, role, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [id, input.name.trim(), input.email.trim().toLowerCase(), input.password_hash, input.role, 1, now]
+  );
+  return {
+    id,
+    name: input.name.trim(),
+    email: input.email.trim().toLowerCase(),
+    role: input.role,
+    active: true,
+    created_at: now,
+  };
+}
+
+export async function updateStaffUser(
+  id: string,
+  patch: { role?: OsUser['role']; active?: boolean; password_hash?: string }
+): Promise<void> {
+  if (patch.password_hash) {
+    await dbExec('UPDATE os_users SET password_hash = ? WHERE id = ?', [patch.password_hash, id]);
+  }
+  if (patch.role) {
+    await dbExec('UPDATE os_users SET role = ? WHERE id = ?', [patch.role, id]);
+  }
+  if (typeof patch.active === 'boolean') {
+    await dbExec('UPDATE os_users SET active = ? WHERE id = ?', [patch.active ? 1 : 0, id]);
+  }
+}
+
+// ─── OMNICHANNEL & WHATSAPP ─────────────────────────────────────────────────
+
+export async function listChannels(): Promise<OsChannel[]> {
+  const rows = await dbAll<Record<string, unknown>>('SELECT * FROM os_channels ORDER BY id ASC');
+  return rows.map((r) => ({
+    id: String(r.id),
+    name: String(r.name),
+    type: String(r.type) as OsChannel['type'],
+    status: (r.status === 'disconnected' ? 'disconnected' : 'connected') as OsChannel['status'],
+    seller_id: String(r.seller_id || ''),
+    webhook_secret: String(r.webhook_secret || ''),
+    last_sync_at: String(r.last_sync_at || ''),
+    config: parseJson<Record<string, unknown>>(r.config_json, {}),
+    updated_at: String(r.updated_at || ''),
+  }));
+}
+
+export async function updateChannel(
+  id: string,
+  patch: { status?: 'connected' | 'disconnected'; seller_id?: string; last_sync_at?: string }
+): Promise<OsChannel | null> {
+  const now = new Date().toISOString();
+  const rows = await listChannels();
+  const existing = rows.find((c) => c.id === id || c.type === id);
+  if (!existing) return null;
+  await dbExec(
+    'UPDATE os_channels SET status = ?, seller_id = ?, last_sync_at = ?, updated_at = ? WHERE id = ?',
+    [
+      patch.status ?? existing.status,
+      patch.seller_id ?? existing.seller_id,
+      patch.last_sync_at ?? now,
+      now,
+      existing.id,
+    ]
+  );
+  const updated = await listChannels();
+  return updated.find((c) => c.id === existing.id) ?? null;
+}
+
+export async function listWhatsAppMessages(limit = 60): Promise<OsWhatsAppMessage[]> {
+  const safeLimit = Math.min(200, Math.max(1, limit));
+  const rows = await dbAll<Record<string, unknown>>(
+    `SELECT * FROM os_whatsapp_messages ORDER BY created_at DESC LIMIT ${safeLimit}`
+  );
+  return rows.map((r) => ({
+    id: String(r.id),
+    customer_phone: String(r.customer_phone || ''),
+    customer_name: String(r.customer_name || ''),
+    direction: (r.direction === 'outbound' ? 'outbound' : 'inbound') as 'inbound' | 'outbound',
+    message_text: String(r.message_text || ''),
+    intent: String(r.intent || 'general'),
+    reply_text: String(r.reply_text || ''),
+    status: String(r.status || 'received'),
+    created_at: String(r.created_at || ''),
+  }));
+}
+
+export async function logWhatsAppMessage(input: {
+  customer_phone: string;
+  customer_name?: string;
+  direction: 'inbound' | 'outbound';
+  message_text: string;
+  intent?: string;
+  reply_text?: string;
+  status?: string;
+}): Promise<OsWhatsAppMessage> {
+  const id = uid('wa');
+  const now = new Date().toISOString();
+  await dbExec(
+    `INSERT INTO os_whatsapp_messages (id, customer_phone, customer_name, direction, message_text, intent, reply_text, status, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      id,
+      input.customer_phone,
+      input.customer_name || '',
+      input.direction,
+      input.message_text,
+      input.intent || 'general',
+      input.reply_text || '',
+      input.status || 'received',
+      now,
+    ]
+  );
+  return {
+    id,
+    customer_phone: input.customer_phone,
+    customer_name: input.customer_name || '',
+    direction: input.direction,
+    message_text: input.message_text,
+    intent: input.intent || 'general',
+    reply_text: input.reply_text || '',
+    status: input.status || 'received',
+    created_at: now,
+  };
 }

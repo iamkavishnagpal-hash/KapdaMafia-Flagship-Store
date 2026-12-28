@@ -93,10 +93,36 @@ export interface ShippingAddress {
   pincode?: string;
 }
 
+export type OrderSource = 'pos' | 'online' | 'amazon' | 'flipkart' | 'meesho' | 'whatsapp';
+
+export interface OsChannel {
+  id: string;
+  name: string;
+  type: 'pos' | 'website' | 'amazon' | 'flipkart' | 'meesho' | 'whatsapp';
+  status: 'connected' | 'disconnected';
+  seller_id: string;
+  webhook_secret: string;
+  last_sync_at: string;
+  config: Record<string, unknown>;
+  updated_at: string;
+}
+
+export interface OsWhatsAppMessage {
+  id: string;
+  customer_phone: string;
+  customer_name: string;
+  direction: 'inbound' | 'outbound';
+  message_text: string;
+  intent: string;
+  reply_text: string;
+  status: string;
+  created_at: string;
+}
+
 export interface OsInvoice {
   id: string;
   invoice_no: string;
-  source: 'pos' | 'online';
+  source: OrderSource;
   doc_type: DocType;
   party_id: string | null;
   customer_name: string;

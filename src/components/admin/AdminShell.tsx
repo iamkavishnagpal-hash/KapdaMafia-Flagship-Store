@@ -17,6 +17,10 @@ import {
   X,
   AlertTriangle,
   Database,
+  Globe,
+  MessageCircle,
+  Bot,
+  ShieldCheck,
 } from 'lucide-react';
 import AdminLogin from './AdminLogin';
 import PosBillingView from './PosBillingView';
@@ -27,6 +31,10 @@ import PartiesView from './PartiesView';
 import PurchasesExpensesView from './PurchasesExpensesView';
 import ReportsView from './ReportsView';
 import StorefrontCmsView from './StorefrontCmsView';
+import ChannelsView from './ChannelsView';
+import WhatsAppView from './WhatsAppView';
+import AssistantView from './AssistantView';
+import StaffAuditView from './StaffAuditView';
 import type {
   BusinessProfileSettings,
   OsExpense,
@@ -47,6 +55,10 @@ type TabKey =
   | 'parties'
   | 'purchases'
   | 'reports'
+  | 'channels'
+  | 'whatsapp'
+  | 'assistant'
+  | 'security'
   | 'settings';
 
 interface BootstrapData {
@@ -66,11 +78,15 @@ const NAV_ITEMS: Array<{ key: TabKey; label: string; icon: React.ComponentType<{
   { key: 'overview', label: 'Overview', icon: LayoutDashboard },
   { key: 'pos', label: 'POS & GST Billing', icon: Receipt },
   { key: 'invoices', label: 'Sales & Invoices', icon: FileText },
-  { key: 'orders', label: 'Online Orders', icon: ShoppingBag },
+  { key: 'orders', label: 'Omnichannel Orders', icon: ShoppingBag },
   { key: 'products', label: 'Products & Catalog', icon: Package },
   { key: 'parties', label: 'Parties & Khata', icon: Users },
   { key: 'purchases', label: 'Purchases & Expenses', icon: Wallet },
   { key: 'reports', label: 'Reports & GSTR-1', icon: BarChart3 },
+  { key: 'channels', label: 'Channels & Sync', icon: Globe },
+  { key: 'whatsapp', label: 'WhatsApp Commerce', icon: MessageCircle },
+  { key: 'assistant', label: 'AI Assistant', icon: Bot },
+  { key: 'security', label: 'Staff & Audit Logs', icon: ShieldCheck },
   { key: 'settings', label: 'Storefront & Settings', icon: Settings },
 ];
 
@@ -287,6 +303,38 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
               </div>
             </div>
 
+            {/* Channel-wise Sales Breakdown */}
+            <div className="bg-[#111114] border border-[#232329] p-4">
+              <div className="flex items-center justify-between border-b border-[#232329] pb-2.5 mb-3">
+                <h3 className="text-sm font-bold text-white">Channel-wise Sales (Omnichannel)</h3>
+                <button onClick={() => setTab('channels')} className="text-[11px] text-[#a1a1aa] hover:text-white cursor-pointer">
+                  Manage Channels →
+                </button>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+                {[
+                  ['pos', 'Store POS'],
+                  ['online', 'Website'],
+                  ['amazon', 'Amazon'],
+                  ['flipkart', 'Flipkart'],
+                  ['meesho', 'Meesho'],
+                  ['whatsapp', 'WhatsApp'],
+                ].map(([src, label]) => {
+                  const sum = data.invoices
+                    .filter((i) => i.doc_type === 'tax_invoice' && i.source === src)
+                    .reduce((s, i) => s + i.grand_total, 0);
+                  return (
+                    <div key={src} className="bg-[#09090b] border border-[#1e1e24] p-3">
+                      <p className="text-[10px] uppercase tracking-wider text-[#a1a1aa]">{label}</p>
+                      <p className="text-base font-bold text-white mt-1 tabular-nums">
+                        ₹{sum.toLocaleString('en-IN')}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Low Stock + Recent Activity */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <div className="bg-[#111114] border border-[#232329] p-4">
@@ -381,6 +429,10 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
             expenses={data.expenses}
           />
         )}
+        {tab === 'channels' && <ChannelsView products={data.products} onRefresh={loadData} />}
+        {tab === 'whatsapp' && <WhatsAppView products={data.products} />}
+        {tab === 'assistant' && <AssistantView />}
+        {tab === 'security' && <StaffAuditView currentUserRole={data.user.role} />}
         {tab === 'settings' && (
           <StorefrontCmsView cms={data.storefrontCms} profile={data.businessProfile} onRefresh={loadData} />
         )}
