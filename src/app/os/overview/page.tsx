@@ -171,7 +171,7 @@ export default function OverviewPage() {
 
               <div className="os-kpi-card">
                 <div className="os-kpi-label">
-                  <span>Output GST Liability</span>
+                  <span>GST on Posted Sales</span>
                 </div>
                 <div className="os-kpi-value">{fmtInr(report.salesSummary.taxTotalPaise)}</div>
                 <div className="os-kpi-subtext font-mono text-[10px]">
@@ -181,7 +181,7 @@ export default function OverviewPage() {
 
               <div className="os-kpi-card">
                 <div className="os-kpi-label">
-                  <span>Gross Profit</span>
+                  <span>Sales Less Recorded Cost</span>
                 </div>
                 <div className="os-kpi-value">{fmtInr(report.salesSummary.grossProfitPaise)}</div>
                 <div className="os-kpi-subtext">COGS {fmtInr(report.salesSummary.cogsPaise)}</div>

@@ -10,7 +10,7 @@
 | G2 | Race independent cashier processes for the last unit and reopen the database | Verified | `scripts/test-bella-pos-race.ts` |
 | G2 | Recheck sale through a server restart with an independent client | Verified | `scripts/test-bella-http-restart.cjs` |
 | G2 | Verify browser cache reset and physical-device restart | Pending | A08 user-device evidence |
-| G2 | Implement date-scoped daily close with returns, tenders and timezone | Pending | Reconciled multi-day fixtures and accountant review |
+| G2 | Implement date-scoped daily close with returns, tenders and timezone | Partial | Multi-day fixtures and integrated browser pass. Accountant and drawer reconciliation review remain open. |
 | G3 | Validate actual billing and accounting workflows against approved exports | Pending | A22 and accountant acceptance |
 | G4 | Agree on the canonical commerce owner and implement staged shared-stock contract | Pending | A07 and A13; two runtime builds |
 | G7 | Benchmark a local LLM and wire governed voice and sources | Pending | A14 and A15 with real model/runtime |

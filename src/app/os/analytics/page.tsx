@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { OsShell } from '@/components/os-shell';
 import { ShieldCheck, Loader2, AlertTriangle, Printer } from 'lucide-react';
+import { DailyClosePanel } from './daily-close-panel';
 
 interface DailyReport {
   business: { name: string; locationName: string; gstin: string | null };
@@ -71,7 +72,6 @@ export default function ReportsAndGlPage() {
   return (
     <OsShell
       title="Sales, GST & Trial Balance"
-      subtitle="All-time posted sales for this business. Returns and expenses are not deducted from the sales summary."
       actions={
         <button onClick={() => window.print()} className="os-btn-secondary text-xs">
           <Printer className="w-3.5 h-3.5" />
@@ -80,6 +80,11 @@ export default function ReportsAndGlPage() {
       }
     >
       <div className="space-y-6 max-w-7xl mx-auto">
+        <DailyClosePanel formatPaise={fmtInr} />
+        <div className="space-y-1">
+          <h2 className="text-lg font-bold">All-time business reports</h2>
+          <p className="text-sm text-[var(--ink-secondary)]">The sales summaries below show all posted sales for this business before deducting returns and expenses.</p>
+        </div>
         {loading ? (
           <div className="py-20 flex items-center justify-center gap-2 text-xs font-mono text-[#839188]">
             <Loader2 className="w-4 h-4 animate-spin text-[#5A7360]" />
