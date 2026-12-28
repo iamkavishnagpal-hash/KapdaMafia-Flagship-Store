@@ -46,6 +46,14 @@ export default function StudyStore({page,slug='new',world:storeWorld}:{page:'hom
   const [columns,setColumns] = useState(4);
   const [current,setCurrent] = useState(1);
   const [slide,setSlide] = useState(0);
+  const [campaignPaused,setCampaignPaused] = useState(false);
+  useEffect(()=>{
+    if(page!=='home' || campaignPaused) return;
+    const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+    if(motion.matches) return;
+    const timer=window.setInterval(()=>{if(!document.hidden) setSlide(s=>s===0?1:0);},7000);
+    return ()=>window.clearInterval(timer);
+  },[page,campaignPaused]);
   const [size,setSize] = useState('');
   const [qty,setQty] = useState(1);
   const [view,setView] = useState('front');
@@ -58,6 +66,12 @@ export default function StudyStore({page,slug='new',world:storeWorld}:{page:'hom
   const p = studyCatalog.find(x=>x.id===slug);
   const world=storeWorld || (slug==='shoes' || p?.category==='shoes' ? 'shoes' : 'clothing');
   const shoe=world==='shoes';
+  const featureFor=(category:string)=>studyCatalog.find(x=>x.category===category) || studyCatalog[0];
+  const menuFeatures=(slug:string)=>{
+    if(slug==='bundles') return studyCatalog.filter(x=>x.category==='bundles').slice(0,2);
+    const categories=slug==='bottoms'?['pants','denim']:['tees','hoodies'];
+    return categories.map(featureFor);
+  };
   const [fitCard,setFitCard]=useState('');
   const [sizeCard,setSizeCard]=useState('');
   const fitAvailable=(x:Product)=>studyCatalog.indexOf(x)<16;
@@ -162,7 +176,7 @@ export default function StudyStore({page,slug='new',world:storeWorld}:{page:'hom
       <nav className={styles.desktop} aria-label="Shop navigation">{(shoe?[{label:'NEW FOOTWEAR',slug:'shoes'}]:brand.menus.filter(m=>m.slug!=='shoes')).map(m=><div className={styles.navItem} key={m.slug}>
         <a href={collectionLink(m.slug)}>{m.label}</a>
         {'links' in m && <div className={styles.mega}>{menuLinks(m.slug,m.links)}
-          <div className={styles.promos}>{[studyCatalog[ m.slug==='bottoms'?7:0 ],studyCatalog[m.slug==='bundles'?18:4]].map(x=>
+          <div className={styles.promos}>{menuFeatures(m.slug).map(x=>
             <a key={x.id} href={productLink(x)}><img src={fitAvailable(x)?fitPhoto(x):photo(x)} alt="" />{x.name}</a>)}</div>
         </div>}
       </div>)}</nav>
@@ -176,7 +190,9 @@ export default function StudyStore({page,slug='new',world:storeWorld}:{page:'hom
     </header>
     
     {page==='home' && <>
-      <section className={styles.storeScene} data-scene={slide?'showroom':'editorial'} data-world={world}>
+      <section className={styles.storeScene} data-scene={slide?'showroom':'editorial'} data-world={world}
+        onMouseEnter={()=>setCampaignPaused(true)} onMouseLeave={()=>setCampaignPaused(false)}
+        onFocus={()=>setCampaignPaused(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)) setCampaignPaused(false);}}>
         <div className={styles.sceneArt}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={slide ? (shoe?'/media/foyer-shoes.webp':'/media/foyer-clothing.webp') : (shoe?'/media/study/fit-sneakers.webp':'/media/hero-editorial-model.jpg')} alt={shoe?'Footwear gallery':'Clothing rails in the showroom'} fetchPriority="high"/>
@@ -187,10 +203,8 @@ export default function StudyStore({page,slug='new',world:storeWorld}:{page:'hom
           return <a key={i} className={styles.hotspot} style={{left:left+'%',top:top+'%',width:width+'%'}} href={productLink(item)} aria-label={'Shop '+item.name}><span>{item.name} ↗</span></a>;
         })}
         <div className={styles.sceneCaption}><span>{shoe?'SHOES MAFIA':'KAPDA MAFIA'}</span><h1>{slide ? (shoe?'The sneaker gallery':'The menswear floor') : (shoe?'The on-foot edit.':'Streetwear edit.')}</h1><a href={collectionLink(shoe?'shoes':'new')}>{shoe?'Shop footwear':'Shop menswear'} ↗</a></div>
-        <div className={styles.sceneDots}>{[0,1].map(i=><button key={i} aria-label={'Show campaign '+(i+1)} aria-pressed={slide===i} onClick={()=>setSlide(i)}>{slide===i?'●':'○'}</button>)}</div>
+        <div className={styles.sceneDots}>{[0,1].map(i=><button key={i} aria-label={'Show campaign '+(i+1)} aria-pressed={slide===i} onClick={()=>setSlide(i)}>{i===0?'Edit':'Shop the showroom'}</button>)}</div>
       </section>
-      <div className={styles.railLinks}>{(shoe?[15,16,17]:[0,1,4,7]).map(i=><a key={i} href={productLink(studyCatalog[i])}>{studyCatalog[i].name} ↗</a>)}
-        <a className={styles.mobileWorld} href={'/store/'+(shoe?'clothing':'shoes')+'?study=1'}>{shoe?'Kapda Mafia':'Shoes Mafia'} ↗</a></div>
       <section className={styles.section}><div className={styles.sectionHead}>
         <h2>{shoe?'FOOTWEAR EDIT':'NEW DROPS'}</h2><a href={collectionLink(shoe?'shoes':'new')}>VIEW ALL ↗</a></div>
         <div className={styles.carousel}>{studyCatalog.filter(x=>shoe?x.category==='shoes':x.category!=='shoes'&&x.category!=='bundles').slice(0,8).map(card)}</div>
@@ -198,7 +212,7 @@ export default function StudyStore({page,slug='new',world:storeWorld}:{page:'hom
       <section className={styles.tiles}>{(shoe?['shoes']:['new','pants','hoodies','vests','jackets']).map((c,i)=><a key={c} href={collectionLink(c)}>
         <span>{(shoe?['footwear']:['new in','pants','hoodies','vests','jackets'])[i]}</span>
         
-        <img src={photo(studyCatalog[[0,7,4,13,15][i]])} alt="" loading="lazy"/>
+        <img src={photo(featureFor((shoe?['shoes']:['tees','pants','hoodies','vests','jackets'])[i]))} alt="" loading="lazy"/>
       </a>)}</section>
       {(shoe ? [['FOOTWEAR DROPS','shoes']] as const : [['TEES','tees'],['HOODIES','hoodies'],['BAGGY PANTS','pants']] as const).map(([title,slug])=>
         <section className={styles.section} key={slug}><div className={styles.sectionHead}><h2>{title}</h2><a href={collectionLink(slug)}>VIEW ALL ↗</a></div>
