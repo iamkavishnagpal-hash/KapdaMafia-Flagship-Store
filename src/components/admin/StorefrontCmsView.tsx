@@ -2,19 +2,22 @@
 
 import { useState } from 'react';
 import { Check, ExternalLink } from 'lucide-react';
-import type { BusinessProfileSettings, StorefrontCmsSettings } from '@/lib/os-db/types';
+import type { BusinessProfileSettings, ShippingZoneSettings, StorefrontCmsSettings } from '@/lib/os-db/types';
 
 export default function StorefrontCmsView({
   cms,
   profile,
+  shippingZones,
   onRefresh,
 }: {
   cms: StorefrontCmsSettings;
   profile: BusinessProfileSettings;
+  shippingZones: ShippingZoneSettings;
   onRefresh: () => Promise<void>;
 }) {
   const [cmsForm, setCmsForm] = useState<StorefrontCmsSettings>(cms);
   const [profForm, setProfForm] = useState<BusinessProfileSettings>(profile);
+  const [shipForm, setShipForm] = useState<ShippingZoneSettings>(shippingZones);
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState('');
 
@@ -31,6 +34,11 @@ export default function StorefrontCmsView({
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ businessProfile: profForm }),
+    });
+    await fetch('/api/admin/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ shippingZones: shipForm }),
     });
     await onRefresh();
     setSaving(false);
@@ -183,6 +191,59 @@ export default function StorefrontCmsView({
             className="w-full bg-[#09090b] border border-[#27272a] px-3 py-2 text-white"
           />
         </div>
+      </section>
+
+      {/* Shipping & Delivery Zones */}
+      <section className="bg-[#111114] border border-[#232329] p-5 space-y-4 text-xs">
+        <h3 className="text-sm font-bold text-white border-b border-[#232329] pb-2">
+          Shipping & Delivery Zones (Shopify Delivery Rules)
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label className="block text-[#a1a1aa] mb-1">Free Shipping Above (₹)</label>
+            <input
+              type="number"
+              value={shipForm.free_shipping_threshold}
+              onChange={(e) => setShipForm({ ...shipForm, free_shipping_threshold: Number(e.target.value) })}
+              className="w-full bg-[#09090b] border border-[#27272a] px-3 py-2 text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-[#a1a1aa] mb-1">Standard Pan-India (₹)</label>
+            <input
+              type="number"
+              value={shipForm.standard_rate}
+              onChange={(e) => setShipForm({ ...shipForm, standard_rate: Number(e.target.value) })}
+              className="w-full bg-[#09090b] border border-[#27272a] px-3 py-2 text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-[#a1a1aa] mb-1">Local NIT-5 Express (₹)</label>
+            <input
+              type="number"
+              value={shipForm.express_local_rate}
+              onChange={(e) => setShipForm({ ...shipForm, express_local_rate: Number(e.target.value) })}
+              className="w-full bg-[#09090b] border border-[#27272a] px-3 py-2 text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-[#a1a1aa] mb-1">COD Fee (₹)</label>
+            <input
+              type="number"
+              value={shipForm.cod_fee}
+              onChange={(e) => setShipForm({ ...shipForm, cod_fee: Number(e.target.value) })}
+              className="w-full bg-[#09090b] border border-[#27272a] px-3 py-2 text-white"
+            />
+          </div>
+        </div>
+        <label className="flex items-center gap-2 text-white cursor-pointer">
+          <input
+            type="checkbox"
+            checked={shipForm.cod_enabled}
+            onChange={(e) => setShipForm({ ...shipForm, cod_enabled: e.target.checked })}
+          />
+          Enable Cash on Delivery (COD) on Storefront
+        </label>
       </section>
 
       <button

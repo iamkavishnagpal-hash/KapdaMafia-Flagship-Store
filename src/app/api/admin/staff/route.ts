@@ -25,6 +25,7 @@ export async function POST(req: Request) {
       email?: string;
       password?: string;
       role?: 'owner' | 'manager' | 'cashier';
+      role_id?: string;
     };
     if (!body.name || !body.email || !body.password || body.password.length < 6) {
       return NextResponse.json(
@@ -37,6 +38,7 @@ export async function POST(req: Request) {
       email: body.email,
       password_hash: hashPassword(body.password),
       role: body.role && ['owner', 'manager', 'cashier'].includes(body.role) ? body.role : 'cashier',
+      role_id: body.role_id,
     });
     await logAudit({
       actor_email: auth.session.email,
@@ -64,6 +66,7 @@ export async function PATCH(req: Request) {
     const body = (await req.json()) as {
       id?: string;
       role?: 'owner' | 'manager' | 'cashier';
+      role_id?: string;
       active?: boolean;
       new_password?: string;
     };
@@ -75,6 +78,7 @@ export async function PATCH(req: Request) {
     }
     await updateStaffUser(body.id, {
       role: body.role,
+      role_id: body.role_id,
       active: body.active,
       password_hash: body.new_password && body.new_password.length >= 6 ? hashPassword(body.new_password) : undefined,
     });

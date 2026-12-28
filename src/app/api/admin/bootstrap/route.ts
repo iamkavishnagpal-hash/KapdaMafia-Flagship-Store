@@ -3,13 +3,19 @@ import { requireAdmin } from '@/lib/os-db/api-guard';
 import { getDbStatusInfo } from '@/lib/os-db/client';
 import {
   getBusinessProfile,
+  getShippingZoneSettings,
   getStorefrontCms,
+  listAbandonedCheckouts,
+  listCollections,
+  listDiscounts,
   listExpenses,
+  listGiftCards,
   listInvoices,
   listParties,
   listPayments,
   listProducts,
   listPurchases,
+  listRoles,
   listUsers,
 } from '@/lib/os-db/repository';
 
@@ -30,6 +36,12 @@ export async function GET() {
       businessProfile,
       storefrontCms,
       users,
+      roles,
+      collections,
+      discounts,
+      giftCards,
+      abandonedCheckouts,
+      shippingZones,
     ] = await Promise.all([
       listProducts(),
       listInvoices({ limit: 300 }),
@@ -40,10 +52,17 @@ export async function GET() {
       getBusinessProfile(),
       getStorefrontCms(),
       listUsers(),
+      listRoles(),
+      listCollections(),
+      listDiscounts(),
+      listGiftCards(),
+      listAbandonedCheckouts(),
+      getShippingZoneSettings(),
     ]);
 
     return NextResponse.json({
       user: auth.session,
+      permissions: auth.permissions,
       dbStatus: getDbStatusInfo(),
       products,
       invoices,
@@ -54,6 +73,12 @@ export async function GET() {
       businessProfile,
       storefrontCms,
       users,
+      roles,
+      collections,
+      discounts,
+      giftCards,
+      abandonedCheckouts,
+      shippingZones,
     });
   } catch (err) {
     return NextResponse.json(

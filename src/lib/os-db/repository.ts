@@ -7,17 +7,23 @@ import type {
   DocType,
   FulfillmentStatus,
   InvoiceItem,
+  OsAbandonedCheckout,
   OsChannel,
+  OsCollection,
+  OsDiscount,
   OsExpense,
+  OsGiftCard,
   OsInvoice,
   OsParty,
   OsPayment,
   OsProduct,
   OsPurchase,
   OsPurchaseItem,
+  OsRole,
   OsUser,
   OsWhatsAppMessage,
   OrderSource,
+  ShippingZoneSettings,
   PartyType,
   PaymentMode,
   PaymentStatus,
@@ -794,12 +800,15 @@ export async function createExpense(input: Omit<OsExpense, 'id' | 'created_at'>)
 // ─── USERS ──────────────────────────────────────────────────────────────────
 
 export async function listUsers(): Promise<OsUser[]> {
-  const rows = await dbAll<Record<string, unknown>>('SELECT id, name, email, role, active, created_at FROM os_users ORDER BY created_at ASC');
+  const rows = await dbAll<Record<string, unknown>>(
+    'SELECT id, name, email, role, role_id, active, created_at FROM os_users ORDER BY created_at ASC'
+  );
   return rows.map((r) => ({
     id: String(r.id),
     name: String(r.name),
     email: String(r.email),
     role: (r.role || 'cashier') as OsUser['role'],
+    role_id: String(r.role_id || (r.role === 'owner' ? 'role_owner' : r.role === 'manager' ? 'role_manager' : 'role_cashier')),
     active: Boolean(Number(r.active)),
     created_at: String(r.created_at),
   }));
@@ -810,18 +819,21 @@ export async function createStaffUser(input: {
   email: string;
   password_hash: string;
   role: OsUser['role'];
+  role_id?: string;
 }): Promise<OsUser> {
   const id = uid('usr');
   const now = new Date().toISOString();
+  const roleId = input.role_id || (input.role === 'owner' ? 'role_owner' : input.role === 'manager' ? 'role_manager' : 'role_cashier');
   await dbExec(
-    `INSERT INTO os_users (id, name, email, password_hash, role, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [id, input.name.trim(), input.email.trim().toLowerCase(), input.password_hash, input.role, 1, now]
+    `INSERT INTO os_users (id, name, email, password_hash, role, role_id, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [id, input.name.trim(), input.email.trim().toLowerCase(), input.password_hash, input.role, roleId, 1, now]
   );
   return {
     id,
     name: input.name.trim(),
     email: input.email.trim().toLowerCase(),
     role: input.role,
+    role_id: roleId,
     active: true,
     created_at: now,
   };
@@ -829,7 +841,7 @@ export async function createStaffUser(input: {
 
 export async function updateStaffUser(
   id: string,
-  patch: { role?: OsUser['role']; active?: boolean; password_hash?: string }
+  patch: { role?: OsUser['role']; role_id?: string; active?: boolean; password_hash?: string }
 ): Promise<void> {
   if (patch.password_hash) {
     await dbExec('UPDATE os_users SET password_hash = ? WHERE id = ?', [patch.password_hash, id]);
@@ -837,9 +849,277 @@ export async function updateStaffUser(
   if (patch.role) {
     await dbExec('UPDATE os_users SET role = ? WHERE id = ?', [patch.role, id]);
   }
+  if (patch.role_id) {
+    await dbExec('UPDATE os_users SET role_id = ? WHERE id = ?', [patch.role_id, id]);
+  }
   if (typeof patch.active === 'boolean') {
     await dbExec('UPDATE os_users SET active = ? WHERE id = ?', [patch.active ? 1 : 0, id]);
   }
+}
+
+// ─── SHOPIFY-STYLE GRANULAR ROLES ───────────────────────────────────────────
+
+export async function listRoles(): Promise<OsRole[]> {
+  const rows = await dbAll<Record<string, unknown>>('SELECT * FROM os_roles ORDER BY is_system DESC, created_at ASC');
+  return rows.map((r) => ({
+    id: String(r.id),
+    name: String(r.name),
+    description: String(r.description || ''),
+    permissions: parseJson<string[]>(r.permissions_json, []),
+    is_system: Boolean(Number(r.is_system)),
+    created_at: String(r.created_at || ''),
+  }));
+}
+
+export async function upsertRole(input: {
+  id?: string;
+  name: string;
+  description?: string;
+  permissions: string[];
+}): Promise<OsRole> {
+  const now = new Date().toISOString();
+  const id = input.id || uid('role');
+  const existing = await dbOne<Record<string, unknown>>('SELECT * FROM os_roles WHERE id = ?', [id]);
+  const isSystem = existing ? Number(existing.is_system) : 0;
+
+  await dbExec(
+    `INSERT INTO os_roles (id, name, description, permissions_json, is_system, created_at)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       name = excluded.name, description = excluded.description, permissions_json = excluded.permissions_json`,
+    [id, input.name.trim(), input.description || '', JSON.stringify(input.permissions), isSystem, String(existing?.created_at || now)]
+  );
+  return {
+    id,
+    name: input.name.trim(),
+    description: input.description || '',
+    permissions: input.permissions,
+    is_system: Boolean(isSystem),
+    created_at: String(existing?.created_at || now),
+  };
+}
+
+export async function deleteRole(id: string): Promise<void> {
+  await dbExec('DELETE FROM os_roles WHERE id = ? AND is_system = 0', [id]);
+}
+
+export async function getRolePermissionsByUser(userId: string, fallbackRole: string): Promise<string[]> {
+  const userRow = await dbOne<{ role_id: string }>('SELECT role_id FROM os_users WHERE id = ?', [userId]);
+  const roleId = userRow?.role_id || (fallbackRole === 'owner' ? 'role_owner' : fallbackRole === 'manager' ? 'role_manager' : 'role_cashier');
+  const roleRow = await dbOne<{ permissions_json: string }>('SELECT permissions_json FROM os_roles WHERE id = ?', [roleId]);
+  if (roleRow) {
+    return parseJson<string[]>(roleRow.permissions_json, []);
+  }
+  return [];
+}
+
+// ─── SHOPIFY COLLECTIONS ────────────────────────────────────────────────────
+
+export async function listCollections(): Promise<OsCollection[]> {
+  const rows = await dbAll<Record<string, unknown>>('SELECT * FROM os_collections ORDER BY sort_order ASC, title ASC');
+  return rows.map((r) => ({
+    id: String(r.id),
+    slug: String(r.slug),
+    title: String(r.title),
+    description: String(r.description || ''),
+    world: (r.world === 'shoes' ? 'shoes' : 'clothing') as WorldType,
+    image_url: String(r.image_url || ''),
+    product_ids: parseJson<string[]>(r.product_ids_json, []),
+    published: Boolean(Number(r.published)),
+    sort_order: Number(r.sort_order || 0),
+    updated_at: String(r.updated_at || ''),
+  }));
+}
+
+export async function upsertCollection(input: Partial<OsCollection> & { title: string }): Promise<OsCollection> {
+  const now = new Date().toISOString();
+  const slug = (input.slug || input.title).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const id = input.id || `col_${slug}`;
+  await dbExec(
+    `INSERT INTO os_collections (id, slug, title, description, world, image_url, product_ids_json, published, sort_order, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       slug = excluded.slug, title = excluded.title, description = excluded.description, world = excluded.world,
+       image_url = excluded.image_url, product_ids_json = excluded.product_ids_json, published = excluded.published,
+       sort_order = excluded.sort_order, updated_at = excluded.updated_at`,
+    [
+      id,
+      slug,
+      input.title.trim(),
+      input.description || '',
+      input.world || 'clothing',
+      input.image_url || '',
+      JSON.stringify(input.product_ids || []),
+      input.published === false ? 0 : 1,
+      Number(input.sort_order ?? 10),
+      now,
+    ]
+  );
+  return (await listCollections()).find((c) => c.id === id)!;
+}
+
+export async function deleteCollection(id: string): Promise<void> {
+  await dbExec('DELETE FROM os_collections WHERE id = ?', [id]);
+}
+
+// ─── SHOPIFY DISCOUNTS & GIFT CARDS ─────────────────────────────────────────
+
+export async function listDiscounts(): Promise<OsDiscount[]> {
+  const rows = await dbAll<Record<string, unknown>>('SELECT * FROM os_discounts ORDER BY created_at DESC');
+  return rows.map((r) => ({
+    id: String(r.id),
+    code: String(r.code),
+    title: String(r.title || ''),
+    type: (r.type || 'percentage') as OsDiscount['type'],
+    value: Number(r.value || 0),
+    min_order_amount: Number(r.min_order_amount || 0),
+    usage_limit: Number(r.usage_limit || 0),
+    used_count: Number(r.used_count || 0),
+    active: Boolean(Number(r.active)),
+    expires_at: String(r.expires_at || ''),
+    created_at: String(r.created_at || ''),
+  }));
+}
+
+export async function upsertDiscount(input: Partial<OsDiscount> & { code: string }): Promise<OsDiscount> {
+  const now = new Date().toISOString();
+  const code = input.code.trim().toUpperCase().replace(/\s+/g, '');
+  const id = input.id || uid('disc');
+  await dbExec(
+    `INSERT INTO os_discounts (id, code, title, type, value, min_order_amount, usage_limit, used_count, active, expires_at, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       code = excluded.code, title = excluded.title, type = excluded.type, value = excluded.value,
+       min_order_amount = excluded.min_order_amount, usage_limit = excluded.usage_limit,
+       active = excluded.active, expires_at = excluded.expires_at`,
+    [
+      id,
+      code,
+      input.title || code,
+      input.type || 'percentage',
+      Number(input.value || 0),
+      Number(input.min_order_amount || 0),
+      Number(input.usage_limit || 0),
+      Number(input.used_count || 0),
+      input.active === false ? 0 : 1,
+      input.expires_at || '',
+      input.created_at || now,
+    ]
+  );
+  return (await listDiscounts()).find((d) => d.id === id)!;
+}
+
+export async function validateDiscountCode(code: string, subtotal: number): Promise<{ valid: boolean; discountAmount: number; reason?: string; discount?: OsDiscount }> {
+  const clean = code.trim().toUpperCase();
+  if (!clean) return { valid: false, discountAmount: 0, reason: 'Enter a promo code.' };
+  const rows = await listDiscounts();
+  const d = rows.find((x) => x.code === clean);
+  if (!d || !d.active) return { valid: false, discountAmount: 0, reason: 'Promo code not found or inactive.' };
+  if (d.expires_at && new Date(d.expires_at) < new Date()) return { valid: false, discountAmount: 0, reason: 'Promo code has expired.' };
+  if (d.usage_limit > 0 && d.used_count >= d.usage_limit) return { valid: false, discountAmount: 0, reason: 'Promo code usage limit reached.' };
+  if (subtotal < d.min_order_amount) return { valid: false, discountAmount: 0, reason: `Minimum order ₹${d.min_order_amount} required.` };
+  const amt = d.type === 'percentage' ? Math.round((subtotal * d.value) / 100) : d.type === 'fixed_amount' ? Math.min(subtotal, d.value) : 0;
+  return { valid: true, discountAmount: amt, discount: d };
+}
+
+export async function listGiftCards(): Promise<OsGiftCard[]> {
+  const rows = await dbAll<Record<string, unknown>>('SELECT * FROM os_gift_cards ORDER BY created_at DESC');
+  return rows.map((r) => ({
+    id: String(r.id),
+    code: String(r.code),
+    initial_balance: Number(r.initial_balance || 0),
+    remaining_balance: Number(r.remaining_balance || 0),
+    customer_name: String(r.customer_name || ''),
+    customer_phone: String(r.customer_phone || ''),
+    active: Boolean(Number(r.active)),
+    expires_at: String(r.expires_at || ''),
+    created_at: String(r.created_at || ''),
+  }));
+}
+
+export async function createGiftCard(input: {
+  initial_balance: number;
+  customer_name?: string;
+  customer_phone?: string;
+  expires_at?: string;
+}): Promise<OsGiftCard> {
+  const id = uid('gc');
+  const now = new Date().toISOString();
+  const code = `KMGC-${crypto.randomBytes(2).toString('hex').toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+  const bal = Math.max(100, Number(input.initial_balance || 500));
+  await dbExec(
+    `INSERT INTO os_gift_cards (id, code, initial_balance, remaining_balance, customer_name, customer_phone, active, expires_at, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [id, code, bal, bal, input.customer_name || '', input.customer_phone || '', 1, input.expires_at || '', now]
+  );
+  return {
+    id,
+    code,
+    initial_balance: bal,
+    remaining_balance: bal,
+    customer_name: input.customer_name || '',
+    customer_phone: input.customer_phone || '',
+    active: true,
+    expires_at: input.expires_at || '',
+    created_at: now,
+  };
+}
+
+// ─── ABANDONED CHECKOUTS & SHIPPING ZONES ───────────────────────────────────
+
+export async function listAbandonedCheckouts(): Promise<OsAbandonedCheckout[]> {
+  const rows = await dbAll<Record<string, unknown>>('SELECT * FROM os_abandoned_checkouts ORDER BY updated_at DESC LIMIT 100');
+  return rows.map((r) => ({
+    id: String(r.id),
+    customer_name: String(r.customer_name || ''),
+    customer_phone: String(r.customer_phone || ''),
+    items: parseJson<OsAbandonedCheckout['items']>(r.items_json, []),
+    subtotal: Number(r.subtotal || 0),
+    recovery_status: (r.recovery_status || 'abandoned') as OsAbandonedCheckout['recovery_status'],
+    created_at: String(r.created_at || ''),
+    updated_at: String(r.updated_at || ''),
+  }));
+}
+
+export async function upsertAbandonedCheckout(input: {
+  customer_name: string;
+  customer_phone: string;
+  items: OsAbandonedCheckout['items'];
+  subtotal: number;
+}): Promise<void> {
+  const now = new Date().toISOString();
+  const id = `ab_${input.customer_phone.replace(/\D/g, '').slice(-10) || uid('x')}`;
+  await dbExec(
+    `INSERT INTO os_abandoned_checkouts (id, customer_name, customer_phone, items_json, subtotal, recovery_status, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       customer_name = excluded.customer_name, items_json = excluded.items_json,
+       subtotal = excluded.subtotal, recovery_status = 'abandoned', updated_at = excluded.updated_at`,
+    [id, input.customer_name, input.customer_phone, JSON.stringify(input.items), Number(input.subtotal || 0), 'abandoned', now, now]
+  );
+}
+
+export async function getShippingZoneSettings(): Promise<ShippingZoneSettings> {
+  const row = await dbOne<{ value_json: string }>('SELECT value_json FROM os_settings WHERE key = ?', ['shipping_zones']);
+  return {
+    free_shipping_threshold: 1999,
+    standard_rate: 99,
+    express_local_rate: 49,
+    cod_enabled: true,
+    cod_fee: 0,
+    ...parseJson<Partial<ShippingZoneSettings>>(row?.value_json, {}),
+  };
+}
+
+export async function saveShippingZoneSettings(patch: Partial<ShippingZoneSettings>): Promise<ShippingZoneSettings> {
+  const current = await getShippingZoneSettings();
+  const next = { ...current, ...patch };
+  await dbExec(
+    `INSERT INTO os_settings (key, value_json, updated_at) VALUES (?, ?, ?)
+     ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at`,
+    ['shipping_zones', JSON.stringify(next), new Date().toISOString()]
+  );
+  return next;
 }
 
 // ─── OMNICHANNEL & WHATSAPP ─────────────────────────────────────────────────

@@ -243,6 +243,74 @@ export interface OsUser {
   name: string;
   email: string;
   role: 'owner' | 'manager' | 'cashier';
+  role_id: string;
   active: boolean;
   created_at: string;
+}
+
+export interface OsRole {
+  id: string;
+  name: string;
+  description: string;
+  permissions: string[];
+  is_system: boolean;
+  created_at: string;
+}
+
+export interface OsCollection {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  world: WorldType;
+  image_url: string;
+  product_ids: string[];
+  published: boolean;
+  sort_order: number;
+  updated_at: string;
+}
+
+export interface OsDiscount {
+  id: string;
+  code: string;
+  title: string;
+  type: 'percentage' | 'fixed_amount' | 'free_shipping';
+  value: number;
+  min_order_amount: number;
+  usage_limit: number;
+  used_count: number;
+  active: boolean;
+  expires_at: string;
+  created_at: string;
+}
+
+export interface OsGiftCard {
+  id: string;
+  code: string;
+  initial_balance: number;
+  remaining_balance: number;
+  customer_name: string;
+  customer_phone: string;
+  active: boolean;
+  expires_at: string;
+  created_at: string;
+}
+
+export interface OsAbandonedCheckout {
+  id: string;
+  customer_name: string;
+  customer_phone: string;
+  items: Array<{ id: string; size: string; quantity: number; name?: string; price?: number }>;
+  subtotal: number;
+  recovery_status: 'abandoned' | 'recovered' | 'contacted';
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ShippingZoneSettings {
+  free_shipping_threshold: number;
+  standard_rate: number;
+  express_local_rate: number;
+  cod_enabled: boolean;
+  cod_fee: number;
 }

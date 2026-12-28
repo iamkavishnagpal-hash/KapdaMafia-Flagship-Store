@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/os-db/api-guard';
 import { logAudit } from '@/lib/os-db/audit';
-import { saveBusinessProfile, saveStorefrontCms } from '@/lib/os-db/repository';
+import { saveBusinessProfile, saveShippingZoneSettings, saveStorefrontCms } from '@/lib/os-db/repository';
 import { getClientIp } from '@/lib/os-db/security';
 
 export async function POST(req: Request) {
@@ -33,6 +33,18 @@ export async function POST(req: Request) {
         ip_address: getClientIp(req),
       });
       return NextResponse.json({ storefrontCms });
+    }
+    if (body?.shippingZones) {
+      const shippingZones = await saveShippingZoneSettings(body.shippingZones);
+      await logAudit({
+        actor_email: auth.session.email,
+        actor_role: auth.session.role,
+        action: 'settings.shipping_zones',
+        resource: 'os_settings',
+        resource_id: 'shipping_zones',
+        ip_address: getClientIp(req),
+      });
+      return NextResponse.json({ shippingZones });
     }
     return NextResponse.json({ error: 'No settings payload provided.' }, { status: 400 });
   } catch (err) {

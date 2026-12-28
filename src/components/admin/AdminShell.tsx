@@ -21,12 +21,17 @@ import {
   MessageCircle,
   Bot,
   ShieldCheck,
+  Layers,
+  Tag,
 } from 'lucide-react';
+import { hasPermission, type PermissionKey } from '@/lib/os-db/permissions';
 import AdminLogin from './AdminLogin';
 import PosBillingView from './PosBillingView';
 import InvoicesView from './InvoicesView';
 import OrdersView from './OrdersView';
 import ProductsCmsView from './ProductsCmsView';
+import CollectionsView from './CollectionsView';
+import DiscountsView from './DiscountsView';
 import PartiesView from './PartiesView';
 import PurchasesExpensesView from './PurchasesExpensesView';
 import ReportsView from './ReportsView';
@@ -37,12 +42,18 @@ import AssistantView from './AssistantView';
 import StaffAuditView from './StaffAuditView';
 import type {
   BusinessProfileSettings,
+  OsAbandonedCheckout,
+  OsCollection,
+  OsDiscount,
   OsExpense,
+  OsGiftCard,
   OsInvoice,
   OsParty,
   OsPayment,
   OsProduct,
   OsPurchase,
+  OsRole,
+  ShippingZoneSettings,
   StorefrontCmsSettings,
 } from '@/lib/os-db/types';
 
@@ -52,6 +63,8 @@ type TabKey =
   | 'invoices'
   | 'orders'
   | 'products'
+  | 'collections'
+  | 'discounts'
   | 'parties'
   | 'purchases'
   | 'reports'
@@ -63,6 +76,7 @@ type TabKey =
 
 interface BootstrapData {
   user: { name: string; email: string; role: string };
+  permissions: string[];
   dbStatus: { driver: string; persistent: boolean; label: string };
   products: OsProduct[];
   invoices: OsInvoice[];
@@ -70,24 +84,37 @@ interface BootstrapData {
   purchases: OsPurchase[];
   expenses: OsExpense[];
   payments: OsPayment[];
+  roles: OsRole[];
+  collections: OsCollection[];
+  discounts: OsDiscount[];
+  giftCards: OsGiftCard[];
+  abandonedCheckouts: OsAbandonedCheckout[];
+  shippingZones: ShippingZoneSettings;
   businessProfile: BusinessProfileSettings;
   storefrontCms: StorefrontCmsSettings;
 }
 
-const NAV_ITEMS: Array<{ key: TabKey; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { key: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { key: 'pos', label: 'POS & GST Billing', icon: Receipt },
-  { key: 'invoices', label: 'Sales & Invoices', icon: FileText },
-  { key: 'orders', label: 'Omnichannel Orders', icon: ShoppingBag },
-  { key: 'products', label: 'Products & Catalog', icon: Package },
-  { key: 'parties', label: 'Parties & Khata', icon: Users },
-  { key: 'purchases', label: 'Purchases & Expenses', icon: Wallet },
-  { key: 'reports', label: 'Reports & GSTR-1', icon: BarChart3 },
-  { key: 'channels', label: 'Channels & Sync', icon: Globe },
-  { key: 'whatsapp', label: 'WhatsApp Commerce', icon: MessageCircle },
-  { key: 'assistant', label: 'AI Assistant', icon: Bot },
-  { key: 'security', label: 'Staff & Audit Logs', icon: ShieldCheck },
-  { key: 'settings', label: 'Storefront & Settings', icon: Settings },
+const NAV_ITEMS: Array<{
+  key: TabKey;
+  label: string;
+  permission: PermissionKey;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { key: 'overview', label: 'Overview', permission: 'dashboard.view', icon: LayoutDashboard },
+  { key: 'pos', label: 'POS & GST Billing', permission: 'pos.access', icon: Receipt },
+  { key: 'invoices', label: 'Sales & Invoices', permission: 'orders.view', icon: FileText },
+  { key: 'orders', label: 'Omnichannel Orders', permission: 'orders.view', icon: ShoppingBag },
+  { key: 'products', label: 'Products & Catalog', permission: 'products.view', icon: Package },
+  { key: 'collections', label: 'Collections', permission: 'products.view', icon: Layers },
+  { key: 'discounts', label: 'Discounts & Gift Cards', permission: 'discounts.manage', icon: Tag },
+  { key: 'parties', label: 'Parties & Khata', permission: 'customers.view', icon: Users },
+  { key: 'purchases', label: 'Purchases & Expenses', permission: 'inventory.adjust', icon: Wallet },
+  { key: 'reports', label: 'Reports & GSTR-1', permission: 'analytics.view', icon: BarChart3 },
+  { key: 'channels', label: 'Channels & Sync', permission: 'channels.manage', icon: Globe },
+  { key: 'whatsapp', label: 'WhatsApp Commerce', permission: 'channels.manage', icon: MessageCircle },
+  { key: 'assistant', label: 'AI Assistant', permission: 'assistant.use', icon: Bot },
+  { key: 'security', label: 'Roles, Staff & Audit', permission: 'staff.manage', icon: ShieldCheck },
+  { key: 'settings', label: 'Storefront & Settings', permission: 'online_store.edit', icon: Settings },
 ];
 
 export default function AdminShell({ initialAuthenticated }: { initialAuthenticated: boolean }) {
@@ -187,7 +214,7 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
         </div>
 
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {NAV_ITEMS.map((item) => {
+          {NAV_ITEMS.filter((item) => hasPermission(data.permissions, item.permission)).map((item) => {
             const Icon = item.icon;
             const active = tab === item.key;
             return (
@@ -409,6 +436,17 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
           <OrdersView invoices={data.invoices} profile={data.businessProfile} onRefresh={loadData} />
         )}
         {tab === 'products' && <ProductsCmsView products={data.products} onRefresh={loadData} />}
+        {tab === 'collections' && (
+          <CollectionsView collections={data.collections || []} products={data.products} onRefresh={loadData} />
+        )}
+        {tab === 'discounts' && (
+          <DiscountsView
+            discounts={data.discounts || []}
+            giftCards={data.giftCards || []}
+            abandonedCheckouts={data.abandonedCheckouts || []}
+            onRefresh={loadData}
+          />
+        )}
         {tab === 'parties' && (
           <PartiesView parties={data.parties} payments={data.payments} onRefresh={loadData} />
         )}
@@ -432,9 +470,16 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
         {tab === 'channels' && <ChannelsView products={data.products} onRefresh={loadData} />}
         {tab === 'whatsapp' && <WhatsAppView products={data.products} />}
         {tab === 'assistant' && <AssistantView />}
-        {tab === 'security' && <StaffAuditView currentUserRole={data.user.role} />}
+        {tab === 'security' && (
+          <StaffAuditView currentUserRole={data.user.role} roles={data.roles || []} onRefresh={loadData} />
+        )}
         {tab === 'settings' && (
-          <StorefrontCmsView cms={data.storefrontCms} profile={data.businessProfile} onRefresh={loadData} />
+          <StorefrontCmsView
+            cms={data.storefrontCms}
+            profile={data.businessProfile}
+            shippingZones={data.shippingZones}
+            onRefresh={loadData}
+          />
         )}
       </main>
     </div>

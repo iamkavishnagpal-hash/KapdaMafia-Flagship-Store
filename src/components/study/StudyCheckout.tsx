@@ -167,12 +167,23 @@ export default function StudyCheckout({
             </label>
             <button
               type="button"
-              onClick={() => {
-                if (['MAFIA10', 'FLAT100'].includes(couponInput)) {
-                  setCoupon(couponInput);
-                  setError('Coupon applied');
-                } else {
-                  setError('Coupon not recognised');
+              onClick={async () => {
+                setError('');
+                try {
+                  const res = await fetch('/api/storefront/discount', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code: couponInput, subtotal }),
+                  });
+                  const data = await res.json();
+                  if (res.ok && data.valid) {
+                    setCoupon(data.code);
+                    setError(`${data.code} applied (−₹${data.discountAmount})`);
+                  } else {
+                    setError(data.error || 'Coupon not recognised');
+                  }
+                } catch {
+                  setError('Could not validate coupon');
                 }
               }}
             >
