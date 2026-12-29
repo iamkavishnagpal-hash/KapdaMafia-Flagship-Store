@@ -57,14 +57,22 @@ export async function POST(req: Request) {
     const netProfit = totalTaxable - cogs - totalExp;
 
     const byChannel: Record<string, number> = { pos: 0, online: 0, amazon: 0, flipkart: 0, meesho: 0, whatsapp: 0 };
+    const byBrand: Record<string, number> = { clothing: 0, shoes: 0 };
+    const sizeSales: Record<string, number> = {};
     for (const inv of validInv) {
       byChannel[inv.source] = (byChannel[inv.source] || 0) + inv.grand_total;
+      for (const it of inv.items) {
+        const prod = products.find((p) => p.id === it.product_id);
+        const w = prod?.world || 'clothing';
+        byBrand[w] = (byBrand[w] || 0) + it.line_total;
+        sizeSales[it.size] = (sizeSales[it.size] || 0) + it.qty;
+      }
     }
 
     const lowStock = products.flatMap((p) =>
       Object.entries(p.stock || {})
         .filter(([, count]) => count <= p.low_stock_threshold)
-        .map(([size, count]) => `${p.name} (${size}: ${count} left)`)
+        .map(([size, count]) => ({ name: p.name, category: p.category, size, count, cost: p.cost_price }))
     );
 
     const pendingOrders = invoices.filter(
@@ -75,22 +83,46 @@ export async function POST(req: Request) {
 
     const ql = q.toLowerCase();
     let answer = '';
+    const disclosure = `\n\n[Source: Supabase PostgreSQL · As of ${today} · ${validInv.length} verified invoices, ${products.length} SKUs]`;
 
-    if (ql.includes('stock') || ql.includes('inventory') || ql.includes('low')) {
+    if (ql.includes('purchase') && (ql.includes('draft') || ql.includes('low'))) {
+      const topLow = lowStock.slice(0, 8);
+      const estCost = topLow.reduce((s, x) => s + (x.cost || 650) * 10, 0);
+      answer =
+        `Purchase Order Draft Proposal (Low-Stock Reorder — 10 pcs each):\n` +
+        (topLow.length
+          ? topLow.map((x) => `• ${x.name} (${x.size}) — Current: ${x.count} left → Suggest +10 pcs @ ₹${x.cost || 650}`).join('\n') +
+            `\n• Estimated PO Value: ₹${estCost.toLocaleString('en-IN')} (+GST)\n(Draft only — approve & create PO in Warehouses & POs tab.)`
+          : '• All variants are above reorder threshold.');
+    } else if (ql.includes('compare') || ql.includes('shoes') || ql.includes('brand') || ql.includes('kapda')) {
+      answer =
+        `Brand Comparison (Kapda Mafia vs Shoes Mafia):\n` +
+        `• Kapda Mafia (Apparel): ₹${byBrand.clothing.toLocaleString('en-IN')}\n` +
+        `• Shoes Mafia (Footwear): ₹${byBrand.shoes.toLocaleString('en-IN')}\n` +
+        `• Online vs Offline: Website ₹${byChannel.online.toLocaleString('en-IN')} vs Store POS ₹${byChannel.pos.toLocaleString('en-IN')}`;
+    } else if (ql.includes('size') || ql.includes('xl') || ql.includes('bik')) {
+      const sortedSizes = Object.entries(sizeSales).sort((a, b) => b[1] - a[1]);
+      answer =
+        `Size-wise Sales Velocity:\n` +
+        (sortedSizes.length
+          ? sortedSizes.map(([sz, qty]) => `• Size ${sz}: ${qty} pcs sold`).join('\n')
+          : '• No invoiced size sales recorded yet.');
+    } else if (ql.includes('stock') || ql.includes('inventory') || ql.includes('low') || ql.includes('kaunse') || ql.includes('dead')) {
+      const lowStr = lowStock.slice(0, 10).map((x) => `${x.name} (${x.size}: ${x.count})`).join(', ');
       answer =
         `Live Inventory Summary (${products.length} SKUs):\n` +
-        `• Low/Out-of-Stock Alerts (${lowStock.length}): ${lowStock.slice(0, 10).join(', ') || 'None — all sizes healthy!'}\n` +
+        `• Low/Out-of-Stock Alerts (${lowStock.length}): ${lowStr || 'None — all sizes healthy!'}\n` +
         `• Retail Stock Valuation: ₹${products
           .reduce((s, p) => s + Object.values(p.stock || {}).reduce((a, b) => a + b, 0) * p.price, 0)
           .toLocaleString('en-IN')}`;
-    } else if (ql.includes('gst') || ql.includes('profit') || ql.includes('tax') || ql.includes('p&l')) {
+    } else if (ql.includes('gst') || ql.includes('profit') || ql.includes('tax') || ql.includes('p&l') || ql.includes('munafa')) {
       answer =
         `Financial & GST Snapshot:\n` +
         `• Gross Sales: ₹${totalSales.toLocaleString('en-IN')} (Taxable: ₹${totalTaxable.toFixed(0)})\n` +
         `• Output GST: ₹${gstOut.toFixed(2)} | Input ITC: ₹${gstIn.toFixed(2)} | Net GST Payable: ₹${Math.max(0, gstOut - gstIn).toFixed(2)}\n` +
         `• Estimated COGS: ₹${cogs.toFixed(0)} | Shop Expenses: ₹${totalExp.toLocaleString('en-IN')}\n` +
         `• Estimated Net Profit: ₹${netProfit.toFixed(2)}`;
-    } else if (ql.includes('order') || ql.includes('pending') || ql.includes('ship') || ql.includes('dispatch')) {
+    } else if (ql.includes('order') || ql.includes('pending') || ql.includes('ship') || ql.includes('dispatch') || ql.includes('baaki')) {
       answer =
         `Fulfillment & Order Queue:\n` +
         `• Pending Dispatch Orders: ${pendingOrders.length}\n` +
@@ -100,20 +132,22 @@ export async function POST(req: Request) {
               .map((o) => `• ${o.invoice_no} (${o.source.toUpperCase()}) — ${o.customer_name} — ₹${o.grand_total} [${o.fulfillment_status}]`)
               .join('\n')
           : '• All online & marketplace orders are currently dispatched or delivered.');
-    } else if (ql.includes('khata') || ql.includes('collect') || ql.includes('party') || ql.includes('pay')) {
+    } else if (ql.includes('khata') || ql.includes('collect') || ql.includes('party') || ql.includes('supplier') || ql.includes('pay')) {
+      const pendingSuppliers = parties.filter((p) => p.balance < 0);
       answer =
-        `Parties & Khata Ledger:\n` +
+        `Parties, Suppliers & Khata Ledger:\n` +
         `• To Collect (Receivable): ₹${toCollect.toLocaleString('en-IN')}\n` +
-        `• To Pay (Payable): ₹${toPay.toLocaleString('en-IN')}\n` +
+        `• Supplier Payables (To Pay): ₹${toPay.toLocaleString('en-IN')} (${pendingSuppliers.length} suppliers)\n` +
         `• Total Registered Parties: ${parties.length}`;
     } else {
       answer =
         `Kapda Mafia Live Business Snapshot:\n` +
-        `• Today's Sales: ₹${todaySales.toLocaleString('en-IN')} | Total Sales: ₹${totalSales.toLocaleString('en-IN')} (${validInv.length} invoices)\n` +
+        `• Aaj ki Sale (Today): ₹${todaySales.toLocaleString('en-IN')} | Total Sales: ₹${totalSales.toLocaleString('en-IN')} (${validInv.length} invoices)\n` +
         `• Channel Split: POS ₹${byChannel.pos.toLocaleString('en-IN')} · Website ₹${byChannel.online.toLocaleString('en-IN')} · Amazon ₹${byChannel.amazon.toLocaleString('en-IN')} · Flipkart ₹${byChannel.flipkart.toLocaleString('en-IN')} · Meesho ₹${byChannel.meesho.toLocaleString('en-IN')} · WhatsApp ₹${byChannel.whatsapp.toLocaleString('en-IN')}\n` +
         `• Pending Dispatch: ${pendingOrders.length} orders | Low Stock Alerts: ${lowStock.length} variants\n` +
         `• Khata To Collect: ₹${toCollect.toLocaleString('en-IN')} | Net GST Payable: ₹${Math.max(0, gstOut - gstIn).toFixed(2)}`;
     }
+    answer += disclosure;
 
     await logAudit({
       actor_email: auth.session.email,

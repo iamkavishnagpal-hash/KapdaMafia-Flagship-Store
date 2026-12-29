@@ -314,3 +314,161 @@ export interface ShippingZoneSettings {
   cod_enabled: boolean;
   cod_fee: number;
 }
+
+export interface OsWarehouse {
+  id: string;
+  name: string;
+  code: string;
+  address: string;
+  is_primary: boolean;
+  active: boolean;
+  created_at: string;
+}
+
+export interface OsStockTransfer {
+  id: string;
+  transfer_no: string;
+  from_warehouse_id: string;
+  to_warehouse_id: string;
+  items: Array<{ product_id: string; name: string; size: string; qty: number }>;
+  status: string;
+  notes: string;
+  created_by: string;
+  created_at: string;
+}
+
+export interface OsPurchaseOrder {
+  id: string;
+  po_no: string;
+  supplier_id: string | null;
+  supplier_name: string;
+  supplier_gstin: string;
+  items: OsPurchaseItem[];
+  subtotal: number;
+  gst_total: number;
+  grand_total: number;
+  status: 'draft' | 'ordered' | 'received' | 'billed' | 'cancelled';
+  grn_no: string;
+  received_at: string;
+  notes: string;
+  created_by: string;
+  created_at: string;
+}
+
+export interface OsAccount {
+  id: string;
+  code: string;
+  name: string;
+  type: 'asset' | 'liability' | 'equity' | 'income' | 'expense';
+  balance: number;
+  is_system: boolean;
+  updated_at: string;
+}
+
+export interface OsJournalLine {
+  account_id: string;
+  account_name: string;
+  debit: number;
+  credit: number;
+}
+
+export interface OsJournalEntry {
+  id: string;
+  entry_no: string;
+  entry_date: string;
+  ref_type: string;
+  ref_id: string;
+  narration: string;
+  lines: OsJournalLine[];
+  total_debit: number;
+  total_credit: number;
+  created_by: string;
+  created_at: string;
+}
+
+export interface OsEmployee {
+  id: string;
+  emp_code: string;
+  name: string;
+  phone: string;
+  email: string;
+  department: string;
+  designation: string;
+  branch: string;
+  base_salary: number;
+  upi_or_bank: string;
+  status: 'active' | 'inactive';
+  joined_at: string;
+  created_at: string;
+}
+
+export interface OsAttendance {
+  id: string;
+  employee_id: string;
+  employee_name: string;
+  att_date: string;
+  status: 'present' | 'half_day' | 'absent' | 'leave';
+  check_in: string;
+  check_out: string;
+  notes: string;
+}
+
+export interface OsLeave {
+  id: string;
+  employee_id: string;
+  employee_name: string;
+  from_date: string;
+  to_date: string;
+  reason: string;
+  status: 'pending' | 'approved' | 'rejected';
+  approved_by: string;
+  created_at: string;
+}
+
+export interface OsPayroll {
+  id: string;
+  month_key: string;
+  employee_id: string;
+  employee_name: string;
+  days_worked: number;
+  base_salary: number;
+  deductions: number;
+  bonus: number;
+  net_pay: number;
+  status: 'draft' | 'paid';
+  paid_at: string;
+  created_at: string;
+}
+
+export interface OsPosShift {
+  id: string;
+  shift_no: string;
+  cashier_email: string;
+  warehouse_id: string;
+  opening_cash: number;
+  cash_sales: number;
+  upi_sales: number;
+  card_sales: number;
+  expected_cash: number;
+  counted_cash: number;
+  variance: number;
+  status: 'open' | 'closed';
+  opened_at: string;
+  closed_at: string;
+}
+
+export interface OsMigrationBatch {
+  id: string;
+  batch_no: string;
+  source_system: 'mybillbook' | 'vyapar' | 'excel' | 'csv';
+  import_type: string;
+  file_name: string;
+  total_rows: number;
+  imported_rows: number;
+  skipped_rows: number;
+  failed_rows: number;
+  reconciliation: Record<string, unknown>;
+  status: string;
+  approved_by: string;
+  created_at: string;
+}

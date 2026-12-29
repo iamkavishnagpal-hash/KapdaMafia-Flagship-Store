@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { dbAll, dbExec, dbOne } from './client';
+import { deductBundleComponentsIfAny } from './erp-repository';
 import { computeGstBill, type BillLineInput } from './gst';
 import { DEFAULT_BUSINESS_PROFILE, DEFAULT_STOREFRONT_CMS } from './seed';
 import type {
@@ -527,6 +528,7 @@ export async function createInvoiceOrOrder(input: CreateInvoiceInput): Promise<O
         invoiceNo,
         input.created_by || 'system'
       );
+      await deductBundleComponentsIfAny(item.product_id, item.qty, stockSign, invoiceNo, input.created_by || 'system');
     }
 
     // Update party receivable balance if credit/partial

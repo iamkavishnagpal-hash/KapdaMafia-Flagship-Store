@@ -18,6 +18,9 @@ export const ALL_PERMISSIONS = [
   'assistant.use',
   'staff.manage',
   'settings.manage',
+  'hr.manage',
+  'accounting.manage',
+  'migration.manage',
 ] as const;
 
 export type PermissionKey = (typeof ALL_PERMISSIONS)[number];
@@ -71,6 +74,9 @@ export const PERMISSION_GROUPS: Array<{
   {
     group: 'Administration',
     items: [
+      { key: 'accounting.manage', label: 'Double-Entry Accounting, Journals & Trial Balance' },
+      { key: 'hr.manage', label: 'Employee HR, Attendance, Leaves & Payroll' },
+      { key: 'migration.manage', label: 'Data Import & Migration Centre (myBillBook / Vyapar)' },
       { key: 'staff.manage', label: 'Manage Roles, Staff Permissions & Audit Logs' },
       { key: 'settings.manage', label: 'Edit GSTIN, Shipping Zones & Store Settings' },
     ],

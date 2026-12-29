@@ -55,17 +55,35 @@ export const DEFAULT_STOREFRONT_CMS: StorefrontCmsSettings = {
 export async function seedDatabase(db: SeedDb): Promise<void> {
   const now = new Date().toISOString();
 
+  // 0. Seed Roles & Core Accounts if empty
+  const existingRoles = await db.queryAll<{ id: string }>('SELECT id FROM os_roles LIMIT 1');
+  if (existingRoles.length === 0) {
+    await db.execute(
+      `INSERT INTO os_roles (id, name, description, permissions_json, is_system, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
+      ['role_owner', 'Store Owner', 'Full access', JSON.stringify(['dashboard.view','orders.view','orders.edit','orders.refund','pos.access','products.view','products.edit','products.delete','inventory.adjust','customers.view','customers.edit','discounts.manage','analytics.view','reports.export','online_store.edit','channels.manage','assistant.use','staff.manage','settings.manage','hr.manage','accounting.manage','migration.manage']), 1, now]
+    );
+    await db.execute(
+      `INSERT INTO os_roles (id, name, description, permissions_json, is_system, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
+      ['role_cashier', 'POS Cashier', 'Counter billing', JSON.stringify(['dashboard.view','pos.access','orders.view','products.view','customers.view','customers.edit']), 1, now]
+    );
+  }
+  const existingAcc = await db.queryAll<{ id: string }>('SELECT id FROM os_accounts LIMIT 1');
+  if (existingAcc.length === 0) {
+    await db.execute(`INSERT INTO os_accounts (id, code, name, type, balance, is_system, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)`, ['acc_cash', '1001', 'Cash in Hand', 'asset', 0, 1, now]);
+    await db.execute(`INSERT INTO os_accounts (id, code, name, type, balance, is_system, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)`, ['acc_cap', '3001', 'Owner Capital', 'equity', 0, 1, now]);
+  }
+
   // 1. Seed Users
   const existingUsers = await db.queryAll<{ id: string }>('SELECT id FROM os_users LIMIT 1');
   if (existingUsers.length === 0) {
     const ownerPass = process.env.ADMIN_PASSWORD || 'admin123';
     await db.execute(
-      `INSERT INTO os_users (id, name, email, password_hash, role, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      ['usr_owner', 'Kavish (Owner)', 'owner@kapdamafia.in', hashPassword(ownerPass), 'owner', 1, now]
+      `INSERT INTO os_users (id, name, email, password_hash, role, role_id, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      ['usr_owner', 'Kavish (Owner)', 'owner@kapdamafia.in', hashPassword(ownerPass), 'owner', 'role_owner', 1, now]
     );
     await db.execute(
-      `INSERT INTO os_users (id, name, email, password_hash, role, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      ['usr_cashier', 'NIT-5 Counter Cashier', 'cashier@kapdamafia.in', hashPassword('pos123'), 'cashier', 1, now]
+      `INSERT INTO os_users (id, name, email, password_hash, role, role_id, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      ['usr_cashier', 'NIT-5 Counter Cashier', 'cashier@kapdamafia.in', hashPassword('pos123'), 'cashier', 'role_cashier', 1, now]
     );
   }
 

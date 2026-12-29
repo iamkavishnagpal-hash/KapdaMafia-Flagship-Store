@@ -9,11 +9,12 @@ interface ChatMsg {
 }
 
 const PROMPTS = [
-  "What are today's & channel-wise sales?",
-  'Which SKUs are low or out of stock?',
-  'What is my net GST payable & profit?',
-  'Which orders are pending dispatch?',
-  'How much Khata balance is to collect?',
+  'Aaj total kitni sale hui?',
+  'Kapda Mafia aur Shoes Mafia ki sales compare karo',
+  'Is mahine ka profit aur net GST kitna hua?',
+  'Kaunse T-shirts low stock mein hain?',
+  'Purchase draft prepare karo for low-stock products',
+  'Kitne website orders dispatch hone baaki hain?',
 ];
 
 export default function AssistantView() {

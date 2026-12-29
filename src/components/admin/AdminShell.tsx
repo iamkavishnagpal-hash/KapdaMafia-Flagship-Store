@@ -23,6 +23,10 @@ import {
   ShieldCheck,
   Layers,
   Tag,
+  Warehouse,
+  BookOpen,
+  UserCheck,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { hasPermission, type PermissionKey } from '@/lib/os-db/permissions';
 import AdminLogin from './AdminLogin';
@@ -40,6 +44,10 @@ import ChannelsView from './ChannelsView';
 import WhatsAppView from './WhatsAppView';
 import AssistantView from './AssistantView';
 import StaffAuditView from './StaffAuditView';
+import WarehousesPoView from './WarehousesPoView';
+import AccountingView from './AccountingView';
+import HrPayrollView from './HrPayrollView';
+import MigrationCentreView from './MigrationCentreView';
 import type {
   BusinessProfileSettings,
   OsAbandonedCheckout,
@@ -67,6 +75,10 @@ type TabKey =
   | 'discounts'
   | 'parties'
   | 'purchases'
+  | 'warehouses'
+  | 'accounting'
+  | 'hr'
+  | 'migration'
   | 'reports'
   | 'channels'
   | 'whatsapp'
@@ -109,6 +121,10 @@ const NAV_ITEMS: Array<{
   { key: 'discounts', label: 'Discounts & Gift Cards', permission: 'discounts.manage', icon: Tag },
   { key: 'parties', label: 'Parties & Khata', permission: 'customers.view', icon: Users },
   { key: 'purchases', label: 'Purchases & Expenses', permission: 'inventory.adjust', icon: Wallet },
+  { key: 'warehouses', label: 'Warehouses, PO & Shifts', permission: 'inventory.adjust', icon: Warehouse },
+  { key: 'accounting', label: 'Accounting & Ledger', permission: 'accounting.manage', icon: BookOpen },
+  { key: 'hr', label: 'HR & Payroll', permission: 'hr.manage', icon: UserCheck },
+  { key: 'migration', label: 'Data Migration Centre', permission: 'migration.manage', icon: FileSpreadsheet },
   { key: 'reports', label: 'Reports & GSTR-1', permission: 'analytics.view', icon: BarChart3 },
   { key: 'channels', label: 'Channels & Sync', permission: 'channels.manage', icon: Globe },
   { key: 'whatsapp', label: 'WhatsApp Commerce', permission: 'channels.manage', icon: MessageCircle },
@@ -459,6 +475,12 @@ export default function AdminShell({ initialAuthenticated }: { initialAuthentica
             onRefresh={loadData}
           />
         )}
+        {tab === 'warehouses' && (
+          <WarehousesPoView products={data.products} parties={data.parties} onRefresh={loadData} />
+        )}
+        {tab === 'accounting' && <AccountingView />}
+        {tab === 'hr' && <HrPayrollView />}
+        {tab === 'migration' && <MigrationCentreView onRefresh={loadData} />}
         {tab === 'reports' && (
           <ReportsView
             invoices={data.invoices}
