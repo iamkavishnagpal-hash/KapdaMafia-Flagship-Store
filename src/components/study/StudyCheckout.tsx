@@ -139,7 +139,7 @@ export default function StudyCheckout({
 
   return (
     <div className={styles.checkout}>
-      <p className={styles.demo}>Kapda Mafia Flagship Checkout · GST Invoice Generated</p>
+      <p className={styles.demo}>Kapda Mafia × Shoes Mafia · Checkout</p>
       {step !== 4 && (
         <ol className={styles.steps} aria-label="Checkout progress">
           {['Contact', 'Address', 'Payment', 'Review'].map((s, i) => (
@@ -235,6 +235,8 @@ export default function StudyCheckout({
               onChange={(e) => {
                 const v = e.target.value.replace(/\D/g, '').slice(0, 6);
                 setPin(v);
+                setCity('');
+                setState('');
                 const loc: Record<string, string[]> = {
                   '121001': ['Faridabad', 'Haryana'],
                   '110001': ['New Delhi', 'Delhi'],

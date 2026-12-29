@@ -37,14 +37,14 @@ export default function StudyTracking() {
         const data = await res.json();
         setOrder(data.order);
       } else {
-        const local = readStudyOrders().find((o) => o.id === q.toUpperCase());
+        const local = readStudyOrders().find((o) => o.id.toUpperCase() === q.toUpperCase());
         if (local) {
           setOrder({
             id: local.id,
             invoice_no: local.id,
             customer_name: 'Customer',
             fulfillment_status: 'confirmed',
-            payment_status: local.method === 'cod' ? 'unpaid' : 'paid',
+            payment_status: 'unverified',
             payment_mode: local.method,
             courier_name: '',
             tracking_no: '',
@@ -66,10 +66,15 @@ export default function StudyTracking() {
 
   useEffect(() => {
     const ref = new URLSearchParams(window.location.search).get('order');
+    let active = true;
     if (ref) {
-      setId(ref);
-      lookup(ref);
+      queueMicrotask(() => {
+        if (!active) return;
+        setId(ref);
+        void lookup(ref);
+      });
     }
+    return () => { active = false; };
   }, []);
 
   return (

@@ -1,0 +1,5554 @@
+[
+  {
+    "width": 390,
+    "path": "/",
+    "status": 200,
+    "title": "Kapda Mafia x Shoes Mafia | Indian Menswear & Footwear",
+    "h1": [],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "Kapda Mafia",
+        "href": "/store/clothing?study=1"
+      },
+      {
+        "text": "Shoes Mafia",
+        "href": "/store/shoes?study=1"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "path": "/store/clothing",
+    "status": 200,
+    "title": "Kapda Mafia | Indian Menswear Streetwear",
+    "h1": [
+      "Streetwear edition."
+    ],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "Open menu",
+        "href": null
+      },
+      {
+        "text": "Wishlist",
+        "href": null
+      },
+      {
+        "text": "KAPDA MAFIA",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Search",
+        "href": null
+      },
+      {
+        "text": "Bag",
+        "href": null
+      },
+      {
+        "text": "Shop menswear ↗",
+        "href": "/collections/new"
+      },
+      {
+        "text": "Show campaign 1",
+        "href": null
+      },
+      {
+        "text": "Show campaign 2",
+        "href": null
+      },
+      {
+        "text": "VIEW ALL ↗",
+        "href": "/collections/new"
+      },
+      {
+        "text": "Bone Box Tee",
+        "href": "/products/bone-box-tee"
+      },
+      {
+        "text": "Toggle fit view for Bone Box Tee",
+        "href": null
+      },
+      {
+        "text": "Save Bone Box Tee",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "BONE BOX TEE",
+        "href": "/products/bone-box-tee"
+      },
+      {
+        "text": "Oxide Graphic Tee",
+        "href": "/products/oxide-graphic-tee"
+      },
+      {
+        "text": "Toggle fit view for Oxide Graphic Tee",
+        "href": null
+      },
+      {
+        "text": "Save Oxide Graphic Tee",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "OXIDE GRAPHIC TEE",
+        "href": "/products/oxide-graphic-tee"
+      },
+      {
+        "text": "Slate Heavy Tee",
+        "href": "/products/slate-heavy-tee"
+      },
+      {
+        "text": "Toggle fit view for Slate Heavy Tee",
+        "href": null
+      },
+      {
+        "text": "Save Slate Heavy Tee",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "SLATE HEAVY TEE",
+        "href": "/products/slate-heavy-tee"
+      },
+      {
+        "text": "Carbon Boxy Hoodie",
+        "href": "/products/carbon-boxy-hoodie"
+      },
+      {
+        "text": "Toggle fit view for Carbon Boxy Hoodie",
+        "href": null
+      },
+      {
+        "text": "Save Carbon Boxy Hoodie",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "CARBON BOXY HOODIE",
+        "href": "/products/carbon-boxy-hoodie"
+      },
+      {
+        "text": "Ash Zip Hoodie",
+        "href": "/products/ash-zip-hoodie"
+      },
+      {
+        "text": "Toggle fit view for Ash Zip Hoodie",
+        "href": null
+      },
+      {
+        "text": "Save Ash Zip Hoodie",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "ASH ZIP HOODIE",
+        "href": "/products/ash-zip-hoodie"
+      },
+      {
+        "text": "Moss Pullover",
+        "href": "/products/moss-pullover"
+      },
+      {
+        "text": "Toggle fit view for Moss Pullover",
+        "href": null
+      },
+      {
+        "text": "Save Moss Pullover",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "MOSS PULLOVER",
+        "href": "/products/moss-pullover"
+      },
+      {
+        "text": "Graphite Baggy Pants",
+        "href": "/products/graphite-baggy-pants"
+      },
+      {
+        "text": "Toggle fit view for Graphite Baggy Pants",
+        "href": null
+      },
+      {
+        "text": "Save Graphite Baggy Pants",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "GRAPHITE BAGGY PANTS",
+        "href": "/products/graphite-baggy-pants"
+      },
+      {
+        "text": "Obsidian Oversized Tee",
+        "href": "/products/obsidian-oversized-tee"
+      },
+      {
+        "text": "Toggle fit view for Obsidian Oversized Tee",
+        "href": null
+      },
+      {
+        "text": "Save Obsidian Oversized Tee",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "OBSIDIAN OVERSIZED TEE",
+        "href": "/products/obsidian-oversized-tee"
+      },
+      {
+        "text": "new in",
+        "href": "/collections/new"
+      },
+      {
+        "text": "pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "VIEW ALL ↗",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Bone Box Tee",
+        "href": "/products/bone-box-tee"
+      },
+      {
+        "text": "Toggle fit view for Bone Box Tee",
+        "href": null
+      },
+      {
+        "text": "Save Bone Box Tee",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "BONE BOX TEE",
+        "href": "/products/bone-box-tee"
+      },
+      {
+        "text": "Oxide Graphic Tee",
+        "href": "/products/oxide-graphic-tee"
+      },
+      {
+        "text": "Toggle fit view for Oxide Graphic Tee",
+        "href": null
+      },
+      {
+        "text": "Save Oxide Graphic Tee",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "OXIDE GRAPHIC TEE",
+        "href": "/products/oxide-graphic-tee"
+      },
+      {
+        "text": "Slate Heavy Tee",
+        "href": "/products/slate-heavy-tee"
+      },
+      {
+        "text": "Toggle fit view for Slate Heavy Tee",
+        "href": null
+      },
+      {
+        "text": "Save Slate Heavy Tee",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "SLATE HEAVY TEE",
+        "href": "/products/slate-heavy-tee"
+      },
+      {
+        "text": "Obsidian Oversized Tee",
+        "href": "/products/obsidian-oversized-tee"
+      },
+      {
+        "text": "Toggle fit view for Obsidian Oversized Tee",
+        "href": null
+      },
+      {
+        "text": "Save Obsidian Oversized Tee",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "OBSIDIAN OVERSIZED TEE",
+        "href": "/products/obsidian-oversized-tee"
+      },
+      {
+        "text": "VIEW ALL ↗",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Carbon Boxy Hoodie",
+        "href": "/products/carbon-boxy-hoodie"
+      },
+      {
+        "text": "Toggle fit view for Carbon Boxy Hoodie",
+        "href": null
+      },
+      {
+        "text": "Save Carbon Boxy Hoodie",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "CARBON BOXY HOODIE",
+        "href": "/products/carbon-boxy-hoodie"
+      },
+      {
+        "text": "Ash Zip Hoodie",
+        "href": "/products/ash-zip-hoodie"
+      },
+      {
+        "text": "Toggle fit view for Ash Zip Hoodie",
+        "href": null
+      },
+      {
+        "text": "Save Ash Zip Hoodie",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "ASH ZIP HOODIE",
+        "href": "/products/ash-zip-hoodie"
+      },
+      {
+        "text": "Moss Pullover",
+        "href": "/products/moss-pullover"
+      },
+      {
+        "text": "Toggle fit view for Moss Pullover",
+        "href": null
+      },
+      {
+        "text": "Save Moss Pullover",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "MOSS PULLOVER",
+        "href": "/products/moss-pullover"
+      },
+      {
+        "text": "VIEW ALL ↗",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Graphite Baggy Pants",
+        "href": "/products/graphite-baggy-pants"
+      },
+      {
+        "text": "Toggle fit view for Graphite Baggy Pants",
+        "href": null
+      },
+      {
+        "text": "Save Graphite Baggy Pants",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "GRAPHITE BAGGY PANTS",
+        "href": "/products/graphite-baggy-pants"
+      },
+      {
+        "text": "Sand Utility Pants",
+        "href": "/products/sand-utility-pants"
+      },
+      {
+        "text": "Toggle fit view for Sand Utility Pants",
+        "href": null
+      },
+      {
+        "text": "Save Sand Utility Pants",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "SAND UTILITY PANTS",
+        "href": "/products/sand-utility-pants"
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Shoes",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Switch theme",
+        "href": null
+      },
+      {
+        "text": "Admin OS",
+        "href": "/admin"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "path": "/store/shoes",
+    "status": 200,
+    "title": "Shoes Mafia | Men’s Footwear",
+    "h1": [
+      "The on-foot edit."
+    ],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "Open menu",
+        "href": null
+      },
+      {
+        "text": "Wishlist",
+        "href": null
+      },
+      {
+        "text": "SHOES MAFIA",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "Search",
+        "href": null
+      },
+      {
+        "text": "Bag",
+        "href": null
+      },
+      {
+        "text": "Shop footwear ↗",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Show campaign 1",
+        "href": null
+      },
+      {
+        "text": "Show campaign 2",
+        "href": null
+      },
+      {
+        "text": "VIEW ALL ↗",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Concrete Chunky Low",
+        "href": "/products/concrete-chunky-low"
+      },
+      {
+        "text": "Toggle fit view for Concrete Chunky Low",
+        "href": null
+      },
+      {
+        "text": "Save Concrete Chunky Low",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "CONCRETE CHUNKY LOW",
+        "href": "/products/concrete-chunky-low"
+      },
+      {
+        "text": "Onyx High Top",
+        "href": "/products/onyx-high-top"
+      },
+      {
+        "text": "Toggle fit view for Onyx High Top",
+        "href": null
+      },
+      {
+        "text": "Save Onyx High Top",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "ONYX HIGH TOP",
+        "href": "/products/onyx-high-top"
+      },
+      {
+        "text": "Clay Runner",
+        "href": "/products/clay-runner"
+      },
+      {
+        "text": "Toggle fit view for Clay Runner",
+        "href": null
+      },
+      {
+        "text": "Save Clay Runner",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "CLAY RUNNER",
+        "href": "/products/clay-runner"
+      },
+      {
+        "text": "footwear",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "VIEW ALL ↗",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Concrete Chunky Low",
+        "href": "/products/concrete-chunky-low"
+      },
+      {
+        "text": "Toggle fit view for Concrete Chunky Low",
+        "href": null
+      },
+      {
+        "text": "Save Concrete Chunky Low",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "CONCRETE CHUNKY LOW",
+        "href": "/products/concrete-chunky-low"
+      },
+      {
+        "text": "Onyx High Top",
+        "href": "/products/onyx-high-top"
+      },
+      {
+        "text": "Toggle fit view for Onyx High Top",
+        "href": null
+      },
+      {
+        "text": "Save Onyx High Top",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "ONYX HIGH TOP",
+        "href": "/products/onyx-high-top"
+      },
+      {
+        "text": "Clay Runner",
+        "href": "/products/clay-runner"
+      },
+      {
+        "text": "Toggle fit view for Clay Runner",
+        "href": null
+      },
+      {
+        "text": "Save Clay Runner",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "CLAY RUNNER",
+        "href": "/products/clay-runner"
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Shoes",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Switch theme",
+        "href": null
+      },
+      {
+        "text": "Admin OS",
+        "href": "/admin"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "path": "/collections/tops",
+    "status": 200,
+    "title": "KAPDA MAFIA × SHOES MAFIA",
+    "h1": [],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "Open menu",
+        "href": null
+      },
+      {
+        "text": "Wishlist",
+        "href": null
+      },
+      {
+        "text": "KAPDA MAFIA",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Search",
+        "href": null
+      },
+      {
+        "text": "Bag",
+        "href": null
+      },
+      {
+        "text": "New",
+        "href": "/collections/new"
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "FILTER",
+        "href": null
+      },
+      {
+        "text": "Bone Box Tee",
+        "href": "/products/bone-box-tee"
+      },
+      {
+        "text": "Toggle fit view for Bone Box Tee",
+        "href": null
+      },
+      {
+        "text": "Save Bone Box Tee",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "BONE BOX TEE",
+        "href": "/products/bone-box-tee"
+      },
+      {
+        "text": "Oxide Graphic Tee",
+        "href": "/products/oxide-graphic-tee"
+      },
+      {
+        "text": "Toggle fit view for Oxide Graphic Tee",
+        "href": null
+      },
+      {
+        "text": "Save Oxide Graphic Tee",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "OXIDE GRAPHIC TEE",
+        "href": "/products/oxide-graphic-tee"
+      },
+      {
+        "text": "Slate Heavy Tee",
+        "href": "/products/slate-heavy-tee"
+      },
+      {
+        "text": "Toggle fit view for Slate Heavy Tee",
+        "href": null
+      },
+      {
+        "text": "Save Slate Heavy Tee",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "SLATE HEAVY TEE",
+        "href": "/products/slate-heavy-tee"
+      },
+      {
+        "text": "Carbon Boxy Hoodie",
+        "href": "/products/carbon-boxy-hoodie"
+      },
+      {
+        "text": "Toggle fit view for Carbon Boxy Hoodie",
+        "href": null
+      },
+      {
+        "text": "Save Carbon Boxy Hoodie",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "CARBON BOXY HOODIE",
+        "href": "/products/carbon-boxy-hoodie"
+      },
+      {
+        "text": "Ash Zip Hoodie",
+        "href": "/products/ash-zip-hoodie"
+      },
+      {
+        "text": "Toggle fit view for Ash Zip Hoodie",
+        "href": null
+      },
+      {
+        "text": "Save Ash Zip Hoodie",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "ASH ZIP HOODIE",
+        "href": "/products/ash-zip-hoodie"
+      },
+      {
+        "text": "Moss Pullover",
+        "href": "/products/moss-pullover"
+      },
+      {
+        "text": "Toggle fit view for Moss Pullover",
+        "href": null
+      },
+      {
+        "text": "Save Moss Pullover",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "MOSS PULLOVER",
+        "href": "/products/moss-pullover"
+      },
+      {
+        "text": "Obsidian Oversized Tee",
+        "href": "/products/obsidian-oversized-tee"
+      },
+      {
+        "text": "Toggle fit view for Obsidian Oversized Tee",
+        "href": null
+      },
+      {
+        "text": "Save Obsidian Oversized Tee",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "OBSIDIAN OVERSIZED TEE",
+        "href": "/products/obsidian-oversized-tee"
+      },
+      {
+        "text": "Noir Field Jacket",
+        "href": "/products/noir-field-jacket"
+      },
+      {
+        "text": "Toggle fit view for Noir Field Jacket",
+        "href": null
+      },
+      {
+        "text": "Save Noir Field Jacket",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "NOIR FIELD JACKET",
+        "href": "/products/noir-field-jacket"
+      },
+      {
+        "text": "Olive Utility Jacket",
+        "href": "/products/olive-utility-jacket"
+      },
+      {
+        "text": "Toggle fit view for Olive Utility Jacket",
+        "href": null
+      },
+      {
+        "text": "Save Olive Utility Jacket",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "OLIVE UTILITY JACKET",
+        "href": "/products/olive-utility-jacket"
+      },
+      {
+        "text": "Bone Layering Vest",
+        "href": "/products/bone-layering-vest"
+      },
+      {
+        "text": "Toggle fit view for Bone Layering Vest",
+        "href": null
+      },
+      {
+        "text": "Save Bone Layering Vest",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "BONE LAYERING VEST",
+        "href": "/products/bone-layering-vest"
+      },
+      {
+        "text": "Black Rib Vest",
+        "href": "/products/black-rib-vest"
+      },
+      {
+        "text": "Toggle fit view for Black Rib Vest",
+        "href": null
+      },
+      {
+        "text": "Save Black Rib Vest",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "BLACK RIB VEST",
+        "href": "/products/black-rib-vest"
+      },
+      {
+        "text": "1",
+        "href": null
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Shoes",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Switch theme",
+        "href": null
+      },
+      {
+        "text": "Admin OS",
+        "href": "/admin"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "path": "/collections/bottoms",
+    "status": 200,
+    "title": "KAPDA MAFIA × SHOES MAFIA",
+    "h1": [],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "Open menu",
+        "href": null
+      },
+      {
+        "text": "Wishlist",
+        "href": null
+      },
+      {
+        "text": "KAPDA MAFIA",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Search",
+        "href": null
+      },
+      {
+        "text": "Bag",
+        "href": null
+      },
+      {
+        "text": "New",
+        "href": "/collections/new"
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "FILTER",
+        "href": null
+      },
+      {
+        "text": "Graphite Baggy Pants",
+        "href": "/products/graphite-baggy-pants"
+      },
+      {
+        "text": "Toggle fit view for Graphite Baggy Pants",
+        "href": null
+      },
+      {
+        "text": "Save Graphite Baggy Pants",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "GRAPHITE BAGGY PANTS",
+        "href": "/products/graphite-baggy-pants"
+      },
+      {
+        "text": "Ink Relaxed Denim",
+        "href": "/products/ink-relaxed-denim"
+      },
+      {
+        "text": "Toggle fit view for Ink Relaxed Denim",
+        "href": null
+      },
+      {
+        "text": "Save Ink Relaxed Denim",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "INK RELAXED DENIM",
+        "href": "/products/ink-relaxed-denim"
+      },
+      {
+        "text": "Faded Wide Denim",
+        "href": "/products/faded-wide-denim"
+      },
+      {
+        "text": "Toggle fit view for Faded Wide Denim",
+        "href": null
+      },
+      {
+        "text": "Save Faded Wide Denim",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "FADED WIDE DENIM",
+        "href": "/products/faded-wide-denim"
+      },
+      {
+        "text": "Sand Utility Pants",
+        "href": "/products/sand-utility-pants"
+      },
+      {
+        "text": "Toggle fit view for Sand Utility Pants",
+        "href": null
+      },
+      {
+        "text": "Save Sand Utility Pants",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "SAND UTILITY PANTS",
+        "href": "/products/sand-utility-pants"
+      },
+      {
+        "text": "1",
+        "href": null
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Shoes",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Switch theme",
+        "href": null
+      },
+      {
+        "text": "Admin OS",
+        "href": "/admin"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "path": "/collections/shoes",
+    "status": 200,
+    "title": "KAPDA MAFIA × SHOES MAFIA",
+    "h1": [],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "Open menu",
+        "href": null
+      },
+      {
+        "text": "Wishlist",
+        "href": null
+      },
+      {
+        "text": "SHOES MAFIA",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "Search",
+        "href": null
+      },
+      {
+        "text": "Bag",
+        "href": null
+      },
+      {
+        "text": "Shoes",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "FILTER",
+        "href": null
+      },
+      {
+        "text": "Concrete Chunky Low",
+        "href": "/products/concrete-chunky-low"
+      },
+      {
+        "text": "Toggle fit view for Concrete Chunky Low",
+        "href": null
+      },
+      {
+        "text": "Save Concrete Chunky Low",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "CONCRETE CHUNKY LOW",
+        "href": "/products/concrete-chunky-low"
+      },
+      {
+        "text": "Onyx High Top",
+        "href": "/products/onyx-high-top"
+      },
+      {
+        "text": "Toggle fit view for Onyx High Top",
+        "href": null
+      },
+      {
+        "text": "Save Onyx High Top",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "ONYX HIGH TOP",
+        "href": "/products/onyx-high-top"
+      },
+      {
+        "text": "Clay Runner",
+        "href": "/products/clay-runner"
+      },
+      {
+        "text": "Toggle fit view for Clay Runner",
+        "href": null
+      },
+      {
+        "text": "Save Clay Runner",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "CLAY RUNNER",
+        "href": "/products/clay-runner"
+      },
+      {
+        "text": "1",
+        "href": null
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Shoes",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Switch theme",
+        "href": null
+      },
+      {
+        "text": "Admin OS",
+        "href": "/admin"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "path": "/products/bone-box-tee",
+    "status": 200,
+    "title": "KAPDA MAFIA × SHOES MAFIA",
+    "h1": [
+      "Bone Box Tee"
+    ],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "Open menu",
+        "href": null
+      },
+      {
+        "text": "Wishlist",
+        "href": null
+      },
+      {
+        "text": "KAPDA MAFIA",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Search",
+        "href": null
+      },
+      {
+        "text": "Bag",
+        "href": null
+      },
+      {
+        "text": "Zoom product",
+        "href": null
+      },
+      {
+        "text": "",
+        "href": null
+      },
+      {
+        "text": "",
+        "href": null
+      },
+      {
+        "text": "",
+        "href": null
+      },
+      {
+        "text": "Size chart",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "Find my size",
+        "href": null
+      },
+      {
+        "text": "−",
+        "href": null
+      },
+      {
+        "text": "+",
+        "href": null
+      },
+      {
+        "text": "ADD TO CART",
+        "href": null
+      },
+      {
+        "text": "BUY IT NOW",
+        "href": null
+      },
+      {
+        "text": "Fit",
+        "href": null
+      },
+      {
+        "text": "Fabric",
+        "href": null
+      },
+      {
+        "text": "Care",
+        "href": null
+      },
+      {
+        "text": "Shipping",
+        "href": null
+      },
+      {
+        "text": "Oxide Graphic Tee",
+        "href": "/products/oxide-graphic-tee"
+      },
+      {
+        "text": "Toggle fit view for Oxide Graphic Tee",
+        "href": null
+      },
+      {
+        "text": "Save Oxide Graphic Tee",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "OXIDE GRAPHIC TEE",
+        "href": "/products/oxide-graphic-tee"
+      },
+      {
+        "text": "Slate Heavy Tee",
+        "href": "/products/slate-heavy-tee"
+      },
+      {
+        "text": "Toggle fit view for Slate Heavy Tee",
+        "href": null
+      },
+      {
+        "text": "Save Slate Heavy Tee",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "SLATE HEAVY TEE",
+        "href": "/products/slate-heavy-tee"
+      },
+      {
+        "text": "Carbon Boxy Hoodie",
+        "href": "/products/carbon-boxy-hoodie"
+      },
+      {
+        "text": "Toggle fit view for Carbon Boxy Hoodie",
+        "href": null
+      },
+      {
+        "text": "Save Carbon Boxy Hoodie",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "CARBON BOXY HOODIE",
+        "href": "/products/carbon-boxy-hoodie"
+      },
+      {
+        "text": "Ash Zip Hoodie",
+        "href": "/products/ash-zip-hoodie"
+      },
+      {
+        "text": "Toggle fit view for Ash Zip Hoodie",
+        "href": null
+      },
+      {
+        "text": "Save Ash Zip Hoodie",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "ASH ZIP HOODIE",
+        "href": "/products/ash-zip-hoodie"
+      },
+      {
+        "text": "Moss Pullover",
+        "href": "/products/moss-pullover"
+      },
+      {
+        "text": "Toggle fit view for Moss Pullover",
+        "href": null
+      },
+      {
+        "text": "Save Moss Pullover",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "MOSS PULLOVER",
+        "href": "/products/moss-pullover"
+      },
+      {
+        "text": "Graphite Baggy Pants",
+        "href": "/products/graphite-baggy-pants"
+      },
+      {
+        "text": "Toggle fit view for Graphite Baggy Pants",
+        "href": null
+      },
+      {
+        "text": "Save Graphite Baggy Pants",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "GRAPHITE BAGGY PANTS",
+        "href": "/products/graphite-baggy-pants"
+      },
+      {
+        "text": "ADD TO CART",
+        "href": null
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Shoes",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Switch theme",
+        "href": null
+      },
+      {
+        "text": "Admin OS",
+        "href": "/admin"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "path": "/products/concrete-chunky-low",
+    "status": 200,
+    "title": "KAPDA MAFIA × SHOES MAFIA",
+    "h1": [
+      "Concrete Chunky Low"
+    ],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "Open menu",
+        "href": null
+      },
+      {
+        "text": "Wishlist",
+        "href": null
+      },
+      {
+        "text": "SHOES MAFIA",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "Search",
+        "href": null
+      },
+      {
+        "text": "Bag",
+        "href": null
+      },
+      {
+        "text": "Zoom product",
+        "href": null
+      },
+      {
+        "text": "",
+        "href": null
+      },
+      {
+        "text": "",
+        "href": null
+      },
+      {
+        "text": "",
+        "href": null
+      },
+      {
+        "text": "Size chart",
+        "href": null
+      },
+      {
+        "text": "7",
+        "href": null
+      },
+      {
+        "text": "8",
+        "href": null
+      },
+      {
+        "text": "9",
+        "href": null
+      },
+      {
+        "text": "10",
+        "href": null
+      },
+      {
+        "text": "11",
+        "href": null
+      },
+      {
+        "text": "Find my size",
+        "href": null
+      },
+      {
+        "text": "−",
+        "href": null
+      },
+      {
+        "text": "+",
+        "href": null
+      },
+      {
+        "text": "ADD TO CART",
+        "href": null
+      },
+      {
+        "text": "BUY IT NOW",
+        "href": null
+      },
+      {
+        "text": "Fit",
+        "href": null
+      },
+      {
+        "text": "Fabric",
+        "href": null
+      },
+      {
+        "text": "Care",
+        "href": null
+      },
+      {
+        "text": "Shipping",
+        "href": null
+      },
+      {
+        "text": "Onyx High Top",
+        "href": "/products/onyx-high-top"
+      },
+      {
+        "text": "Toggle fit view for Onyx High Top",
+        "href": null
+      },
+      {
+        "text": "Save Onyx High Top",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "ONYX HIGH TOP",
+        "href": "/products/onyx-high-top"
+      },
+      {
+        "text": "Clay Runner",
+        "href": "/products/clay-runner"
+      },
+      {
+        "text": "Toggle fit view for Clay Runner",
+        "href": null
+      },
+      {
+        "text": "Save Clay Runner",
+        "href": null
+      },
+      {
+        "text": "Quick add",
+        "href": null
+      },
+      {
+        "text": "CLAY RUNNER",
+        "href": "/products/clay-runner"
+      },
+      {
+        "text": "ADD TO CART",
+        "href": null
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Shoes",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Switch theme",
+        "href": null
+      },
+      {
+        "text": "Admin OS",
+        "href": "/admin"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "path": "/track-order",
+    "status": 200,
+    "title": "KAPDA MAFIA × SHOES MAFIA",
+    "h1": [
+      "Track your order"
+    ],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "Open menu",
+        "href": null
+      },
+      {
+        "text": "Wishlist",
+        "href": null
+      },
+      {
+        "text": "KAPDA MAFIA",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Search",
+        "href": null
+      },
+      {
+        "text": "Bag",
+        "href": null
+      },
+      {
+        "text": "Find order",
+        "href": null
+      },
+      {
+        "text": "Return to store ↗",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Shoes",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Switch theme",
+        "href": null
+      },
+      {
+        "text": "Admin OS",
+        "href": "/admin"
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "path": "/bella",
+    "status": 200,
+    "title": "Bella’s World | Kapda Mafia",
+    "h1": [
+      "Bella’s World"
+    ],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "Kapda Mafia home",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Search collection",
+        "href": "/collection?world=clothing#catalog-search"
+      },
+      {
+        "text": "Bag (0)",
+        "href": "/cart"
+      },
+      {
+        "text": "Menu",
+        "href": null
+      },
+      {
+        "text": "Start playing",
+        "href": null
+      },
+      {
+        "text": "Clothing collection ↗",
+        "href": "/collection?world=clothing"
+      },
+      {
+        "text": "Footwear collection ↗",
+        "href": "/collection?world=shoes"
+      },
+      {
+        "text": "Read RSPCA guidance ↗",
+        "href": "https://www.rspca.org.uk/adviceandwelfare/pets/cats/behaviour"
+      },
+      {
+        "text": "Ask Bella",
+        "href": null
+      },
+      {
+        "text": "Home",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Shop",
+        "href": "/collection?world=clothing"
+      },
+      {
+        "text": "Bella",
+        "href": "/bella"
+      },
+      {
+        "text": "Bag",
+        "href": "/cart"
+      },
+      {
+        "text": "Profile",
+        "href": "/account"
+      },
+      {
+        "text": "Clothing",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Footwear",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "Lookbook",
+        "href": "/lookbook"
+      },
+      {
+        "text": "Bella’s World",
+        "href": "/bella"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Returns",
+        "href": "/returns"
+      },
+      {
+        "text": "Support",
+        "href": "/support"
+      },
+      {
+        "text": "Visit store",
+        "href": "/store"
+      },
+      {
+        "text": "Account",
+        "href": "/account"
+      },
+      {
+        "text": "Wishlist",
+        "href": "/wishlist"
+      },
+      {
+        "text": "Privacy",
+        "href": "/privacy"
+      },
+      {
+        "text": "Terms",
+        "href": "/terms"
+      },
+      {
+        "text": "Ask Bella",
+        "href": null
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "path": "/lookbook",
+    "status": 200,
+    "title": "KAPDA MAFIA × SHOES MAFIA",
+    "h1": [
+      "Lookbook"
+    ],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "Kapda Mafia home",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Search collection",
+        "href": "/collection?world=clothing#catalog-search"
+      },
+      {
+        "text": "Bag (0)",
+        "href": "/cart"
+      },
+      {
+        "text": "Menu",
+        "href": null
+      },
+      {
+        "text": "Explore collection ↗",
+        "href": "/collection"
+      },
+      {
+        "text": "Home",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Shop",
+        "href": "/collection?world=clothing"
+      },
+      {
+        "text": "Bella",
+        "href": "/bella"
+      },
+      {
+        "text": "Bag",
+        "href": "/cart"
+      },
+      {
+        "text": "Profile",
+        "href": "/account"
+      },
+      {
+        "text": "Clothing",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Footwear",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "Lookbook",
+        "href": "/lookbook"
+      },
+      {
+        "text": "Bella’s World",
+        "href": "/bella"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Returns",
+        "href": "/returns"
+      },
+      {
+        "text": "Support",
+        "href": "/support"
+      },
+      {
+        "text": "Visit store",
+        "href": "/store"
+      },
+      {
+        "text": "Account",
+        "href": "/account"
+      },
+      {
+        "text": "Wishlist",
+        "href": "/wishlist"
+      },
+      {
+        "text": "Privacy",
+        "href": "/privacy"
+      },
+      {
+        "text": "Terms",
+        "href": "/terms"
+      },
+      {
+        "text": "Ask Bella",
+        "href": null
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "path": "/account",
+    "status": 200,
+    "title": "KAPDA MAFIA × SHOES MAFIA",
+    "h1": [
+      "Your account"
+    ],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "Kapda Mafia home",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Search collection",
+        "href": "/collection?world=clothing#catalog-search"
+      },
+      {
+        "text": "Bag (0)",
+        "href": "/cart"
+      },
+      {
+        "text": "Menu",
+        "href": null
+      },
+      {
+        "text": "Home",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Shop",
+        "href": "/collection?world=clothing"
+      },
+      {
+        "text": "Bella",
+        "href": "/bella"
+      },
+      {
+        "text": "Bag",
+        "href": "/cart"
+      },
+      {
+        "text": "Profile",
+        "href": "/account"
+      },
+      {
+        "text": "Clothing",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Footwear",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "Lookbook",
+        "href": "/lookbook"
+      },
+      {
+        "text": "Bella’s World",
+        "href": "/bella"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Returns",
+        "href": "/returns"
+      },
+      {
+        "text": "Support",
+        "href": "/support"
+      },
+      {
+        "text": "Visit store",
+        "href": "/store"
+      },
+      {
+        "text": "Account",
+        "href": "/account"
+      },
+      {
+        "text": "Wishlist",
+        "href": "/wishlist"
+      },
+      {
+        "text": "Privacy",
+        "href": "/privacy"
+      },
+      {
+        "text": "Terms",
+        "href": "/terms"
+      },
+      {
+        "text": "Ask Bella",
+        "href": null
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "path": "/",
+    "status": 200,
+    "title": "Kapda Mafia x Shoes Mafia | Indian Menswear & Footwear",
+    "h1": [],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "Kapda Mafia",
+        "href": "/store/clothing?study=1"
+      },
+      {
+        "text": "Shoes Mafia",
+        "href": "/store/shoes?study=1"
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "path": "/store/clothing",
+    "status": 200,
+    "title": "Kapda Mafia | Indian Menswear Streetwear",
+    "h1": [
+      "Streetwear edition."
+    ],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "KAPDA MAFIA",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "NEW ARRIVALS",
+        "href": "/collections/new"
+      },
+      {
+        "text": "TOPS",
+        "href": "/collections/tops"
+      },
+      {
+        "text": "BOTTOMS",
+        "href": "/collections/bottoms"
+      },
+      {
+        "text": "BASICS",
+        "href": "/collections/basics"
+      },
+      {
+        "text": "BUNDLE",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Switch to Shoes Mafia",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "Switch colour theme",
+        "href": null
+      },
+      {
+        "text": "Search",
+        "href": null
+      },
+      {
+        "text": "Wishlist",
+        "href": null
+      },
+      {
+        "text": "Bag",
+        "href": null
+      },
+      {
+        "text": "Shop menswear ↗",
+        "href": "/collections/new"
+      },
+      {
+        "text": "Show campaign 1",
+        "href": null
+      },
+      {
+        "text": "Show campaign 2",
+        "href": null
+      },
+      {
+        "text": "VIEW ALL ↗",
+        "href": "/collections/new"
+      },
+      {
+        "text": "Bone Box Tee",
+        "href": "/products/bone-box-tee"
+      },
+      {
+        "text": "Toggle fit view for Bone Box Tee",
+        "href": null
+      },
+      {
+        "text": "Save Bone Box Tee",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "BONE BOX TEE",
+        "href": "/products/bone-box-tee"
+      },
+      {
+        "text": "Oxide Graphic Tee",
+        "href": "/products/oxide-graphic-tee"
+      },
+      {
+        "text": "Toggle fit view for Oxide Graphic Tee",
+        "href": null
+      },
+      {
+        "text": "Save Oxide Graphic Tee",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "OXIDE GRAPHIC TEE",
+        "href": "/products/oxide-graphic-tee"
+      },
+      {
+        "text": "Slate Heavy Tee",
+        "href": "/products/slate-heavy-tee"
+      },
+      {
+        "text": "Toggle fit view for Slate Heavy Tee",
+        "href": null
+      },
+      {
+        "text": "Save Slate Heavy Tee",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "SLATE HEAVY TEE",
+        "href": "/products/slate-heavy-tee"
+      },
+      {
+        "text": "Carbon Boxy Hoodie",
+        "href": "/products/carbon-boxy-hoodie"
+      },
+      {
+        "text": "Toggle fit view for Carbon Boxy Hoodie",
+        "href": null
+      },
+      {
+        "text": "Save Carbon Boxy Hoodie",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "CARBON BOXY HOODIE",
+        "href": "/products/carbon-boxy-hoodie"
+      },
+      {
+        "text": "Ash Zip Hoodie",
+        "href": "/products/ash-zip-hoodie"
+      },
+      {
+        "text": "Toggle fit view for Ash Zip Hoodie",
+        "href": null
+      },
+      {
+        "text": "Save Ash Zip Hoodie",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "ASH ZIP HOODIE",
+        "href": "/products/ash-zip-hoodie"
+      },
+      {
+        "text": "Moss Pullover",
+        "href": "/products/moss-pullover"
+      },
+      {
+        "text": "Toggle fit view for Moss Pullover",
+        "href": null
+      },
+      {
+        "text": "Save Moss Pullover",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "MOSS PULLOVER",
+        "href": "/products/moss-pullover"
+      },
+      {
+        "text": "Graphite Baggy Pants",
+        "href": "/products/graphite-baggy-pants"
+      },
+      {
+        "text": "Toggle fit view for Graphite Baggy Pants",
+        "href": null
+      },
+      {
+        "text": "Save Graphite Baggy Pants",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "GRAPHITE BAGGY PANTS",
+        "href": "/products/graphite-baggy-pants"
+      },
+      {
+        "text": "Obsidian Oversized Tee",
+        "href": "/products/obsidian-oversized-tee"
+      },
+      {
+        "text": "Toggle fit view for Obsidian Oversized Tee",
+        "href": null
+      },
+      {
+        "text": "Save Obsidian Oversized Tee",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "OBSIDIAN OVERSIZED TEE",
+        "href": "/products/obsidian-oversized-tee"
+      },
+      {
+        "text": "new in",
+        "href": "/collections/new"
+      },
+      {
+        "text": "pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "VIEW ALL ↗",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Bone Box Tee",
+        "href": "/products/bone-box-tee"
+      },
+      {
+        "text": "Toggle fit view for Bone Box Tee",
+        "href": null
+      },
+      {
+        "text": "Save Bone Box Tee",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "BONE BOX TEE",
+        "href": "/products/bone-box-tee"
+      },
+      {
+        "text": "Oxide Graphic Tee",
+        "href": "/products/oxide-graphic-tee"
+      },
+      {
+        "text": "Toggle fit view for Oxide Graphic Tee",
+        "href": null
+      },
+      {
+        "text": "Save Oxide Graphic Tee",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "OXIDE GRAPHIC TEE",
+        "href": "/products/oxide-graphic-tee"
+      },
+      {
+        "text": "Slate Heavy Tee",
+        "href": "/products/slate-heavy-tee"
+      },
+      {
+        "text": "Toggle fit view for Slate Heavy Tee",
+        "href": null
+      },
+      {
+        "text": "Save Slate Heavy Tee",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "SLATE HEAVY TEE",
+        "href": "/products/slate-heavy-tee"
+      },
+      {
+        "text": "Obsidian Oversized Tee",
+        "href": "/products/obsidian-oversized-tee"
+      },
+      {
+        "text": "Toggle fit view for Obsidian Oversized Tee",
+        "href": null
+      },
+      {
+        "text": "Save Obsidian Oversized Tee",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "OBSIDIAN OVERSIZED TEE",
+        "href": "/products/obsidian-oversized-tee"
+      },
+      {
+        "text": "VIEW ALL ↗",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Carbon Boxy Hoodie",
+        "href": "/products/carbon-boxy-hoodie"
+      },
+      {
+        "text": "Toggle fit view for Carbon Boxy Hoodie",
+        "href": null
+      },
+      {
+        "text": "Save Carbon Boxy Hoodie",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "CARBON BOXY HOODIE",
+        "href": "/products/carbon-boxy-hoodie"
+      },
+      {
+        "text": "Ash Zip Hoodie",
+        "href": "/products/ash-zip-hoodie"
+      },
+      {
+        "text": "Toggle fit view for Ash Zip Hoodie",
+        "href": null
+      },
+      {
+        "text": "Save Ash Zip Hoodie",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "ASH ZIP HOODIE",
+        "href": "/products/ash-zip-hoodie"
+      },
+      {
+        "text": "Moss Pullover",
+        "href": "/products/moss-pullover"
+      },
+      {
+        "text": "Toggle fit view for Moss Pullover",
+        "href": null
+      },
+      {
+        "text": "Save Moss Pullover",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "MOSS PULLOVER",
+        "href": "/products/moss-pullover"
+      },
+      {
+        "text": "VIEW ALL ↗",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Graphite Baggy Pants",
+        "href": "/products/graphite-baggy-pants"
+      },
+      {
+        "text": "Toggle fit view for Graphite Baggy Pants",
+        "href": null
+      },
+      {
+        "text": "Save Graphite Baggy Pants",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "GRAPHITE BAGGY PANTS",
+        "href": "/products/graphite-baggy-pants"
+      },
+      {
+        "text": "Sand Utility Pants",
+        "href": "/products/sand-utility-pants"
+      },
+      {
+        "text": "Toggle fit view for Sand Utility Pants",
+        "href": null
+      },
+      {
+        "text": "Save Sand Utility Pants",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "SAND UTILITY PANTS",
+        "href": "/products/sand-utility-pants"
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Shoes",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Switch theme",
+        "href": null
+      },
+      {
+        "text": "Admin OS",
+        "href": "/admin"
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "path": "/store/shoes",
+    "status": 200,
+    "title": "Shoes Mafia | Men’s Footwear",
+    "h1": [
+      "The on-foot edit."
+    ],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "SHOES MAFIA",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "NEW FOOTWEAR",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Switch to Kapda Mafia",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Switch colour theme",
+        "href": null
+      },
+      {
+        "text": "Search",
+        "href": null
+      },
+      {
+        "text": "Wishlist",
+        "href": null
+      },
+      {
+        "text": "Bag",
+        "href": null
+      },
+      {
+        "text": "Shop footwear ↗",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Show campaign 1",
+        "href": null
+      },
+      {
+        "text": "Show campaign 2",
+        "href": null
+      },
+      {
+        "text": "VIEW ALL ↗",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Concrete Chunky Low",
+        "href": "/products/concrete-chunky-low"
+      },
+      {
+        "text": "Toggle fit view for Concrete Chunky Low",
+        "href": null
+      },
+      {
+        "text": "Save Concrete Chunky Low",
+        "href": null
+      },
+      {
+        "text": "7",
+        "href": null
+      },
+      {
+        "text": "8",
+        "href": null
+      },
+      {
+        "text": "9",
+        "href": null
+      },
+      {
+        "text": "10",
+        "href": null
+      },
+      {
+        "text": "11",
+        "href": null
+      },
+      {
+        "text": "CONCRETE CHUNKY LOW",
+        "href": "/products/concrete-chunky-low"
+      },
+      {
+        "text": "Onyx High Top",
+        "href": "/products/onyx-high-top"
+      },
+      {
+        "text": "Toggle fit view for Onyx High Top",
+        "href": null
+      },
+      {
+        "text": "Save Onyx High Top",
+        "href": null
+      },
+      {
+        "text": "7",
+        "href": null
+      },
+      {
+        "text": "8",
+        "href": null
+      },
+      {
+        "text": "9",
+        "href": null
+      },
+      {
+        "text": "10",
+        "href": null
+      },
+      {
+        "text": "11",
+        "href": null
+      },
+      {
+        "text": "ONYX HIGH TOP",
+        "href": "/products/onyx-high-top"
+      },
+      {
+        "text": "Clay Runner",
+        "href": "/products/clay-runner"
+      },
+      {
+        "text": "Toggle fit view for Clay Runner",
+        "href": null
+      },
+      {
+        "text": "Save Clay Runner",
+        "href": null
+      },
+      {
+        "text": "7",
+        "href": null
+      },
+      {
+        "text": "8",
+        "href": null
+      },
+      {
+        "text": "9",
+        "href": null
+      },
+      {
+        "text": "10",
+        "href": null
+      },
+      {
+        "text": "11",
+        "href": null
+      },
+      {
+        "text": "CLAY RUNNER",
+        "href": "/products/clay-runner"
+      },
+      {
+        "text": "footwear",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "VIEW ALL ↗",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Concrete Chunky Low",
+        "href": "/products/concrete-chunky-low"
+      },
+      {
+        "text": "Toggle fit view for Concrete Chunky Low",
+        "href": null
+      },
+      {
+        "text": "Save Concrete Chunky Low",
+        "href": null
+      },
+      {
+        "text": "7",
+        "href": null
+      },
+      {
+        "text": "8",
+        "href": null
+      },
+      {
+        "text": "9",
+        "href": null
+      },
+      {
+        "text": "10",
+        "href": null
+      },
+      {
+        "text": "11",
+        "href": null
+      },
+      {
+        "text": "CONCRETE CHUNKY LOW",
+        "href": "/products/concrete-chunky-low"
+      },
+      {
+        "text": "Onyx High Top",
+        "href": "/products/onyx-high-top"
+      },
+      {
+        "text": "Toggle fit view for Onyx High Top",
+        "href": null
+      },
+      {
+        "text": "Save Onyx High Top",
+        "href": null
+      },
+      {
+        "text": "7",
+        "href": null
+      },
+      {
+        "text": "8",
+        "href": null
+      },
+      {
+        "text": "9",
+        "href": null
+      },
+      {
+        "text": "10",
+        "href": null
+      },
+      {
+        "text": "11",
+        "href": null
+      },
+      {
+        "text": "ONYX HIGH TOP",
+        "href": "/products/onyx-high-top"
+      },
+      {
+        "text": "Clay Runner",
+        "href": "/products/clay-runner"
+      },
+      {
+        "text": "Toggle fit view for Clay Runner",
+        "href": null
+      },
+      {
+        "text": "Save Clay Runner",
+        "href": null
+      },
+      {
+        "text": "7",
+        "href": null
+      },
+      {
+        "text": "8",
+        "href": null
+      },
+      {
+        "text": "9",
+        "href": null
+      },
+      {
+        "text": "10",
+        "href": null
+      },
+      {
+        "text": "11",
+        "href": null
+      },
+      {
+        "text": "CLAY RUNNER",
+        "href": "/products/clay-runner"
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Shoes",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Switch theme",
+        "href": null
+      },
+      {
+        "text": "Admin OS",
+        "href": "/admin"
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "path": "/collections/tops",
+    "status": 200,
+    "title": "KAPDA MAFIA × SHOES MAFIA",
+    "h1": [],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "KAPDA MAFIA",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "NEW ARRIVALS",
+        "href": "/collections/new"
+      },
+      {
+        "text": "TOPS",
+        "href": "/collections/tops"
+      },
+      {
+        "text": "BOTTOMS",
+        "href": "/collections/bottoms"
+      },
+      {
+        "text": "BASICS",
+        "href": "/collections/basics"
+      },
+      {
+        "text": "BUNDLE",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Switch to Shoes Mafia",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "Switch colour theme",
+        "href": null
+      },
+      {
+        "text": "Search",
+        "href": null
+      },
+      {
+        "text": "Wishlist",
+        "href": null
+      },
+      {
+        "text": "Bag",
+        "href": null
+      },
+      {
+        "text": "New",
+        "href": "/collections/new"
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "3 cols",
+        "href": null
+      },
+      {
+        "text": "4 cols",
+        "href": null
+      },
+      {
+        "text": "FILTER",
+        "href": null
+      },
+      {
+        "text": "Bone Box Tee",
+        "href": "/products/bone-box-tee"
+      },
+      {
+        "text": "Toggle fit view for Bone Box Tee",
+        "href": null
+      },
+      {
+        "text": "Save Bone Box Tee",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "BONE BOX TEE",
+        "href": "/products/bone-box-tee"
+      },
+      {
+        "text": "Oxide Graphic Tee",
+        "href": "/products/oxide-graphic-tee"
+      },
+      {
+        "text": "Toggle fit view for Oxide Graphic Tee",
+        "href": null
+      },
+      {
+        "text": "Save Oxide Graphic Tee",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "OXIDE GRAPHIC TEE",
+        "href": "/products/oxide-graphic-tee"
+      },
+      {
+        "text": "Slate Heavy Tee",
+        "href": "/products/slate-heavy-tee"
+      },
+      {
+        "text": "Toggle fit view for Slate Heavy Tee",
+        "href": null
+      },
+      {
+        "text": "Save Slate Heavy Tee",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "SLATE HEAVY TEE",
+        "href": "/products/slate-heavy-tee"
+      },
+      {
+        "text": "Carbon Boxy Hoodie",
+        "href": "/products/carbon-boxy-hoodie"
+      },
+      {
+        "text": "Toggle fit view for Carbon Boxy Hoodie",
+        "href": null
+      },
+      {
+        "text": "Save Carbon Boxy Hoodie",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "CARBON BOXY HOODIE",
+        "href": "/products/carbon-boxy-hoodie"
+      },
+      {
+        "text": "Ash Zip Hoodie",
+        "href": "/products/ash-zip-hoodie"
+      },
+      {
+        "text": "Toggle fit view for Ash Zip Hoodie",
+        "href": null
+      },
+      {
+        "text": "Save Ash Zip Hoodie",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "ASH ZIP HOODIE",
+        "href": "/products/ash-zip-hoodie"
+      },
+      {
+        "text": "Moss Pullover",
+        "href": "/products/moss-pullover"
+      },
+      {
+        "text": "Toggle fit view for Moss Pullover",
+        "href": null
+      },
+      {
+        "text": "Save Moss Pullover",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "MOSS PULLOVER",
+        "href": "/products/moss-pullover"
+      },
+      {
+        "text": "Obsidian Oversized Tee",
+        "href": "/products/obsidian-oversized-tee"
+      },
+      {
+        "text": "Toggle fit view for Obsidian Oversized Tee",
+        "href": null
+      },
+      {
+        "text": "Save Obsidian Oversized Tee",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "OBSIDIAN OVERSIZED TEE",
+        "href": "/products/obsidian-oversized-tee"
+      },
+      {
+        "text": "Noir Field Jacket",
+        "href": "/products/noir-field-jacket"
+      },
+      {
+        "text": "Toggle fit view for Noir Field Jacket",
+        "href": null
+      },
+      {
+        "text": "Save Noir Field Jacket",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "NOIR FIELD JACKET",
+        "href": "/products/noir-field-jacket"
+      },
+      {
+        "text": "Olive Utility Jacket",
+        "href": "/products/olive-utility-jacket"
+      },
+      {
+        "text": "Toggle fit view for Olive Utility Jacket",
+        "href": null
+      },
+      {
+        "text": "Save Olive Utility Jacket",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "OLIVE UTILITY JACKET",
+        "href": "/products/olive-utility-jacket"
+      },
+      {
+        "text": "Bone Layering Vest",
+        "href": "/products/bone-layering-vest"
+      },
+      {
+        "text": "Toggle fit view for Bone Layering Vest",
+        "href": null
+      },
+      {
+        "text": "Save Bone Layering Vest",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "BONE LAYERING VEST",
+        "href": "/products/bone-layering-vest"
+      },
+      {
+        "text": "Black Rib Vest",
+        "href": "/products/black-rib-vest"
+      },
+      {
+        "text": "Toggle fit view for Black Rib Vest",
+        "href": null
+      },
+      {
+        "text": "Save Black Rib Vest",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "BLACK RIB VEST",
+        "href": "/products/black-rib-vest"
+      },
+      {
+        "text": "1",
+        "href": null
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Shoes",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Switch theme",
+        "href": null
+      },
+      {
+        "text": "Admin OS",
+        "href": "/admin"
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "path": "/collections/bottoms",
+    "status": 200,
+    "title": "KAPDA MAFIA × SHOES MAFIA",
+    "h1": [],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "KAPDA MAFIA",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "NEW ARRIVALS",
+        "href": "/collections/new"
+      },
+      {
+        "text": "TOPS",
+        "href": "/collections/tops"
+      },
+      {
+        "text": "BOTTOMS",
+        "href": "/collections/bottoms"
+      },
+      {
+        "text": "BASICS",
+        "href": "/collections/basics"
+      },
+      {
+        "text": "BUNDLE",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Switch to Shoes Mafia",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "Switch colour theme",
+        "href": null
+      },
+      {
+        "text": "Search",
+        "href": null
+      },
+      {
+        "text": "Wishlist",
+        "href": null
+      },
+      {
+        "text": "Bag",
+        "href": null
+      },
+      {
+        "text": "New",
+        "href": "/collections/new"
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "3 cols",
+        "href": null
+      },
+      {
+        "text": "4 cols",
+        "href": null
+      },
+      {
+        "text": "FILTER",
+        "href": null
+      },
+      {
+        "text": "Graphite Baggy Pants",
+        "href": "/products/graphite-baggy-pants"
+      },
+      {
+        "text": "Toggle fit view for Graphite Baggy Pants",
+        "href": null
+      },
+      {
+        "text": "Save Graphite Baggy Pants",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "GRAPHITE BAGGY PANTS",
+        "href": "/products/graphite-baggy-pants"
+      },
+      {
+        "text": "Ink Relaxed Denim",
+        "href": "/products/ink-relaxed-denim"
+      },
+      {
+        "text": "Toggle fit view for Ink Relaxed Denim",
+        "href": null
+      },
+      {
+        "text": "Save Ink Relaxed Denim",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "INK RELAXED DENIM",
+        "href": "/products/ink-relaxed-denim"
+      },
+      {
+        "text": "Faded Wide Denim",
+        "href": "/products/faded-wide-denim"
+      },
+      {
+        "text": "Toggle fit view for Faded Wide Denim",
+        "href": null
+      },
+      {
+        "text": "Save Faded Wide Denim",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "FADED WIDE DENIM",
+        "href": "/products/faded-wide-denim"
+      },
+      {
+        "text": "Sand Utility Pants",
+        "href": "/products/sand-utility-pants"
+      },
+      {
+        "text": "Toggle fit view for Sand Utility Pants",
+        "href": null
+      },
+      {
+        "text": "Save Sand Utility Pants",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "SAND UTILITY PANTS",
+        "href": "/products/sand-utility-pants"
+      },
+      {
+        "text": "1",
+        "href": null
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Shoes",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Switch theme",
+        "href": null
+      },
+      {
+        "text": "Admin OS",
+        "href": "/admin"
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "path": "/collections/shoes",
+    "status": 200,
+    "title": "KAPDA MAFIA × SHOES MAFIA",
+    "h1": [],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "SHOES MAFIA",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "NEW FOOTWEAR",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Switch to Kapda Mafia",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Switch colour theme",
+        "href": null
+      },
+      {
+        "text": "Search",
+        "href": null
+      },
+      {
+        "text": "Wishlist",
+        "href": null
+      },
+      {
+        "text": "Bag",
+        "href": null
+      },
+      {
+        "text": "Shoes",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "3 cols",
+        "href": null
+      },
+      {
+        "text": "4 cols",
+        "href": null
+      },
+      {
+        "text": "FILTER",
+        "href": null
+      },
+      {
+        "text": "Concrete Chunky Low",
+        "href": "/products/concrete-chunky-low"
+      },
+      {
+        "text": "Toggle fit view for Concrete Chunky Low",
+        "href": null
+      },
+      {
+        "text": "Save Concrete Chunky Low",
+        "href": null
+      },
+      {
+        "text": "7",
+        "href": null
+      },
+      {
+        "text": "8",
+        "href": null
+      },
+      {
+        "text": "9",
+        "href": null
+      },
+      {
+        "text": "10",
+        "href": null
+      },
+      {
+        "text": "11",
+        "href": null
+      },
+      {
+        "text": "CONCRETE CHUNKY LOW",
+        "href": "/products/concrete-chunky-low"
+      },
+      {
+        "text": "Onyx High Top",
+        "href": "/products/onyx-high-top"
+      },
+      {
+        "text": "Toggle fit view for Onyx High Top",
+        "href": null
+      },
+      {
+        "text": "Save Onyx High Top",
+        "href": null
+      },
+      {
+        "text": "7",
+        "href": null
+      },
+      {
+        "text": "8",
+        "href": null
+      },
+      {
+        "text": "9",
+        "href": null
+      },
+      {
+        "text": "10",
+        "href": null
+      },
+      {
+        "text": "11",
+        "href": null
+      },
+      {
+        "text": "ONYX HIGH TOP",
+        "href": "/products/onyx-high-top"
+      },
+      {
+        "text": "Clay Runner",
+        "href": "/products/clay-runner"
+      },
+      {
+        "text": "Toggle fit view for Clay Runner",
+        "href": null
+      },
+      {
+        "text": "Save Clay Runner",
+        "href": null
+      },
+      {
+        "text": "7",
+        "href": null
+      },
+      {
+        "text": "8",
+        "href": null
+      },
+      {
+        "text": "9",
+        "href": null
+      },
+      {
+        "text": "10",
+        "href": null
+      },
+      {
+        "text": "11",
+        "href": null
+      },
+      {
+        "text": "CLAY RUNNER",
+        "href": "/products/clay-runner"
+      },
+      {
+        "text": "1",
+        "href": null
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Shoes",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Switch theme",
+        "href": null
+      },
+      {
+        "text": "Admin OS",
+        "href": "/admin"
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "path": "/products/bone-box-tee",
+    "status": 200,
+    "title": "KAPDA MAFIA × SHOES MAFIA",
+    "h1": [
+      "Bone Box Tee"
+    ],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "KAPDA MAFIA",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "NEW ARRIVALS",
+        "href": "/collections/new"
+      },
+      {
+        "text": "TOPS",
+        "href": "/collections/tops"
+      },
+      {
+        "text": "BOTTOMS",
+        "href": "/collections/bottoms"
+      },
+      {
+        "text": "BASICS",
+        "href": "/collections/basics"
+      },
+      {
+        "text": "BUNDLE",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Switch to Shoes Mafia",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "Switch colour theme",
+        "href": null
+      },
+      {
+        "text": "Search",
+        "href": null
+      },
+      {
+        "text": "Wishlist",
+        "href": null
+      },
+      {
+        "text": "Bag",
+        "href": null
+      },
+      {
+        "text": "Zoom product",
+        "href": null
+      },
+      {
+        "text": "",
+        "href": null
+      },
+      {
+        "text": "",
+        "href": null
+      },
+      {
+        "text": "",
+        "href": null
+      },
+      {
+        "text": "Size chart",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "Find my size",
+        "href": null
+      },
+      {
+        "text": "−",
+        "href": null
+      },
+      {
+        "text": "+",
+        "href": null
+      },
+      {
+        "text": "ADD TO CART",
+        "href": null
+      },
+      {
+        "text": "BUY IT NOW",
+        "href": null
+      },
+      {
+        "text": "Fit",
+        "href": null
+      },
+      {
+        "text": "Fabric",
+        "href": null
+      },
+      {
+        "text": "Care",
+        "href": null
+      },
+      {
+        "text": "Shipping",
+        "href": null
+      },
+      {
+        "text": "Oxide Graphic Tee",
+        "href": "/products/oxide-graphic-tee"
+      },
+      {
+        "text": "Toggle fit view for Oxide Graphic Tee",
+        "href": null
+      },
+      {
+        "text": "Save Oxide Graphic Tee",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "OXIDE GRAPHIC TEE",
+        "href": "/products/oxide-graphic-tee"
+      },
+      {
+        "text": "Slate Heavy Tee",
+        "href": "/products/slate-heavy-tee"
+      },
+      {
+        "text": "Toggle fit view for Slate Heavy Tee",
+        "href": null
+      },
+      {
+        "text": "Save Slate Heavy Tee",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "SLATE HEAVY TEE",
+        "href": "/products/slate-heavy-tee"
+      },
+      {
+        "text": "Carbon Boxy Hoodie",
+        "href": "/products/carbon-boxy-hoodie"
+      },
+      {
+        "text": "Toggle fit view for Carbon Boxy Hoodie",
+        "href": null
+      },
+      {
+        "text": "Save Carbon Boxy Hoodie",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "CARBON BOXY HOODIE",
+        "href": "/products/carbon-boxy-hoodie"
+      },
+      {
+        "text": "Ash Zip Hoodie",
+        "href": "/products/ash-zip-hoodie"
+      },
+      {
+        "text": "Toggle fit view for Ash Zip Hoodie",
+        "href": null
+      },
+      {
+        "text": "Save Ash Zip Hoodie",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "ASH ZIP HOODIE",
+        "href": "/products/ash-zip-hoodie"
+      },
+      {
+        "text": "Moss Pullover",
+        "href": "/products/moss-pullover"
+      },
+      {
+        "text": "Toggle fit view for Moss Pullover",
+        "href": null
+      },
+      {
+        "text": "Save Moss Pullover",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "MOSS PULLOVER",
+        "href": "/products/moss-pullover"
+      },
+      {
+        "text": "Graphite Baggy Pants",
+        "href": "/products/graphite-baggy-pants"
+      },
+      {
+        "text": "Toggle fit view for Graphite Baggy Pants",
+        "href": null
+      },
+      {
+        "text": "Save Graphite Baggy Pants",
+        "href": null
+      },
+      {
+        "text": "S",
+        "href": null
+      },
+      {
+        "text": "M",
+        "href": null
+      },
+      {
+        "text": "L",
+        "href": null
+      },
+      {
+        "text": "XL",
+        "href": null
+      },
+      {
+        "text": "XXL",
+        "href": null
+      },
+      {
+        "text": "GRAPHITE BAGGY PANTS",
+        "href": "/products/graphite-baggy-pants"
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Shoes",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Switch theme",
+        "href": null
+      },
+      {
+        "text": "Admin OS",
+        "href": "/admin"
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "path": "/products/concrete-chunky-low",
+    "status": 200,
+    "title": "KAPDA MAFIA × SHOES MAFIA",
+    "h1": [
+      "Concrete Chunky Low"
+    ],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "SHOES MAFIA",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "NEW FOOTWEAR",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Switch to Kapda Mafia",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Switch colour theme",
+        "href": null
+      },
+      {
+        "text": "Search",
+        "href": null
+      },
+      {
+        "text": "Wishlist",
+        "href": null
+      },
+      {
+        "text": "Bag",
+        "href": null
+      },
+      {
+        "text": "Zoom product",
+        "href": null
+      },
+      {
+        "text": "",
+        "href": null
+      },
+      {
+        "text": "",
+        "href": null
+      },
+      {
+        "text": "",
+        "href": null
+      },
+      {
+        "text": "Size chart",
+        "href": null
+      },
+      {
+        "text": "7",
+        "href": null
+      },
+      {
+        "text": "8",
+        "href": null
+      },
+      {
+        "text": "9",
+        "href": null
+      },
+      {
+        "text": "10",
+        "href": null
+      },
+      {
+        "text": "11",
+        "href": null
+      },
+      {
+        "text": "Find my size",
+        "href": null
+      },
+      {
+        "text": "−",
+        "href": null
+      },
+      {
+        "text": "+",
+        "href": null
+      },
+      {
+        "text": "ADD TO CART",
+        "href": null
+      },
+      {
+        "text": "BUY IT NOW",
+        "href": null
+      },
+      {
+        "text": "Fit",
+        "href": null
+      },
+      {
+        "text": "Fabric",
+        "href": null
+      },
+      {
+        "text": "Care",
+        "href": null
+      },
+      {
+        "text": "Shipping",
+        "href": null
+      },
+      {
+        "text": "Onyx High Top",
+        "href": "/products/onyx-high-top"
+      },
+      {
+        "text": "Toggle fit view for Onyx High Top",
+        "href": null
+      },
+      {
+        "text": "Save Onyx High Top",
+        "href": null
+      },
+      {
+        "text": "7",
+        "href": null
+      },
+      {
+        "text": "8",
+        "href": null
+      },
+      {
+        "text": "9",
+        "href": null
+      },
+      {
+        "text": "10",
+        "href": null
+      },
+      {
+        "text": "11",
+        "href": null
+      },
+      {
+        "text": "ONYX HIGH TOP",
+        "href": "/products/onyx-high-top"
+      },
+      {
+        "text": "Clay Runner",
+        "href": "/products/clay-runner"
+      },
+      {
+        "text": "Toggle fit view for Clay Runner",
+        "href": null
+      },
+      {
+        "text": "Save Clay Runner",
+        "href": null
+      },
+      {
+        "text": "7",
+        "href": null
+      },
+      {
+        "text": "8",
+        "href": null
+      },
+      {
+        "text": "9",
+        "href": null
+      },
+      {
+        "text": "10",
+        "href": null
+      },
+      {
+        "text": "11",
+        "href": null
+      },
+      {
+        "text": "CLAY RUNNER",
+        "href": "/products/clay-runner"
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Shoes",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Switch theme",
+        "href": null
+      },
+      {
+        "text": "Admin OS",
+        "href": "/admin"
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "path": "/track-order",
+    "status": 200,
+    "title": "KAPDA MAFIA × SHOES MAFIA",
+    "h1": [
+      "Track your order"
+    ],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "KAPDA MAFIA",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "NEW ARRIVALS",
+        "href": "/collections/new"
+      },
+      {
+        "text": "TOPS",
+        "href": "/collections/tops"
+      },
+      {
+        "text": "BOTTOMS",
+        "href": "/collections/bottoms"
+      },
+      {
+        "text": "BASICS",
+        "href": "/collections/basics"
+      },
+      {
+        "text": "BUNDLE",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Switch to Shoes Mafia",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "Switch colour theme",
+        "href": null
+      },
+      {
+        "text": "Search",
+        "href": null
+      },
+      {
+        "text": "Wishlist",
+        "href": null
+      },
+      {
+        "text": "Bag",
+        "href": null
+      },
+      {
+        "text": "Find order",
+        "href": null
+      },
+      {
+        "text": "Return to store ↗",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Tees",
+        "href": "/collections/tees"
+      },
+      {
+        "text": "Hoodies",
+        "href": "/collections/hoodies"
+      },
+      {
+        "text": "Pants",
+        "href": "/collections/pants"
+      },
+      {
+        "text": "Denim",
+        "href": "/collections/denim"
+      },
+      {
+        "text": "Jackets",
+        "href": "/collections/jackets"
+      },
+      {
+        "text": "Vests",
+        "href": "/collections/vests"
+      },
+      {
+        "text": "Shoes",
+        "href": "/collections/shoes"
+      },
+      {
+        "text": "Bundles",
+        "href": "/collections/bundles"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Switch theme",
+        "href": null
+      },
+      {
+        "text": "Admin OS",
+        "href": "/admin"
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "path": "/bella",
+    "status": 200,
+    "title": "Bella’s World | Kapda Mafia",
+    "h1": [
+      "Bella’s World"
+    ],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "Kapda Mafia home",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Search collection",
+        "href": "/collection?world=clothing#catalog-search"
+      },
+      {
+        "text": "Shop ⌄",
+        "href": null
+      },
+      {
+        "text": "All clothing ↗",
+        "href": "/collection?world=clothing"
+      },
+      {
+        "text": "Browse collection ↗",
+        "href": "/collection?world=clothing&sort=newest"
+      },
+      {
+        "text": "Stores ⌄",
+        "href": null
+      },
+      {
+        "text": "Kapda Mafia Clothing",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Shoes Mafia Footwear",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "Flagship entrance ↗",
+        "href": "/gateway"
+      },
+      {
+        "text": "Bella’s World",
+        "href": "/bella"
+      },
+      {
+        "text": "Wishlist",
+        "href": "/wishlist"
+      },
+      {
+        "text": "Account",
+        "href": "/account"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Switch to light theme",
+        "href": null
+      },
+      {
+        "text": "Bag (0)",
+        "href": "/cart"
+      },
+      {
+        "text": "Start playing",
+        "href": null
+      },
+      {
+        "text": "Clothing collection ↗",
+        "href": "/collection?world=clothing"
+      },
+      {
+        "text": "Footwear collection ↗",
+        "href": "/collection?world=shoes"
+      },
+      {
+        "text": "Read RSPCA guidance ↗",
+        "href": "https://www.rspca.org.uk/adviceandwelfare/pets/cats/behaviour"
+      },
+      {
+        "text": "Ask Bella",
+        "href": null
+      },
+      {
+        "text": "Clothing",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Footwear",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "Lookbook",
+        "href": "/lookbook"
+      },
+      {
+        "text": "Bella’s World",
+        "href": "/bella"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Returns",
+        "href": "/returns"
+      },
+      {
+        "text": "Support",
+        "href": "/support"
+      },
+      {
+        "text": "Visit store",
+        "href": "/store"
+      },
+      {
+        "text": "Account",
+        "href": "/account"
+      },
+      {
+        "text": "Wishlist",
+        "href": "/wishlist"
+      },
+      {
+        "text": "Privacy",
+        "href": "/privacy"
+      },
+      {
+        "text": "Terms",
+        "href": "/terms"
+      },
+      {
+        "text": "Ask Bella",
+        "href": null
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "path": "/lookbook",
+    "status": 200,
+    "title": "KAPDA MAFIA × SHOES MAFIA",
+    "h1": [
+      "Lookbook"
+    ],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "Kapda Mafia home",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Search collection",
+        "href": "/collection?world=clothing#catalog-search"
+      },
+      {
+        "text": "Shop ⌄",
+        "href": null
+      },
+      {
+        "text": "All clothing ↗",
+        "href": "/collection?world=clothing"
+      },
+      {
+        "text": "Browse collection ↗",
+        "href": "/collection?world=clothing&sort=newest"
+      },
+      {
+        "text": "Stores ⌄",
+        "href": null
+      },
+      {
+        "text": "Kapda Mafia Clothing",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Shoes Mafia Footwear",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "Flagship entrance ↗",
+        "href": "/gateway"
+      },
+      {
+        "text": "Bella’s World",
+        "href": "/bella"
+      },
+      {
+        "text": "Wishlist",
+        "href": "/wishlist"
+      },
+      {
+        "text": "Account",
+        "href": "/account"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Switch to light theme",
+        "href": null
+      },
+      {
+        "text": "Bag (0)",
+        "href": "/cart"
+      },
+      {
+        "text": "Explore collection ↗",
+        "href": "/collection"
+      },
+      {
+        "text": "Clothing",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Footwear",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "Lookbook",
+        "href": "/lookbook"
+      },
+      {
+        "text": "Bella’s World",
+        "href": "/bella"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Returns",
+        "href": "/returns"
+      },
+      {
+        "text": "Support",
+        "href": "/support"
+      },
+      {
+        "text": "Visit store",
+        "href": "/store"
+      },
+      {
+        "text": "Account",
+        "href": "/account"
+      },
+      {
+        "text": "Wishlist",
+        "href": "/wishlist"
+      },
+      {
+        "text": "Privacy",
+        "href": "/privacy"
+      },
+      {
+        "text": "Terms",
+        "href": "/terms"
+      },
+      {
+        "text": "Ask Bella",
+        "href": null
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "path": "/account",
+    "status": 200,
+    "title": "KAPDA MAFIA × SHOES MAFIA",
+    "h1": [
+      "Your account"
+    ],
+    "overflow": false,
+    "images": [],
+    "ctas": [
+      {
+        "text": "Kapda Mafia home",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Search collection",
+        "href": "/collection?world=clothing#catalog-search"
+      },
+      {
+        "text": "Shop ⌄",
+        "href": null
+      },
+      {
+        "text": "All clothing ↗",
+        "href": "/collection?world=clothing"
+      },
+      {
+        "text": "Browse collection ↗",
+        "href": "/collection?world=clothing&sort=newest"
+      },
+      {
+        "text": "Stores ⌄",
+        "href": null
+      },
+      {
+        "text": "Kapda Mafia Clothing",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Shoes Mafia Footwear",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "Flagship entrance ↗",
+        "href": "/gateway"
+      },
+      {
+        "text": "Bella’s World",
+        "href": "/bella"
+      },
+      {
+        "text": "Wishlist",
+        "href": "/wishlist"
+      },
+      {
+        "text": "Account",
+        "href": "/account"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Switch to light theme",
+        "href": null
+      },
+      {
+        "text": "Bag (0)",
+        "href": "/cart"
+      },
+      {
+        "text": "Clothing",
+        "href": "/store/clothing"
+      },
+      {
+        "text": "Footwear",
+        "href": "/store/shoes"
+      },
+      {
+        "text": "Lookbook",
+        "href": "/lookbook"
+      },
+      {
+        "text": "Bella’s World",
+        "href": "/bella"
+      },
+      {
+        "text": "Track order",
+        "href": "/track-order"
+      },
+      {
+        "text": "Returns",
+        "href": "/returns"
+      },
+      {
+        "text": "Support",
+        "href": "/support"
+      },
+      {
+        "text": "Visit store",
+        "href": "/store"
+      },
+      {
+        "text": "Account",
+        "href": "/account"
+      },
+      {
+        "text": "Wishlist",
+        "href": "/wishlist"
+      },
+      {
+        "text": "Privacy",
+        "href": "/privacy"
+      },
+      {
+        "text": "Terms",
+        "href": "/terms"
+      },
+      {
+        "text": "Ask Bella",
+        "href": null
+      }
+    ]
+  }
+]

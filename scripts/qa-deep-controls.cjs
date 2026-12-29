@@ -1,0 +1,21 @@
+const {spawn}=require('node:child_process');const {chromium}=require('playwright');const assert=require('node:assert/strict');const fs=require('node:fs');
+const base='http://127.0.0.1:3219';const server=spawn(process.execPath,[require.resolve('next/dist/bin/next'),'start','-p','3219'],{stdio:'ignore',env:{...process.env,VERCEL_ENV:'preview'}});
+(async()=>{let b;try{for(let i=0;i<100;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,250));}b=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+for(const width of [390,1440])for(const world of ['clothing','shoes']){
+const c=await b.newContext({viewport:{width,height:900},reducedMotion:'reduce'});const p=await c.newPage();await p.goto(base+'/store/'+world);
+if(width===390){await p.getByRole('button',{name:'Open menu'}).click();if(world==='clothing'){await p.getByRole('button',{name:/BOTTOMS/i}).click();const links=await p.getByRole('dialog').locator('a').allTextContents();assert.ok(links.some(t=>/Pants/i.test(t)));}await p.getByRole('button',{name:'Close',exact:true}).click();}
+else if(world==='clothing'){await p.getByRole('link',{name:'TOPS',exact:true}).hover();await p.getByRole('link',{name:'Oversized tees'}).first().waitFor();await p.mouse.move(0,850);}
+await p.getByRole('button',{name:'Show campaign 2'}).click();await p.getByRole('heading',{name:world==='shoes'?'The sneaker gallery':'The menswear floor'}).waitFor();
+await p.goto(base+'/collections/'+(world==='shoes'?'shoes':'new'));const card=p.locator('article').first();const save=card.getByRole('button',{name:/^Save /});await save.click();assert.equal(await save.getAttribute('aria-pressed'),'true');
+await p.getByRole('button',{name:'Wishlist',exact:true}).first().click();await p.getByRole('dialog').locator('article').first().waitFor();await p.getByRole('button',{name:'Close',exact:true}).click();
+await p.getByRole('button',{name:'FILTER',exact:true}).click();await p.getByRole('dialog').locator('select').nth(1).selectOption(world==='shoes'?'8':'M');await p.getByText('In stock only',{exact:true}).check();await p.getByRole('button',{name:/Show .* products/}).click();
+await p.getByLabel('Sort products').selectOption('low');await p.getByLabel('Sort products').selectOption('high');await p.getByLabel('Sort products').selectOption('discount');await p.getByRole('button',{name:'FILTER',exact:true}).click();await p.getByRole('button',{name:'Clear all',exact:true}).click();await p.getByRole('button',{name:/Show .* products/}).click();
+await card.getByRole('button',{name:/Toggle fit view/}).click();assert.equal(await card.getByRole('button',{name:/Toggle fit view/}).getAttribute('aria-pressed'),'true');
+if(width===390)await card.getByRole('button',{name:'Quick add',exact:true}).click();else await card.hover();
+await card.getByRole('button',{name:world==='shoes'?'8':'M',exact:true}).click();await p.getByText('1 item in your bag',{exact:true}).waitFor();await p.getByRole('button',{name:/Increase /}).click();await p.getByText('2 items in your bag',{exact:true}).waitFor();await p.getByRole('button',{name:/Decrease /}).click();await p.getByRole('button',{name:'Remove',exact:true}).click();await p.getByText('Your bag is empty.',{exact:true}).waitFor();await p.getByRole('button',{name:'Continue shopping'}).click();
+await p.goto(base+'/store/'+world);await p.getByRole('button',{name:'Switch colour theme'}).click().catch(async()=>{await p.getByRole('button',{name:'Switch theme',exact:true}).click()});await p.evaluate(()=>window.scrollTo(0,600));await p.waitForTimeout(100);assert.match(await p.locator('header').evaluate(e=>getComputedStyle(e).backgroundColor),/255, 255, 255/);await p.reload();assert.equal(await p.locator('[data-theme]').getAttribute('data-theme'),'clean');
+const dir='artifacts/visual-qa/deep-storefront-audit/after';fs.mkdirSync(dir,{recursive:true});await p.screenshot({path:dir+'/home-'+world+'-'+width+'.png',fullPage:true});console.log('PASS menus, campaign, wishlist, filters, sorts, fit, quick-add, quantity/remove, theme',world,width);await c.close();
+}
+}finally{await b?.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1});
+
+

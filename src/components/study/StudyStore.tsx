@@ -73,6 +73,8 @@ export default function StudyStore({
   const [bag,setBag] = useState<Item[]>([]);
   const [wish,setWish] = useState<string[]>([]);
   const [ready,setReady] = useState(false);
+  const [bellaHidden,setBellaHidden] = useState(false);
+  const [bellaGreeting,setBellaGreeting] = useState(false);
   const [query,setQuery] = useState('');
   const [searchQuery,setSearchQuery] = useState('');
   useEffect(()=>{
@@ -256,12 +258,12 @@ export default function StudyStore({
         <h2>{shoe?'FOOTWEAR EDIT':'NEW DROPS'}</h2><a href={collectionLink(shoe?'shoes':'new')}>VIEW ALL ↗</a></div>
         <div className={styles.carousel}>{catalogList.filter(x=>shoe?x.category==='shoes':x.category!=='shoes'&&x.category!=='bundles').slice(0,8).map(card)}</div>
       </section>
-      <section className={styles.tiles}>{(shoe?['shoes']:['new','pants','hoodies','vests','jackets']).map((c,i)=><a key={c} href={collectionLink(c)}>
+      {!shoe && <section className={styles.tiles}>{['new','pants','hoodies','vests','jackets'].map((c,i)=><a key={c} href={collectionLink(c)}>
         <span>{(shoe?['footwear']:['new in','pants','hoodies','vests','jackets'])[i]}</span>
         
         <img src={photo(featureFor((shoe?['shoes']:['tees','pants','hoodies','vests','jackets'])[i]))} alt="" loading="lazy"/>
-      </a>)}</section>
-      {(shoe ? [['FOOTWEAR DROPS','shoes']] as const : [['TEES','tees'],['HOODIES','hoodies'],['BAGGY PANTS','pants']] as const).map(([title,slug])=>
+      </a>)}</section>}
+      {(shoe ? [] : [['TEES','tees'],['HOODIES','hoodies'],['BAGGY PANTS','pants']] as const).map(([title,slug])=>
         <section className={styles.section} key={slug}><div className={styles.sectionHead}><h2>{title}</h2><a href={collectionLink(slug)}>VIEW ALL ↗</a></div>
           <div className={styles.carousel}>{catalogList.filter(x=>x.category===slug).slice(0,8).map(card)}</div>
         </section>)}
@@ -294,30 +296,34 @@ export default function StudyStore({
         <div className={styles.sizeHead}>Size <button onClick={()=>setPanel('chart')}>Size chart</button></div>
         <div className={styles.sizes} id="study-sizes">{Object.entries(activeProduct.stock).map(([s,n])=><button key={s} disabled={!n} aria-pressed={size===s} onClick={()=>{setSize(s);setNotice('');}}>{s}</button>)}</div>
         <button className={styles.outline} onClick={()=>setPanel('chart')}>Find my size</button>
-        <div className={styles.quantity}><button onClick={()=>setQty(Math.max(1,qty-1))}>−</button>{qty}<button onClick={()=>setQty(Math.min(10,qty+1))}>+</button></div>
+        <div className={styles.quantity}><button aria-label="Decrease quantity" disabled={qty<=1} onClick={()=>setQty(Math.max(1,qty-1))}>−</button><span aria-live="polite">{qty}</span><button aria-label="Increase quantity" onClick={()=>setQty(Math.min(10,qty+1))}>+</button></div>
         {notice && <p role="alert">{notice}</p>}
         <button className={styles.primary} onClick={()=>add(activeProduct,size,qty)}>ADD TO CART</button>
         <button className={styles.outline} onClick={()=>buyNow(activeProduct,size,qty)}>BUY IT NOW</button>
-        {[['Fit', activeProduct.fit || 'Oversized streetwear fit.'], ['Fabric', (activeProduct.gsm ? activeProduct.gsm + ' · ' : '') + (activeProduct.fabric || 'Heavyweight combed cotton.')], ['Care', activeProduct.care || 'Cold machine wash inside out.'], ['Shipping', activeProduct.shipping || initialCms?.shipping_note || 'Dispatched within 24–48 hrs.']].map(([x, desc])=><details key={x}><summary>{x}</summary><p>{desc}</p></details>)}
+        {[['Fit', activeProduct.fit || 'Product-specific fit guidance is not available yet.'], [shoe?'Materials':'Fabric', (activeProduct.gsm ? activeProduct.gsm + ' · ' : '') + (activeProduct.fabric || 'Product-specific material details are not available yet.')], ['Care', activeProduct.care || 'Product-specific care instructions are not available yet.'], ['Shipping', activeProduct.shipping || initialCms?.shipping_note || 'Contact the store to confirm dispatch and delivery.']].map(([x, desc])=><details key={x}><summary>{x}</summary><p>{desc}</p></details>)}
       </div>
       <div className={styles.section}><h2>COMPLETE THE FIT</h2><div className={styles.carousel}>{catalogList.filter(x=>x.id!==activeProduct.id && (shoe?x.category==='shoes':x.category!=='shoes')).slice(0,6).map(card)}</div></div>
       <div className={styles.stickyBuy}><span>{money(activeProduct.price)}</span><button onClick={()=>{if(!size){setNotice('Select a size first');document.getElementById('study-sizes')?.scrollIntoView({block:'center',behavior:'smooth'});}else add(activeProduct,size,qty);}}>ADD TO CART</button></div>
     </main>}
-    <footer className={styles.footer}><strong>KAPDA MAFIA × SHOES MAFIA</strong>
-      <div><b>Shop</b>{categories.map(c=><a key={c} href={collectionLink(c)}>{label(c)}</a>)}</div>
-      <div><b>Customer care</b><a href="/track-order">Track order</a><button onClick={changeTheme}>Switch theme</button><a href="/admin">Admin OS</a></div>
+    <footer className={styles.footer}><div><strong>KAPDA MAFIA × SHOES MAFIA</strong>
+      {!bellaHidden && page==='home' && <div className={styles.bellaNote}>
+        <button className={styles.bellaPortrait} aria-label="Greet Bella" aria-pressed={bellaGreeting} onClick={()=>setBellaGreeting(v=>!v)} title="Bella — the little boss of Mafia"><img src="/assets/bella/character/concept-sitting.webp" alt="Bella character artwork, a black Persian cat" loading="lazy" width="68" height="70"/></button>
+        <span>Bella<small aria-live="polite">{bellaGreeting?'You caught his attention.':'The little boss of Mafia.'}</small></span><button aria-label="Hide Bella" onClick={()=>setBellaHidden(true)}>×</button>
+      </div>}</div>
+      <div><b>Shop</b>{(shoe?['shoes']:categories.filter(c=>c!=='shoes')).map(c=><a key={c} href={collectionLink(c)}>{label(c)}</a>)}</div>
+      <div><b>Customer care</b><a href="/track-order">Track order</a><a href={'https://www.instagram.com/'+(shoe?'shoesmafia.store':'kapdamafia.store')+'/'} target="_blank" rel="noopener noreferrer">Instagram ↗</a><button onClick={changeTheme}>Switch theme</button><a href="/admin">Admin OS</a></div>
     </footer>
     {panel && <div className={styles.overlay} onMouseDown={e=>{if(e.target===e.currentTarget) close();}}>
       <section ref={dialogRef} role="dialog" aria-modal="true" aria-label={panel} className={panel==='checkout'||panel==='zoom'||panel==='chart'?styles.modal:styles.drawer}>
         <div className={styles.panelHead}><strong>{({menu:'Menu',search:'Search',wish:'Wishlist',bag:'Your bag',filter:'Filters',chart:'Size guide',zoom:'Product image',checkout:'Demo checkout'} as const)[panel]}</strong><button aria-label="Close" onClick={close}>×</button></div>
         {panel==='menu' && (menu ? <><button className={styles.row} onClick={()=>setMenu('')}>← {label(menu)}</button>
           {menuLinks(menu,brand.menus.flatMap(m=>'links' in m && m.slug===menu ? [m.links] : [])[0])}
-          <div className={styles.promos}>{catalogList.slice(0,2).map(x=><a key={x.id} href={productLink(x)}><img src={photo(x)} alt=""/>{x.name}</a>)}</div></> :
+          <div className={styles.promos}>{menuFeatures(menu).map(x=><a key={x.id} href={productLink(x)}><img src={photo(x)} alt=""/>{x.name}</a>)}</div></> :
           (shoe?[{label:'NEW FOOTWEAR',slug:'shoes'}]:brand.menus.filter(m=>m.slug!=='shoes')).map(m=>'links' in m?<button className={styles.row} key={m.slug} onClick={()=>setMenu(m.slug)}>{m.label} →</button>:<a className={styles.row} key={m.slug} href={collectionLink(m.slug)}>{m.label}</a>))}
         {panel==='menu' && !menu && <a className={styles.row} href={'/store/'+(shoe?'clothing':'shoes')}>Switch to {shoe?'Kapda Mafia':'Shoes Mafia'} ↗</a>}
         {panel==='search' && <><input autoFocus placeholder="Search products" value={query} onChange={e=>setQuery(e.target.value)}/>
           {catalogList.filter(x=>(shoe?x.category==='shoes':x.category!=='shoes') && (x.name+' '+x.category).toLowerCase().includes(searchQuery)).slice(0,10).map(x=><a className={styles.row+' '+styles.searchResult} key={x.id} href={productLink(x)}><img src={photo(x)} alt="" width="48" height="60" loading="lazy"/><span>{x.name} · {money(x.price)}</span></a>)}</>}
-        {panel==='wish' && (wish.length?catalogList.filter(x=>wish.includes(x.id)).map(card):<><p>No saved pieces yet.</p><a className={styles.primary} href="/collections/new">Explore Drops</a></>)}
+        {panel==='wish' && (wish.length?catalogList.filter(x=>wish.includes(x.id)).map(card):<><p>No saved pieces yet.</p><a className={styles.primary} href={collectionLink(shoe?'shoes':'new')}>Explore Drops</a></>)}
         {panel==='filter' && <div className={styles.form}>
           <label>Category<select value={category} onChange={e=>setCategory(e.target.value)}><option value="all">All</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
           <label>Size<select value={sizeFilter} onChange={e=>setSizeFilter(e.target.value)}>{['all','S','M','L','XL','XXL','7','8','9','10','11'].map(s=><option key={s}>{s}</option>)}</select></label>

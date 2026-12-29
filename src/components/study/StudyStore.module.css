@@ -2,6 +2,13 @@
 .store[data-theme=clean]{--bg:#fff;--fg:#101010;--muted:#606060;--line:#dedede;--accent:#c71920;--surface:#f2f2f2}
 .store *{box-sizing:border-box}
 .store a{color:inherit;text-decoration:none}
+.bellaNote{display:flex!important;align-items:center;gap:10px;max-width:260px;margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+.bellaNote span{font-size:13px;font-weight:600}.bellaNote small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
+.bellaPortrait{width:68px;min-width:68px;height:76px;overflow:hidden;padding:0;align-self:end}
+.bellaPortrait img{display:block;width:68px;height:70px;object-fit:contain;transform:translateY(5px);transition:transform 240ms cubic-bezier(.22,1,.36,1)}
+.bellaPortrait:hover img,.bellaPortrait:focus-visible img,.bellaPortrait[aria-pressed=true] img{transform:translateY(0)}
+.bellaNote>button:last-child{min-width:44px;min-height:44px;margin-left:auto}
+@media(prefers-reduced-motion:reduce){.bellaPortrait img{transition:none;transform:none}}
 .store button,.store select,.store input{font:inherit}
 .store button,.store summary{cursor:pointer}
 .store button{color:inherit;background:none;border:0}
@@ -91,6 +98,8 @@
 .stickyBuy{display:none}
 .footer{background:#101010;color:white;display:grid;grid-template-columns:2fr 1fr 1fr;gap:24px;padding:40px 5%}
 .footer div{display:flex;flex-direction:column;align-items:start;gap:8px}
+.footer .bellaNote{flex-direction:row;align-items:center}
+@media(max-width:760px){.footer>div:has(.bellaNote){grid-column:1/-1}.footer .bellaNote{max-width:300px}}
 .overlay{position:fixed;inset:0;background:#0008;z-index:10;display:flex;justify-content:flex-end}
 .drawer,.modal{background:var(--bg);color:var(--fg);overflow:auto;padding:20px}
 .drawer{width:min(430px,100%);height:100dvh}
