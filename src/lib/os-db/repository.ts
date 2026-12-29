@@ -330,6 +330,27 @@ export async function listParties(type?: PartyType): Promise<OsParty[]> {
   }));
 }
 
+export async function findDuplicateParties(input: {
+  phone?: string;
+  gstin?: string;
+  email?: string;
+  excludeId?: string;
+}): Promise<OsParty[]> {
+  const all = await listParties();
+  const cleanPhone = (input.phone || '').replace(/\D/g, '').slice(-10);
+  const cleanGst = (input.gstin || '').trim().toUpperCase();
+  const cleanEmail = (input.email || '').trim().toLowerCase();
+
+  return all.filter((p) => {
+    if (input.excludeId && p.id === input.excludeId) return false;
+    const pPhone = p.phone.replace(/\D/g, '').slice(-10);
+    if (cleanPhone && cleanPhone.length >= 10 && pPhone === cleanPhone) return true;
+    if (cleanGst && cleanGst.length === 15 && p.gstin.toUpperCase() === cleanGst) return true;
+    if (cleanEmail && p.email.toLowerCase() === cleanEmail) return true;
+    return false;
+  });
+}
+
 export async function upsertParty(input: Partial<OsParty> & { name: string }): Promise<OsParty> {
   const now = new Date().toISOString();
   const id = input.id || uid('party');

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/os-db/api-guard';
-import { recordPayment, upsertParty } from '@/lib/os-db/repository';
+import { findDuplicateParties, recordPayment, upsertParty } from '@/lib/os-db/repository';
 
 export async function POST(req: Request) {
   const auth = await requireAdmin();
@@ -10,6 +10,22 @@ export async function POST(req: Request) {
     const body = await req.json();
     if (!body?.name) {
       return NextResponse.json({ error: 'Party name is required.' }, { status: 400 });
+    }
+    if (!body.id && !body.allow_duplicate) {
+      const duplicates = await findDuplicateParties({
+        phone: body.phone,
+        gstin: body.gstin,
+        email: body.email,
+      });
+      if (duplicates.length > 0) {
+        return NextResponse.json(
+          {
+            error: `Potential duplicate party found: ${duplicates[0].name} (${duplicates[0].phone || duplicates[0].gstin}). Pass allow_duplicate=true to create anyway.`,
+            duplicates,
+          },
+          { status: 409 }
+        );
+      }
     }
     const party = await upsertParty(body);
     return NextResponse.json({ party });

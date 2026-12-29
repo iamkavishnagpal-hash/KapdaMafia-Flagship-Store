@@ -181,6 +181,39 @@ export default function StorefrontCmsView({
               className="w-full bg-[#09090b] border border-[#27272a] px-3 py-2 text-white"
             />
           </div>
+          <div>
+            <label className="block text-[#a1a1aa] mb-1">PAN / Financial Year</label>
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                value={profForm.pan || ''}
+                onChange={(e) => setProfForm({ ...profForm, pan: e.target.value.toUpperCase() })}
+                placeholder="PAN"
+                className="bg-[#09090b] border border-[#27272a] px-3 py-2 text-white"
+              />
+              <input
+                value={profForm.financial_year || '2026-27'}
+                onChange={(e) => setProfForm({ ...profForm, financial_year: e.target.value })}
+                placeholder="FY"
+                className="bg-[#09090b] border border-[#27272a] px-3 py-2 text-white"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-[#a1a1aa] mb-1">Shoes Mafia Brand / Legal Separation</label>
+            <select
+              value={profForm.brand_separation_mode || 'shared_entity_brand_split'}
+              onChange={(e) =>
+                setProfForm({
+                  ...profForm,
+                  brand_separation_mode: e.target.value as BusinessProfileSettings['brand_separation_mode'],
+                })
+              }
+              className="w-full bg-[#09090b] border border-[#27272a] px-3 py-2 text-white"
+            >
+              <option value="shared_entity_brand_split">Shared Legal Entity (Brand-level P&amp;L Split)</option>
+              <option value="separate_legal_entities">Separate Legal Entity (Requires Separate GSTIN)</option>
+            </select>
+          </div>
         </div>
         <div>
           <label className="block text-[#a1a1aa] mb-1">Invoice Terms & Conditions</label>

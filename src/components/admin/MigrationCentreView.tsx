@@ -107,6 +107,27 @@ export default function MigrationCentreView({ onRefresh }: { onRefresh: () => Pr
   async function handleFile(file: File) {
     setFileName(file.name);
     setMsg('');
+    if (file.name.toLowerCase().endsWith('.pdf')) {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/admin/migrate/parse-pdf', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        setMsg(data.error || 'Could not parse PDF.');
+        setRawRows([]);
+        setHeaders([]);
+        return;
+      }
+      const cols = Object.keys(data.rows[0] || {});
+      setHeaders(cols);
+      setRawRows(data.rows);
+      const auto: Record<string, string> = {};
+      for (const f of TARGET_FIELDS[importType]) {
+        auto[f.key] = autoMapColumn(f.key, cols);
+      }
+      setMapping(auto);
+      return;
+    }
     const buf = await file.arrayBuffer();
     const wb = XLSX.read(buf, { type: 'array' });
     const sheet = wb.Sheets[wb.SheetNames[0]];
@@ -251,7 +272,7 @@ export default function MigrationCentreView({ onRefresh }: { onRefresh: () => Pr
         </p>
         <input
           type="file"
-          accept=".xlsx,.xls,.csv"
+          accept=".xlsx,.xls,.csv,.pdf"
           className="hidden"
           onChange={(e) => {
             const f = e.target.files?.[0];

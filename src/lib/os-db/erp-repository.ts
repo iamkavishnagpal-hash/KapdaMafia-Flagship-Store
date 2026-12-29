@@ -290,14 +290,15 @@ export async function listAttendance(attDate?: string): Promise<OsAttendance[]> 
 }
 
 export async function markAttendance(input: Omit<OsAttendance, 'id'>): Promise<OsAttendance> {
-  const id = `att_${input.employee_id}_${input.att_date}`;
+  const attDate = input.att_date || (input as { date?: string }).date || new Date().toISOString().slice(0, 10);
+  const id = `att_${input.employee_id}_${attDate}`;
   await dbExec(
     `INSERT INTO os_attendance (id, employee_id, employee_name, att_date, status, check_in, check_out, notes)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET status = excluded.status, check_in = excluded.check_in, check_out = excluded.check_out, notes = excluded.notes`,
-    [id, input.employee_id, input.employee_name, input.att_date, input.status, input.check_in || '11:00', input.check_out || '', input.notes || '']
+    [id, input.employee_id || '', input.employee_name || '', attDate, input.status || 'present', input.check_in || '11:00', input.check_out || '', input.notes || '']
   );
-  return { id, ...input };
+  return { id, ...input, att_date: attDate };
 }
 
 export async function listLeaves(): Promise<OsLeave[]> {

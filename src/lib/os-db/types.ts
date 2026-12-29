@@ -209,6 +209,12 @@ export interface BusinessProfileSettings {
   legal_name: string;
   trade_name: string;
   gstin: string;
+  pan: string;
+  financial_year: string;
+  currency: string;
+  brand_separation_mode: 'shared_entity_brand_split' | 'separate_legal_entities';
+  shoes_mafia_legal_name: string;
+  shoes_mafia_gstin: string;
   phone: string;
   whatsapp: string;
   email: string;
